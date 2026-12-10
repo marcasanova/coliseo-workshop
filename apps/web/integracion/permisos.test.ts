@@ -81,9 +81,16 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
   });
 
   describe("funciones del servidor", () => {
-    it("la clave pública no puede cerrar el mercado, reiniciar ni guardar modelos", async () => {
+    it("la clave pública no puede cerrar el mercado, cambiar de fase ni reiniciar", async () => {
       const llamadas = [
         publico.rpc("reiniciar_taller", { p_conservar_equipos: false }),
+        publico.rpc("cambiar_fase", {
+          p_de: "preparacion",
+          p_a: "premios",
+          p_ronda: null,
+          p_ronda_participantes: null,
+          p_participantes: null,
+        }),
         publico.rpc("cerrar_mercado", {
           p_modelo_por_defecto: {},
           p_nombre_modelo_por_defecto: "x",
@@ -96,6 +103,40 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
       }
       const { data } = await secreto.from("equipos").select("nombre");
       expect(data).toEqual([{ nombre: "Lobos" }]);
+      const estado = await secreto.from("torneo_estado").select("fase");
+      expect(estado.data).toEqual([{ fase: "preparacion" }]);
+    });
+
+    it("cambiar_fase solo cambia si el taller sigue en la fase de la que se parte", async () => {
+      const { data: lobos } = await secreto.from("equipos").select("id").single();
+      const cambiar = (de: string, a: string, participantes: string[] | null = null) =>
+        secreto.rpc("cambiar_fase", {
+          p_de: de,
+          p_a: a,
+          p_ronda: a === "final" ? 3 : null,
+          p_ronda_participantes: participantes ? 3 : null,
+          p_participantes: participantes,
+        });
+
+      // No está en «entrenamiento»: no cambia nada ni apunta participantes.
+      const fallido = await cambiar("entrenamiento", "final", [lobos?.id]);
+      expect(fallido.error).toBeNull();
+      expect(fallido.data).toBe(false);
+      expect((await secreto.from("torneo_participantes").select("*")).data).toEqual([]);
+      expect((await secreto.from("torneo_estado").select("fase")).data).toEqual([{ fase: "preparacion" }]);
+
+      // Desde la fase correcta cambia y apunta quién juega la ronda, en orden.
+      const hecho = await cambiar("preparacion", "final", [lobos?.id]);
+      expect(hecho.error).toBeNull();
+      expect(hecho.data).toBe(true);
+      expect((await secreto.from("torneo_estado").select("fase, ronda, subronda")).data).toEqual([
+        { fase: "final", ronda: 3, subronda: null },
+      ]);
+      expect((await secreto.from("torneo_participantes").select("ronda, equipo_id, orden")).data).toEqual([
+        { ronda: 3, equipo_id: lobos?.id, orden: 1 },
+      ]);
+
+      await vaciarBaseDeDatos();
     });
   });
 

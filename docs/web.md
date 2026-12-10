@@ -88,8 +88,8 @@ Cómo se han concretado algunos detalles:
 | `GET /api/admin/modelos` | Todos los modelos de todos los equipos con su nota en el test oculto, de mejor a peor (los que no tienen nota, al final). Sin el JSON |
 | `PUT /api/admin/fase` | `{ fase }` → cambia de fase (§5). `409` si no es la siguiente ni la anterior, o si falta algo para pasar |
 | `GET /api/admin/torneo` | Cómo va el torneo (abajo) |
-| `POST /api/admin/torneo/subronda` | Lanza la siguiente subronda: sortea, simula todos los combates y los guarda. `201` con `{ ronda, subronda, totalSubrondas, combates }`. `409` fuera de una ronda, si la ronda ya ha jugado todas o si esa subronda ya se ha lanzado (doble clic) |
-| `POST /api/admin/torneo/desempate` | Lanza una tanda de desempate entre los empatados que se juegan algo. `201` con `{ ronda, tanda, combates, resuelto }`. `409` si la ronda está a medias o no hay empate que resolver |
+| `POST /api/admin/torneo/subronda` | Cuerpo: `{ subronda }`, el número de la subronda que se lanza (el que da `siguiente`). Sortea, simula todos los combates y los guarda. `201` con `{ ronda, subronda, totalSubrondas, combates }`. `400` sin número. `409` fuera de una ronda, si la ronda ya ha jugado todas, si esa subronda ya se ha jugado (doble clic) o si todavía no toca |
+| `POST /api/admin/torneo/desempate` | Cuerpo: `{ tanda }`, el número de la tanda que se lanza (el que da `siguiente`). Juegan los empatados que se juegan algo. `201` con `{ ronda, tanda, combates, resuelto }`. `400` sin número. `409` si la ronda está a medias, si no hay empate que resolver, si esa tanda ya se ha jugado (doble clic) o si todavía no toca |
 | `GET /api/arena/subronda` | Lo mismo que `GET /api/admin/torneo` y, además, el `registro` turno a turno de los combates de la última subronda (o del último desempate), para animarlos |
 | `POST /api/admin/reiniciar` | `{ conservarEquipos: true \| false }` (obligatorio) → borra modelos, forjas, sparring y torneo y vuelve a `preparacion`. Con `false` borra también los equipos |
 
@@ -105,7 +105,7 @@ Todas devuelven `401` sin sesión de admin (la de un equipo no vale).
 | `ronda` | La ronda que se juega (o la que se acaba de jugar, en las fases de puntos extra y en los premios): `participantes`, `subrondasJugadas`, `totalSubrondas`, `completa`, `plazas` (`null` en la final), `clasificacion`, `desempatesPendientes`, `tandasDeDesempate` y `ultimo` (los combates de la última subronda o tanda) |
 | `puntosExtra` | Solo en `bonus_1` y `bonus_2`: `porRepartir`, `clasificados` y `repartidos` |
 | `ranking` | Solo en `premios`: todos los equipos, del primero al último |
-| `siguiente` | Lo que toca hacer: `{ accion: "subronda" }`, `{ accion: "desempate" }`, `{ accion: "fase", fase }` o `null` al final. El panel de admin solo tiene que ofrecer ese botón |
+| `siguiente` | Lo que toca hacer: `{ accion: "subronda", subronda }`, `{ accion: "desempate", tanda }`, `{ accion: "fase", fase }` o `null` al final. El panel de admin solo tiene que ofrecer ese botón y mandar de vuelta el número o la fase que pone ahí |
 
 ## 4. Seguridad y aislamiento
 
@@ -155,7 +155,7 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 - **Modelo que se congela**: el activo; si el equipo no tiene ninguno marcado, el último que envió.
 - **Puntos extra sin repartir**: al empezar la ronda siguiente se reparten solos, a partes iguales (+1 a cada stat), y quedan marcados como automáticos.
 - **Desempates**: se lanzan a mano desde el panel. Cada tanda la juegan todos los grupos de empatados que se juegan algo. Como mucho hay 3 tandas por empate (`TORNEO.maxDesempates`); si sigue habiendo empate decide la vida con la que acabaron la última y, si no, un sorteo.
-- **Doble clic**: el cambio de fase y el lanzamiento de una subronda solo se ejecutan una vez aunque lleguen dos peticiones a la vez; la segunda recibe `409`.
+- **Doble clic**: cambiar de fase, lanzar una subronda y lanzar un desempate solo se ejecutan una vez. Por eso la petición dice siempre qué quiere (a qué fase va, qué subronda o qué tanda lanza) en vez de pedir «lo siguiente»: la segunda petición pide algo que ya está hecho y recibe `409` (o `200` sin cambios, en el cambio de fase), llegue a la vez que la primera o cuando esta ya ha acabado. Si llegan justo a la vez, lo impide la base de datos (`unique` en `torneo_combates` y la función `cambiar_fase`).
 
 ## 6. Panel de admin
 
@@ -195,12 +195,12 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 - Si todavía no hay test oculto en el Storage (o no se puede leer), el modelo se guarda igual con `nota_test_oculto` vacía.
 - El nombre se recorta a 60 caracteres; si viene vacío se genera `#3 · Random Forest · 10:42` (hora de Madrid).
 
-**Subronda del torneo:** admin pulsa «Lanzar» → leer los gladiadores congelados de la ronda → `emparejar` (en la final, `calendarioTriangular`) → `simularCombate` para cada pareja con semillas nuevas → guardar en `torneo_combates` → actualizar `torneo_estado` → Realtime avisa a `/arena` → la arena pide `GET /api/arena/subronda` y anima todos los duelos a la vez.
+**Subronda del torneo:** admin pulsa «Lanzar subronda N» → comprobar que la N es la que toca → leer los gladiadores congelados de la ronda → `emparejar` (en la final, `calendarioTriangular`) → `simularCombate` para cada pareja con semillas nuevas → guardar en `torneo_combates` → actualizar `torneo_estado` → Realtime avisa a `/arena` → la arena pide `GET /api/arena/subronda` y anima todos los duelos a la vez.
 
 - Con la `semilla`, la `vida_inicial` y los gladiadores congelados (más sus puntos extra), cada combate guardado se repite idéntico.
 - Los desempates van igual, con `todosContraTodos` entre los empatados y la mitad de vida.
 
-**Torneo completo:** el panel de admin pide `GET /api/admin/torneo` y ofrece el botón que dice `siguiente`: lanzar subronda, lanzar desempate o pasar de fase. Repitiéndolo se llega de `mercado_cerrado` a `premios`. Hay un test de integración que lo hace así con 10, 7, 5, 3 y 2 equipos (`apps/web/integracion/torneo-completo.test.ts`).
+**Torneo completo:** el panel de admin pide `GET /api/admin/torneo` y ofrece el botón que dice `siguiente`: lanzar esa subronda, lanzar esa tanda de desempate o pasar a esa fase. Repitiéndolo se llega de `mercado_cerrado` a `premios`. Hay un test de integración que lo hace así con 10, 7, 5, 3 y 2 equipos (`apps/web/integracion/torneo-completo.test.ts`).
 
 ## 9. Hecho cuando
 

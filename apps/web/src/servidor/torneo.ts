@@ -51,6 +51,9 @@ const semillaNueva = () => randomInt(0, 2 ** 31 - 1);
 
 const cuantos = (numero: number, uno: string, varios: string) => `${numero} ${numero === 1 ? uno : varios}`;
 
+const SUBRONDA_YA_JUGADA = "❌ Esa subronda ya se ha jugado.";
+const DESEMPATE_YA_JUGADO = "❌ Ese desempate ya se ha jugado.";
+
 function esFaseDeBonus(fase: Fase): fase is FaseDeBonus {
   return fase === "bonus_1" || fase === "bonus_2";
 }
@@ -151,10 +154,29 @@ const fueraDeRonda = (fase: Fase) =>
 
 const nombreDeRonda = (ronda: Ronda) => (ronda === 3 ? "Final" : `Ronda ${ronda}`);
 
-/** `POST /api/admin/torneo/subronda`: sortea, simula y guarda la siguiente subronda. */
+/**
+ * El número de subronda (o de tanda de desempate) que pide lanzar el panel. Se pide siempre:
+ * si el servidor lanzara «la que toque», un doble clic jugaría dos seguidas en cuanto la
+ * segunda petición llegara con la primera ya guardada.
+ */
+function numeroPedido(valor: unknown): number | null {
+  return typeof valor === "number" && Number.isInteger(valor) && valor >= 1 ? valor : null;
+}
+
+/**
+ * `POST /api/admin/torneo/subronda { subronda }`: sortea, simula y guarda esa subronda,
+ * que tiene que ser la que toca.
+ */
 export async function lanzarSubronda(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;
+
+  const pedida = numeroPedido((await cuerpoDe(peticion)).subronda);
+  if (pedida === null) {
+    return respuesta(400, {
+      mensaje: "❌ Indica qué subronda quieres lanzar (subronda: 1, 2, 3…).",
+    });
+  }
 
   const fase = await faseActual();
   const ronda = rondaDeFase(fase);
@@ -175,6 +197,15 @@ export async function lanzarSubronda(peticion: Request): Promise<Response> {
   }
 
   const subronda = situacion.subrondasJugadas + 1;
+  if (pedida < subronda) {
+    return respuesta(409, { mensaje: SUBRONDA_YA_JUGADA });
+  }
+  if (pedida > subronda) {
+    return respuesta(409, {
+      mensaje: `❌ Todavía no toca la subronda ${pedida}: la siguiente es la ${subronda}.`,
+    });
+  }
+
   // La final es un triangular fijo; en las rondas 1 y 2 se sortea, y si sobra uno le toca el león.
   const duelos =
     ronda === 3
@@ -187,8 +218,9 @@ export async function lanzarSubronda(peticion: Request): Promise<Response> {
     vidaInicial: VIDA_INICIAL,
   });
 
+  // Si dos peticiones iguales llegan a la vez, la base de datos solo deja guardar una.
   if (!(await guardarCombates(combates))) {
-    return respuesta(409, { mensaje: "❌ Esa subronda ya se ha jugado." });
+    return respuesta(409, { mensaje: SUBRONDA_YA_JUGADA });
   }
   await avisarAlProyector(fase, ronda, subronda);
 
@@ -204,12 +236,20 @@ export async function lanzarSubronda(peticion: Request): Promise<Response> {
 }
 
 /**
- * `POST /api/admin/torneo/desempate`: los empatados que se juegan algo (pasar de ronda o
- * un puesto del podio) combaten entre ellos, todos contra todos y a media vida.
+ * `POST /api/admin/torneo/desempate { tanda }`: los empatados que se juegan algo (pasar de
+ * ronda o un puesto del podio) combaten entre ellos, todos contra todos y a media vida.
+ * La tanda tiene que ser la que toca.
  */
 export async function lanzarDesempate(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;
+
+  const pedida = numeroPedido((await cuerpoDe(peticion)).tanda);
+  if (pedida === null) {
+    return respuesta(400, {
+      mensaje: "❌ Indica qué tanda de desempate quieres lanzar (tanda: 1, 2, 3…).",
+    });
+  }
 
   const fase = await faseActual();
   const ronda = rondaDeFase(fase);
@@ -222,11 +262,20 @@ export async function lanzarDesempate(peticion: Request): Promise<Response> {
   if (!situacion.completa) {
     return respuesta(409, { mensaje: mensajeDeRondaAMedias(fase, situacion) });
   }
+  if (pedida <= situacion.tandas) {
+    return respuesta(409, { mensaje: DESEMPATE_YA_JUGADO });
+  }
   if (situacion.pendientes.length === 0) {
     return respuesta(409, { mensaje: "❌ No hay ningún empate que resolver." });
   }
 
   const tanda = situacion.tandas + 1;
+  if (pedida > tanda) {
+    return respuesta(409, {
+      mensaje: `❌ Todavía no toca la tanda ${pedida} de desempate: la siguiente es la ${tanda}.`,
+    });
+  }
+
   const combates = await simular(situacion.pendientes.flatMap(todosContraTodos), gladiadores, {
     ronda,
     esDesempate: true,
@@ -234,7 +283,7 @@ export async function lanzarDesempate(peticion: Request): Promise<Response> {
     vidaInicial: VIDA_INICIAL * TORNEO.vidaEnDesempate,
   });
   if (!(await guardarCombates(combates))) {
-    return respuesta(409, { mensaje: "❌ Ese desempate ya se ha jugado." });
+    return respuesta(409, { mensaje: DESEMPATE_YA_JUGADO });
   }
   await avisarAlProyector(fase, ronda, situacion.subrondasJugadas);
 
@@ -314,8 +363,15 @@ export async function repartirPuntosExtra(peticion: Request): Promise<Response> 
 
 // Estado -------------------------------------------------------------------------------------
 
-/** Lo que tiene que hacer ahora el admin para que el taller siga. */
-type Siguiente = { accion: "fase"; fase: Fase } | { accion: "subronda" } | { accion: "desempate" } | null;
+/**
+ * Lo que tiene que hacer ahora el admin para que el taller siga. El número de subronda o
+ * de tanda es el que el panel tiene que mandar al lanzarla.
+ */
+type Siguiente =
+  | { accion: "fase"; fase: Fase }
+  | { accion: "subronda"; subronda: number }
+  | { accion: "desempate"; tanda: number }
+  | null;
 
 interface EstadoDelTorneo {
   fase: Fase;
@@ -427,13 +483,13 @@ async function estadoDelTorneo(opciones: { conRegistros: boolean }): Promise<Est
   let mensaje: string;
   if (situacion && rondaDeFase(fase) !== null) {
     if (!situacion.completa) {
-      siguiente = { accion: "subronda" };
+      siguiente = { accion: "subronda", subronda: situacion.subrondasJugadas + 1 };
       mensaje =
         situacion.subrondasJugadas === 0
           ? `⚔️ ${nombreFase}: todavía no se ha jugado ninguna subronda.`
           : `⚔️ ${nombreFase}: subronda ${situacion.subrondasJugadas} de ${situacion.totalSubrondas}.`;
     } else if (situacion.pendientes.length > 0) {
-      siguiente = { accion: "desempate" };
+      siguiente = { accion: "desempate", tanda: situacion.tandas + 1 };
       mensaje = `⚔️ ${nombreFase}: hay un empate por resolver con un desempate.`;
     } else {
       mensaje = `⚔️ ${nombreFase}: ronda terminada.`;

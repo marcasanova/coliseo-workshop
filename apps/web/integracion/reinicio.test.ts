@@ -71,7 +71,10 @@ describe("POST /api/admin/reiniciar", () => {
     };
     await pasarA("mercado_cerrado");
     await pasarA("ronda_1");
-    await lanzarSubronda(peticionWeb("/api/admin/torneo/subronda", { metodo: "POST", cookie: admin }));
+    const lanzada = await lanzarSubronda(
+      peticionWeb("/api/admin/torneo/subronda", { metodo: "POST", cuerpo: { subronda: 1 }, cookie: admin }),
+    );
+    expect(lanzada.status).toBe(201);
 
     // Para tener también puntos extra, se da por jugada la ronda y se reparte a mano.
     await db.from("torneo_bonus").insert({ equipo_id: uno?.id, fase: "bonus_1", fuerza: 3, velocidad: 0, defensa: 0 });

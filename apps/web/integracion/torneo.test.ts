@@ -49,18 +49,36 @@ describe("API del torneo", () => {
     return cuerpo;
   };
 
-  const lanzar = (cookie: string | null = admin) =>
-    lanzarSubronda(
-      peticionWeb("/api/admin/torneo/subronda", { metodo: "POST", cookie: cookie ?? undefined }),
-    );
-
-  const desempatar = (cookie: string | null = admin) =>
-    lanzarDesempate(
-      peticionWeb("/api/admin/torneo/desempate", { metodo: "POST", cookie: cookie ?? undefined }),
-    );
-
   const torneo = async () =>
     (await verTorneo(peticionWeb("/api/admin/torneo", { cookie: admin }))).json();
+
+  /** Lanza la subronda que se le dice: el panel manda el número que pone en el botón. */
+  const lanzarLa = (subronda: unknown, cookie: string | null = admin) =>
+    lanzarSubronda(
+      peticionWeb("/api/admin/torneo/subronda", {
+        metodo: "POST",
+        cuerpo: { subronda },
+        cookie: cookie ?? undefined,
+      }),
+    );
+
+  /** Lanza la subronda que toca: una más de las que el estado del torneo da por jugadas. */
+  const lanzar = async (cookie: string | null = admin) =>
+    lanzarLa(((await torneo()).ronda?.subrondasJugadas ?? 0) + 1, cookie);
+
+  /** Lanza la tanda de desempate que se le dice. */
+  const desempatarLa = (tanda: unknown, cookie: string | null = admin) =>
+    lanzarDesempate(
+      peticionWeb("/api/admin/torneo/desempate", {
+        metodo: "POST",
+        cuerpo: { tanda },
+        cookie: cookie ?? undefined,
+      }),
+    );
+
+  /** Lanza la tanda de desempate que toca. */
+  const desempatar = async (cookie: string | null = admin) =>
+    desempatarLa(((await torneo()).ronda?.tandasDeDesempate ?? 0) + 1, cookie);
 
   const arena = async () =>
     (await verArena(peticionWeb("/api/arena/subronda", { cookie: admin }))).json();
@@ -299,9 +317,21 @@ describe("API del torneo", () => {
       expect(await combatesDe(1)).toHaveLength(10);
     });
 
+    it("400: hay que decir qué subronda se lanza", async () => {
+      await torneoEmpezado(4);
+      for (const subronda of [undefined, null, 0, -1, 1.5, "1"]) {
+        const respuesta = await lanzarLa(subronda);
+        expect(respuesta.status, String(subronda)).toBe(400);
+        expect(await respuesta.json()).toEqual({
+          mensaje: "❌ Indica qué subronda quieres lanzar (subronda: 1, 2, 3…).",
+        });
+      }
+      expect(await combatesDe(1)).toEqual([]);
+    });
+
     it("si llegan dos peticiones a la vez (doble clic), la subronda se juega una sola vez", async () => {
       await torneoEmpezado(4);
-      const respuestas = await Promise.all([lanzar(), lanzar()]);
+      const respuestas = await Promise.all([lanzarLa(1), lanzarLa(1)]);
       expect(respuestas.map((respuesta) => respuesta.status).sort()).toEqual([201, 409]);
       const repetida = respuestas.find((respuesta) => respuesta.status === 409);
       expect(await repetida?.json()).toEqual({ mensaje: "❌ Esa subronda ya se ha jugado." });
@@ -309,6 +339,33 @@ describe("API del torneo", () => {
       const combates = await combatesDe(1);
       expect(combates).toHaveLength(2);
       expect(combates.every((combate) => combate.subronda === 1)).toBe(true);
+    });
+
+    it("si el segundo clic llega cuando el primero ya ha acabado, tampoco se juega la subronda siguiente", async () => {
+      await torneoEmpezado(4);
+      expect((await lanzarLa(1)).status).toBe(201);
+
+      const repetida = await lanzarLa(1);
+      expect(repetida.status).toBe(409);
+      expect(await repetida.json()).toEqual({ mensaje: "❌ Esa subronda ya se ha jugado." });
+      const combates = await combatesDe(1);
+      expect(combates).toHaveLength(2);
+      expect(combates.every((combate) => combate.subronda === 1)).toBe(true);
+
+      // La siguiente se lanza pidiéndola por su número.
+      const siguiente = await lanzarLa(2);
+      expect(siguiente.status).toBe(201);
+      expect((await siguiente.json()).subronda).toBe(2);
+    });
+
+    it("409: no se puede saltar una subronda", async () => {
+      await torneoEmpezado(4);
+      const respuesta = await lanzarLa(2);
+      expect(respuesta.status).toBe(409);
+      expect(await respuesta.json()).toEqual({
+        mensaje: "❌ Todavía no toca la subronda 2: la siguiente es la 1.",
+      });
+      expect(await combatesDe(1)).toEqual([]);
     });
 
     it("en la final con 3 gladiadores: un combate por subronda, todos contra todos y sin león", async () => {
@@ -458,6 +515,47 @@ describe("API del torneo", () => {
       if (ultimo?.resultado !== "empate") {
         expect(clasificados[2]).toBe(ultimo?.resultado === "a" ? c : d);
       }
+    });
+
+    it("400: hay que decir qué tanda de desempate se lanza", async () => {
+      const ids = await torneoEmpezado(4);
+      await rondaDecidida(1, ids, [5, 3, 1, 1]);
+      for (const tanda of [undefined, null, 0, -1, 1.5, "1"]) {
+        const respuesta = await desempatarLa(tanda);
+        expect(respuesta.status, String(tanda)).toBe(400);
+        expect(await respuesta.json()).toEqual({
+          mensaje: "❌ Indica qué tanda de desempate quieres lanzar (tanda: 1, 2, 3…).",
+        });
+      }
+      expect((await combatesDe(1)).filter((combate) => combate.es_desempate)).toEqual([]);
+    });
+
+    it("un doble clic no juega dos tandas, aunque el segundo llegue cuando el primero ya ha acabado", async () => {
+      const ids = await torneoEmpezado(4);
+      const [, , c, d] = ids as [string, string, string, string];
+      await rondaDecidida(1, ids, [5, 3, 1, 1]);
+      // La primera tanda ya se ha jugado y ha acabado en empate: sigue habiendo empate.
+      await apuntar(1, 1, [[c, d, "empate"]], true);
+      expect((await torneo()).ronda.desempatesPendientes).toHaveLength(1);
+      const desempates = async () => (await combatesDe(1)).filter((combate) => combate.es_desempate);
+
+      const repetida = await desempatarLa(1);
+      expect(repetida.status).toBe(409);
+      expect(await repetida.json()).toEqual({ mensaje: "❌ Ese desempate ya se ha jugado." });
+      expect(await desempates()).toHaveLength(1);
+
+      const saltada = await desempatarLa(3);
+      expect(saltada.status).toBe(409);
+      expect(await saltada.json()).toEqual({
+        mensaje: "❌ Todavía no toca la tanda 3 de desempate: la siguiente es la 2.",
+      });
+      expect(await desempates()).toHaveLength(1);
+
+      // La siguiente se lanza pidiéndola por su número.
+      const siguiente = await desempatarLa(2);
+      expect(siguiente.status).toBe(201);
+      expect(await siguiente.json()).toMatchObject({ ronda: 1, tanda: 2, combates: 1 });
+      expect(await desempates()).toHaveLength(2);
     });
 
     it("201: si en la final empatan los tres, juegan un triangular de desempate", async () => {
@@ -662,7 +760,8 @@ describe("API del torneo", () => {
           tandasDeDesempate: 0,
           ultimo: null,
         },
-        siguiente: { accion: "subronda" },
+        // El panel manda ese número al lanzar: así un doble clic no juega dos subrondas.
+        siguiente: { accion: "subronda", subronda: 1 },
         mensaje: "⚔️ Ronda 1: todavía no se ha jugado ninguna subronda.",
       });
 
@@ -671,6 +770,7 @@ describe("API del torneo", () => {
       const guardados = (await combatesDe(1)).filter((combate) => combate.subronda === 2);
 
       const panel = await torneo();
+      expect(panel.siguiente).toEqual({ accion: "subronda", subronda: 3 });
       expect(panel.mensaje).toBe("⚔️ Ronda 1: subronda 2 de 5.");
       expect(panel.ronda.subrondasJugadas).toBe(2);
       expect(panel.ronda.clasificacion).toHaveLength(4);
@@ -717,9 +817,10 @@ describe("API del torneo", () => {
       await rondaDecidida(1, ids, [5, 3, 1, 1]);
       expect(await torneo()).toMatchObject({
         ronda: { completa: true, desempatesPendientes: [[ids[2], ids[3]]] },
-        siguiente: { accion: "desempate" },
+        siguiente: { accion: "desempate", tanda: 1 },
         mensaje: "⚔️ Ronda 1: hay un empate por resolver con un desempate.",
       });
+      expect((await torneo()).siguiente).toEqual({ accion: "desempate", tanda: 1 });
 
       await apuntar(1, 1, [[ids[2] ?? "", ids[3] ?? "", "b"]], true);
       const cuerpo = await torneo();

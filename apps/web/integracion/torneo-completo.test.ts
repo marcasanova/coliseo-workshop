@@ -155,9 +155,11 @@ describe("torneo completo por la API, de crear los equipos al podio", () => {
         return fases;
       }
       if (estado.siguiente.accion === "subronda") {
-        await hecho(lanzarSubronda(comoAdmin("/api/admin/torneo/subronda", "POST")), 201);
+        const { subronda } = estado.siguiente;
+        await hecho(lanzarSubronda(comoAdmin("/api/admin/torneo/subronda", "POST", { subronda })), 201);
       } else if (estado.siguiente.accion === "desempate") {
-        await hecho(lanzarDesempate(comoAdmin("/api/admin/torneo/desempate", "POST")), 201);
+        const { tanda } = estado.siguiente;
+        await hecho(lanzarDesempate(comoAdmin("/api/admin/torneo/desempate", "POST", { tanda })), 201);
       } else {
         if (estado.puntosExtra) {
           const primero = equipos.find((equipo) => equipo.id === estado.puntosExtra.clasificados[0]);

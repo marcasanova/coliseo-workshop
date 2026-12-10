@@ -48,13 +48,32 @@ Dos respuestas que el contrato no recoge todavía (pendientes de acordar con Jor
 |---|---|
 | `POST /api/sesion` | `{ codigo }` → cookie de sesión y `{ equipo, mensaje }`. `400` sin código, `401` si no existe, `429` tras demasiados fallos |
 | `DELETE /api/sesion` | Sale (borra la cookie) |
-| `GET /api/equipo` | `{ equipo: { id, nombre }, fase, permisos: { enviar_modelo, forja, sparring, bonus }, mensaje }`. `401` sin sesión de equipo |
-| `GET /api/equipo/modelos` | Biblioteca del equipo |
-| `PATCH /api/equipo/modelos/:id` | Renombrar |
-| `PUT /api/equipo/modelo-activo` | Elegir el modelo activo |
-| `PUT /api/equipo/forja` | Guardar la forja (valida arma, armadura y puntos) |
-| `POST /api/equipo/sparring` | `{ bot, modeloId }` → el servidor simula y devuelve el registro para animarlo; guarda el resultado y las medallas |
+| `GET /api/equipo` | `{ equipo: { id, nombre }, fase, permisos: { enviar_modelo, forja, sparring, bonus }, forja, modeloActivoId, medallas, mensaje }`. `forja` y `modeloActivoId` son `null` hasta que existen |
+| `GET /api/equipo/modelos` | Biblioteca: `{ modelos: [{ id, numero, nombre, algoritmo, nombreAlgoritmo, aciertoNotebook, notaTestOculto, creadoEn, activo }], modeloActivoId, mensaje }`, del más reciente al más antiguo. No devuelve el JSON de los modelos. Se puede consultar en cualquier fase |
+| `PATCH /api/equipo/modelos/:id` | `{ nombre }` (1–60 caracteres) → renombrar |
+| `PUT /api/equipo/modelo-activo` | `{ modeloId }` → elegir el modelo activo |
+| `PUT /api/equipo/forja` | `{ nombre, color1, color2, grito?, arma, armadura, puntos: { fuerza, velocidad, defensa } }` → guarda la forja y devuelve `{ forja }` con los `stats` que resultan |
+| `POST /api/equipo/sparring` | `{ bot, modeloId? }` (`bot`: `facil`, `medio`, `dificil` o `leon`; sin `modeloId` lucha el modelo activo) → `201` con `{ id, bot, semilla, resultado, vidaFinal, turnos, aciertos, registro, gladiador, rival, modelo, medallas, medallaNueva, mensaje }`. El equipo es siempre el lado `a` del registro |
 | `PUT /api/equipo/bonus` | Repartir los puntos extra (solo clasificados y en fase de bonus) |
+
+Errores comunes a las rutas de equipo:
+
+| Código | Cuándo |
+|---|---|
+| `400` | Falta un campo o no vale; el `mensaje` dice cuál |
+| `401` | Sin sesión de equipo |
+| `403` | La fase no permite la acción (§5). Renombrar, elegir el modelo activo y forjar van juntos: solo en `entrenamiento` |
+| `404` | El modelo no existe **o es de otro equipo** (desde fuera no se distinguen) |
+| `409` | Sparring sin haber enviado ningún modelo o sin haber forjado |
+
+Cómo se han concretado algunos detalles:
+
+- **Modelo activo**: el primer modelo que envía un equipo queda como activo; los siguientes no lo cambian. Así un equipo que nunca entra en la biblioteca también tiene con qué luchar.
+- **Forja**: hay que repartir exactamente los 5 puntos. El nombre admite de 1 a 30 caracteres, el grito hasta 80 (opcional) y los colores van en formato `#rrggbb`. Arma, armadura y puntos los valida `validarEquipamiento` del motor.
+- **Jugadas acertadas** (`aciertos`): turnos en los que el gladiador hizo justo la acción que gana a la del rival en ese turno. Cuenta la acción ejecutada, que es la que se ve en la animación.
+- **Medallas**: una por cada bot al que el equipo ha vencido alguna vez. No se guardan: salen de la tabla `sparring`.
+- **Semilla** del sparring: la genera el servidor y la devuelve; con ella, la forja y el modelo, `simularCombate` repite el mismo combate.
+- **Bot difícil**: juega con `modeloDeReferencia()` (`apps/web/src/servidor/modelo-de-referencia.ts`), que ahora mismo es **provisional**: un árbol escrito a mano que contrarresta la última acción del rival. Se sustituye por el modelo entrenado con datos limpios. Con el provisional la dificultad no está ajustada: en una simulación, un gladiador que elige al azar le gana al difícil el 65 % de las veces y uno que juega igual que él no le gana nunca (el bot lleva el equipo más rápido).
 
 ### Para el admin (cookie de sesión de admin)
 
@@ -104,14 +123,17 @@ Las controla el admin; cada una abre o cierra acciones:
 
 | Tabla | Columnas principales |
 |---|---|
-| `equipos` | `id`, `nombre`, `codigo_hash`, `creado_en` |
+| `equipos` | `id`, `nombre`, `codigo_hash`, `modelo_activo_id`, `creado_en` |
 | `modelos` | `id`, `equipo_id`, `numero` (secuencial por equipo), `nombre`, `algoritmo`, `json` (jsonb), `tamano_bytes`, `acierto_notebook`, `nota_test_oculto`, `creado_en` |
-| `forjas` | `equipo_id` (pk), `nombre_gladiador`, `color_1`, `color_2`, `grito`, `arma`, `armadura`, `puntos_fuerza`, `puntos_velocidad`, `puntos_defensa`, `puntos_bonus`, `modelo_activo_id`, `actualizado_en` |
-| `sparring` | `id`, `equipo_id`, `modelo_id`, `bot`, `semilla`, `resultado`, `vida_final`, `aciertos`, `creado_en` |
+| `forjas` | `equipo_id` (pk), `nombre_gladiador`, `color_1`, `color_2`, `grito`, `arma`, `armadura`, `puntos_fuerza`, `puntos_velocidad`, `puntos_defensa`, `actualizado_en` |
+| `sparring` | `id`, `equipo_id`, `modelo_id`, `bot`, `semilla`, `resultado` (del equipo: `victoria`, `derrota`, `empate`), `vida_final`, `turnos`, `aciertos`, `creado_en` |
 | `torneo_estado` | fila única: `fase`, `ronda`, `subronda`, `actualizado_en` |
 | `gladiadores_congelados` | copia de forja + modelo de cada equipo al cerrar el mercado (actualizada con el bonus) |
 | `torneo_combates` | `id`, `ronda`, `subronda`, `equipo_a`, `equipo_b` (null = león), `es_desempate`, `semilla`, `resultado`, `vida_a`, `vida_b`, `turnos`, `registro` (jsonb), `creado_en` |
 
+- El modelo activo está en `equipos` y no en `forjas`, para poder elegirlo antes de forjar. Su clave ajena incluye el equipo (`(id, modelo_activo_id)` → `modelos (equipo_id, id)`): la base de datos no deja activar un modelo de otro equipo. Lo mismo en `sparring`.
+- Los puntos extra de pasar de ronda no se guardan en `forjas`: irán en la copia congelada del gladiador (`gladiadores_congelados`).
+- Las reglas del juego no se repiten en el SQL: qué armas hay y cuántos puntos se reparten lo valida la API con el motor.
 - La clasificación de cada ronda se calcula a partir de `torneo_combates` (vista SQL o con `@coliseo/motor`).
 - Esquema y políticas en `supabase/migrations/` (Supabase CLI).
 

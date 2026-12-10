@@ -25,6 +25,8 @@
 | `evaluador.ts` | `validarModelo(json)` y `predecir(json, x)` → probabilidades (árbol, bosque, boosting) |
 | `nota.ts` | `notaEnTest(modelo, filas)` → acierto del modelo en el test oculto |
 | `decisores.ts` | `decisorDeModelo(json)`, león, bots de sparring y personalidades del dataset |
+| `forja.ts` | `validarEquipamiento(entrada, puntosTotales?)`: arma y armadura que existen y los puntos repartidos exactos (5 al forjar; 8 u 11 tras pasar de ronda) |
+| `sparring.ts` | `BOTS`, `gladiadorDeBot(bot, modeloDeReferencia?)`, `jugadasAcertadas(registro, lado)` y `resumenDe(registro, lado)` → resultado, vida final, turnos y aciertos vistos desde un lado |
 | `torneo.ts` | Emparejamientos, clasificación, cortes, desempates y bonus |
 
 ## 3. API principal
@@ -140,6 +142,14 @@ Dos cosas que ese script ha dejado claras y que `exportar_modelo` tiene que hace
 | `botMedio()` | Personalidad Calculador con ruido |
 | `botDificil()` | Un modelo de referencia entrenado por nosotros con datos limpios (JSON en los fixtures) |
 | `personalidad(tipo, { ruido? })` | Las 5 personalidades del dataset ([dataset.md §4](dataset.md#4-gladiadores-históricos-personalidades)) |
+
+Con qué luchan los bots de sparring (`SPARRING` en `reglas.ts`, ajustable; **pendiente de confirmar**). El león usa sus propios stats.
+
+| Bot | Arma + armadura | Puntos (F / V / D) | Stats |
+|---|---|---|---|
+| Fácil | Espada + Media | 2 / 2 / 1 | 12 / 12 / 9 |
+| Medio | Tridente + Media | 2 / 2 / 1 | 10 / 10 / 13 |
+| Difícil | Lanza + Ligera | 1 / 3 / 1 | 8 / 21 / 4 |
 
 Todos devuelven toda la probabilidad en una acción y respetan la fatiga. Cómo se ha concretado cada patrón (los umbrales están en `reglas.ts`, en `PERSONALIDAD`; **pendiente de confirmar con Jordi**):
 

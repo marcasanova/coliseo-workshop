@@ -87,7 +87,7 @@ test.describe("Admin", () => {
   test("lleva el taller entero con el botón único, de la preparación a los premios, y lo reinicia", async ({ page }) => {
     test.setTimeout(120_000);
     await entrar(page);
-    // Con 7 equipos se juegan las tres rondas, y en las dos primeras sobra uno: lucha contra el león.
+    // Con 7 equipos se juegan las tres rondas, y en la primera sobra uno: lucha contra el león.
     const equipos = ["Lobos", "Hienas", "Osos", "Linces", "Zorros", "Tigres", "Halcones"];
     for (const nombre of equipos) {
       await crearEquipo(page, nombre);

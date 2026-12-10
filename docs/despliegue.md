@@ -56,6 +56,7 @@ pnpm dev                     # web en http://localhost:3100
 ```
 
 - `pnpm test:integracion` ejecuta los tests de la API contra la Supabase local. **Borran los datos locales** y se niegan a correr si la URL no es `127.0.0.1` o `localhost`.
+- `pnpm test:e2e` ejecuta los tests del navegador (Playwright): compila la web, la arranca en el puerto 3210 y recorre las páginas contra la Supabase local. También **borran los datos locales**. La primera vez hay que descargar el navegador: `pnpm --filter web exec playwright install chromium`.
 - `pnpm supabase db reset` borra la base local y aplica todas las migraciones.
 - `pnpm supabase stop` para el stack sin borrar los datos.
 - Studio local: `http://127.0.0.1:54323`.

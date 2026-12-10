@@ -22,12 +22,29 @@
 | `/equipo/sparring` | Combates contra el bot fácil, medio, difícil o el león, con el modelo activo (o cualquiera de la biblioteca). Animación, resultado, vida restante y cuántas jugadas acertó el modelo. **Medallas** por vencer a cada bot |
 | `/equipo/torneo` | Estado del torneo, clasificación de su ronda y, si se ha clasificado, **reparto de los +3 puntos extra** durante la fase de bonus |
 
+Sin sesión de equipo, las páginas de `/equipo` mandan a `/`.
+
 ### Proyector y admin (sesión de admin)
 
 | Ruta | Contenido |
 |---|---|
-| `/arena` | Pantalla completa para el proyector: los duelos de la subronda a la vez, clasificación entre subrondas, pantalla de bonus y podio. Escucha Realtime |
+| `/admin/entrar` | Entrar con la contraseña de admin |
 | `/admin` | Panel de control (§6) |
+| `/admin/codigos` | Hoja con el código de cada equipo, para imprimir o guardar como PDF (§6) |
+| `/arena` | Pantalla completa para el proyector: los duelos de la subronda a la vez, clasificación entre subrondas, pantalla de bonus y podio. Escucha Realtime |
+
+Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
+
+### Cómo está hecha la interfaz
+
+Ahora mismo es **funcional y sin diseño**: HTML sencillo con los estilos mínimos de `globals.css`. El trabajo visual va después.
+
+- Cada página (`apps/web/src/app/`) es un componente de servidor fino: comprueba la sesión (`servidor/paginas.ts`) y pinta un componente de `apps/web/src/interfaz/`, que es el que habla con la API. Ninguna página lee la base de datos por su cuenta: todo pasa por las rutas del §3.
+- **Las páginas se ponen al día solas.** Las de equipo y el panel de admin vuelven a pedir sus datos cada 5 segundos: cuando el admin cambia de fase, a los equipos se les abren o se les cierran los pasos sin recargar. La arena escucha Realtime y, por si el aviso se pierde, vuelve a pedir los datos cada 15 segundos.
+- **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación.
+- **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El servidor no lo puede devolver: solo guarda su hash.
+- **Página de torneo del equipo**: enseña los resultados y la clasificación en cuanto se lanza la subronda, sin esperar a que la arena termine de animarla.
+- Las preguntas de confirmación son las del navegador (`window.confirm`).
 
 ## 3. API (route handlers)
 
@@ -164,6 +181,27 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 - **Modelos**: ver todos los modelos con su nota del test oculto (para el premio a la mejor limpieza).
 - **Torneo**: lanzar subronda, ver resultados, lanzar desempates, pasar a la siguiente ronda.
 - **Reiniciar** entre el ensayo y el taller.
+
+Cómo se ha concretado:
+
+- **Un solo botón para avanzar.** El panel ofrece lo que dice `siguiente` en `GET /api/admin/torneo`: «Empezar el entrenamiento», «Cerrar el mercado», «Empezar la Ronda 1», «Lanzar la subronda 2», «Lanzar el desempate 1», «Abrir los puntos extra», «Dar los premios»… Pulsándolo una y otra vez se va de la preparación a los premios. Los cambios de fase piden confirmación; las subrondas y los desempates no. Al lado, mientras se puede, está «Volver a: (fase anterior)».
+- **Códigos de los equipos.** El servidor solo enseña el código al crear el equipo (o al darle uno nuevo), así que el panel lo **apunta en ese navegador** (`localStorage`). De ahí salen la columna «Código» y la hoja de `/admin/codigos`. Desde otro navegador, o si se borran los datos del navegador, los códigos no se ven: hay que dar un código nuevo al equipo (el anterior deja de valer). Reiniciar borrando los equipos olvida también los códigos apuntados.
+- **Hoja de códigos**: una tarjeta por equipo con su nombre, la dirección de la web y el código. Con «Imprimir» se saca en papel o en PDF desde el diálogo del navegador.
+- **Reiniciar**: dos botones, conservando los equipos o borrándolos, los dos con confirmación.
+
+### Arena
+
+Una pantalla distinta según la fase, sin nada que pulsar para avanzar: se entera sola de lo que hace el admin.
+
+| Fase | Qué enseña |
+|---|---|
+| `preparacion`, `entrenamiento` | El título y el mensaje de la fase |
+| `mercado_cerrado` | Los gladiadores, con su ficha, y el plan del torneo |
+| Rondas | Antes de la primera subronda, quién lucha. Después, **todos los combates de la subronda a la vez**; la clasificación y los resultados solo salen cuando han acabado todos |
+| `bonus_1`, `bonus_2` | Los clasificados y quién ha repartido ya sus puntos extra (✅ o ⏳), sin decir cómo |
+| `premios` | El podio y la clasificación final |
+
+Durante una subronda hay dos botones para los profes: «Saltar los combates» (va directa a la clasificación) y «Repetir los combates».
 
 ## 7. Modelo de datos (Supabase)
 

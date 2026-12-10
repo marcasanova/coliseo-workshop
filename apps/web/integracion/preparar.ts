@@ -17,6 +17,9 @@ for (const variable of [
   }
 }
 
+// Secreto fijo para los tests: no es el de ningún entorno real.
+process.env.SESSION_SECRET = "secreto-solo-para-los-tests-de-integracion-0123456789";
+
 const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
 if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
   // Estos tests borran datos: nunca contra un proyecto de verdad.

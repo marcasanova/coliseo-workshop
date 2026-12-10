@@ -1,0 +1,62 @@
+import { esCodigoValido, generarCodigo, hashDeCodigo, normalizarCodigo } from "./codigo-equipo";
+import { secretoDeSesion } from "./entorno";
+import { crearLimiteDeIntentos } from "./limite-intentos";
+import { db } from "./supabase";
+
+export interface Equipo {
+  id: string;
+  nombre: string;
+}
+
+/** Código de Postgres para «valor repetido». */
+const REPETIDO = "23505";
+
+/**
+ * Códigos incorrectos por dirección IP, para la entrada de la web y la API del notebook.
+ * El umbral es alto porque toda la clase comparte la IP de la universidad.
+ */
+export const limiteDeCodigos = crearLimiteDeIntentos({ maximo: 30, ventanaMs: 5 * 60 * 1000 });
+
+/** Busca el equipo de un código tal como lo ha escrito el alumno. `null` si no existe. */
+export async function equipoPorCodigo(codigoEscrito: string | null | undefined): Promise<Equipo | null> {
+  const codigo = normalizarCodigo(codigoEscrito ?? "");
+  if (!esCodigoValido(codigo)) {
+    return null;
+  }
+  const { data, error } = await db()
+    .from("equipos")
+    .select("id, nombre")
+    .eq("codigo_hash", hashDeCodigo(codigo, secretoDeSesion()))
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function equipoPorId(id: string): Promise<Equipo | null> {
+  const { data, error } = await db().from("equipos").select("id, nombre").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/**
+ * Crea un equipo con un código nuevo. El código solo se conoce en este momento:
+ * en la base de datos se guarda su hash.
+ */
+export async function crearEquipo(nombre: string): Promise<Equipo & { codigo: string }> {
+  for (let intento = 0; intento < 5; intento++) {
+    const codigo = generarCodigo();
+    const { data, error } = await db()
+      .from("equipos")
+      .insert({ nombre: nombre.trim(), codigo_hash: hashDeCodigo(codigo, secretoDeSesion()) })
+      .select("id, nombre")
+      .single();
+    if (!error) {
+      return { ...data, codigo };
+    }
+    // Si ha coincidido el código con el de otro equipo, se prueba con otro.
+    if (error.code !== REPETIDO || !error.message.includes("codigo_hash")) {
+      throw new Error(error.message);
+    }
+  }
+  throw new Error("No se ha podido generar un código de equipo libre.");
+}

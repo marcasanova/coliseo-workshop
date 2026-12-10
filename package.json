@@ -13,7 +13,8 @@
     "test": "pnpm -r --if-present run test",
     "lint": "pnpm -r --if-present run lint",
     "typecheck": "pnpm -r --if-present run typecheck",
-    "test:integracion": "pnpm --filter web test:integracion"
+    "test:integracion": "pnpm --filter web test:integracion",
+    "test:e2e": "pnpm --filter web test:e2e"
   },
   "devDependencies": {
     "supabase": "3.6.0"

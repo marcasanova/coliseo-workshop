@@ -61,3 +61,39 @@ jobs:
           rm "$RUNNER_TEMP/supabase.env"
 
       - run: pnpm test:integracion
+
+  e2e:
+    name: Tests e2e (navegador y Supabase local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Instalar el navegador de los tests
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Arrancar Supabase en local
+        run: pnpm supabase start
+
+      - name: Pasar las claves locales a los tests
+        run: |
+          pnpm --silent supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          . "$RUNNER_TEMP/supabase.env"
+          echo "::add-mask::$SECRET_KEY"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
+          rm "$RUNNER_TEMP/supabase.env"
+
+      # Compila la web y la arranca; los tests la usan con un navegador de verdad.
+      - run: pnpm test:e2e

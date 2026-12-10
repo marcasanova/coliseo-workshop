@@ -16,7 +16,7 @@ Un CSV de combates históricos que:
 - Comandos previstos:
   - `pnpm --filter dataset generar` → genera `combates_limpio.csv` y `combates_coliseo.csv` (§7).
   - `SEMILLA_SECRETA=… pnpm --filter dataset generar:oculto` → genera `test_oculto.csv` en `packages/dataset/salida/` (ignorado por git).
-  - `pnpm --filter dataset validar` → comprueba los criterios de §8.
+  - `pnpm --filter dataset validar` → comprueba los criterios de §8 y termina con error si alguno falla. Regenera el dataset con las mismas semillas que `generar` (sale idéntico). De momento comprueba el 3, el 4 y el 5; el 1, el 2 y el 6 necesitan modelos entrenados y salen como pendientes.
 - **Semilla fija** para el CSV público (reproducible). El test oculto usa **otra semilla secreta** (variable de entorno, nunca en el repo).
 
 ## 3. Tamaño y composición
@@ -109,5 +109,11 @@ Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y ent
 4. **Equilibrio**: ninguna combinación arma + armadura gana más del 65 % de sus combates.
 5. **Duración**: mediana entre 25 y 40 turnos.
 6. **León**: un buen modelo le gana al menos el 40 % de las veces; uno al azar, menos del 20 %.
+
+Cómo se mide cada uno en `validar`:
+
+- **3**: contando **filas**, como la gráfica del notebook (`mi_arma` y `resultado_combate`). «Sucio» es el CSV publicado con el texto ya arreglado (`strip` + `lower`) y todavía con los duplicados.
+- **4**: contando **combates** (cada gladiador una vez por combate), sin los combates contra el león.
+- **5**: con los turnos de todos los combates, también los del león.
 
 Si un criterio falla, se ajustan los valores *(ajustables)* de [logica-del-juego.md](logica-del-juego.md) o de este documento, y se anota el cambio.

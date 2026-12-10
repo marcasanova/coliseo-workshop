@@ -11,35 +11,21 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { crearAzar } from "@coliseo/motor";
 import type { Fila } from "../src/columnas";
 import { aCsv } from "../src/csv";
-import { embrutar } from "../src/embrutar";
 import { generarDataset, type InfoCombate } from "../src/generar";
+import { generarPublico, SEMILLA_DATASET, TEST_OCULTO } from "../src/publico";
+import { mediana } from "../src/validar";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = resolve(AQUI, "../../..");
 const SALIDA = resolve(AQUI, "../salida");
 const PUBLICO = resolve(RAIZ, "apps/web/public/datos");
 
-/** Semillas del dataset público. El dataset se publica, así que pueden estar en el repo. */
-const SEMILLA_DATASET = 20261216;
-const SEMILLA_SUCIEDAD = 1612;
-
-/** docs/dataset.md §3 y §7. (ajustables) */
-const DATASET = { combates: 1000, probLeon: 0.1 };
-const TEST_OCULTO = { combates: 200, probLeon: 0.1 };
-
 function escribir(ruta: string, filas: readonly Fila[]): void {
   mkdirSync(dirname(ruta), { recursive: true });
   writeFileSync(ruta, aCsv(filas), "utf8");
   console.log(`  ${relative(RAIZ, ruta)}  (${filas.length} filas)`);
-}
-
-function mediana(valores: number[]): number {
-  const orden = [...valores].sort((x, y) => x - y);
-  const medio = Math.floor(orden.length / 2);
-  return orden.length % 2 === 1 ? orden[medio]! : (orden[medio - 1]! + orden[medio]!) / 2;
 }
 
 function resumir(combates: InfoCombate[]): void {
@@ -51,19 +37,17 @@ function resumir(combates: InfoCombate[]): void {
   console.log(`  Final: KO ${pct(cuantos("ko"))}, límite de turnos ${pct(cuantos("limite"))}, doble KO ${pct(cuantos("doble_ko"))}`);
 }
 
-function generarPublico(): void {
+function escribirPublico(): void {
   console.log("Generando el dataset público…");
-  const { filas, combates } = generarDataset({ ...DATASET, semilla: SEMILLA_DATASET });
+  const { limpias, sucias, combates, informe } = generarPublico();
   resumir(combates);
-
-  const { filas: sucias, informe } = embrutar(filas, crearAzar(SEMILLA_SUCIEDAD));
   console.log(`  Suciedad: ${informe.combatesDuplicados} combates duplicados (${informe.combatesDuplicadosConHacha} ganados con hacha), ${informe.imposibles} filas con valores imposibles`);
 
-  escribir(resolve(SALIDA, "combates_limpio.csv"), filas);
+  escribir(resolve(SALIDA, "combates_limpio.csv"), limpias);
   escribir(resolve(PUBLICO, "combates_coliseo.csv"), sucias);
 }
 
-function generarOculto(): void {
+function escribirOculto(): void {
   const texto = process.env.SEMILLA_SECRETA;
   const semilla = Number(texto);
   if (texto === undefined || texto === "" || !Number.isInteger(semilla)) {
@@ -80,7 +64,7 @@ function generarOculto(): void {
 }
 
 if (process.argv[2] === "oculto") {
-  generarOculto();
+  escribirOculto();
 } else {
-  generarPublico();
+  escribirPublico();
 }

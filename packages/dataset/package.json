@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "generar": "tsx scripts/generar.ts",
-    "generar:oculto": "tsx scripts/generar.ts oculto"
+    "generar:oculto": "tsx scripts/generar.ts oculto",
+    "validar": "tsx scripts/validar.ts"
   },
   "dependencies": {
     "@coliseo/motor": "workspace:*"

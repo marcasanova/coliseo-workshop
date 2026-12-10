@@ -280,3 +280,33 @@ async function empezarRondaTrasLosPuntosExtra(
     mensaje: `✅ Fase: «${NOMBRE_FASE[siguiente]}». Juegan ${clasificados.length} gladiadores.${aviso}`,
   });
 }
+
+/**
+ * `POST /api/admin/reiniciar`: `{ conservarEquipos }`. Borra modelos, forjas, sparring y
+ * torneo y vuelve a la preparación; sirve entre el ensayo y el taller. Hay que decir
+ * expresamente si se conservan los equipos: no hay valor por defecto para algo que borra.
+ */
+export async function reiniciarTaller(peticion: Request): Promise<Response> {
+  const sinAdmin = sinSesionDeAdmin(peticion);
+  if (sinAdmin) return sinAdmin;
+
+  const { conservarEquipos } = await cuerpoDe(peticion);
+  if (typeof conservarEquipos !== "boolean") {
+    return respuesta(400, {
+      mensaje: "❌ Indica si quieres conservar los equipos (conservarEquipos: true o false).",
+    });
+  }
+
+  const { error } = await db().rpc("reiniciar_taller", { p_conservar_equipos: conservarEquipos });
+  if (error) throw new Error(error.message);
+
+  const equipos = await cuantosEquipos();
+  const queda = conservarEquipos
+    ? `Se ${equipos === 1 ? "conserva el equipo y su código" : `conservan los ${equipos} equipos y sus códigos`}.`
+    : "También se han borrado los equipos.";
+  return respuesta(200, {
+    fase: "preparacion",
+    equipos,
+    mensaje: `♻️ Taller reiniciado: se han borrado los modelos, las forjas, el sparring y el torneo. ${queda}`,
+  });
+}

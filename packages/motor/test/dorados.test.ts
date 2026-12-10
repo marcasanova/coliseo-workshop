@@ -99,12 +99,12 @@ describe("vectores dorados", () => {
     });
     expect(resumen).toMatchInlineSnapshot(`
       [
-        "agresivo-contra-bruto: a por ko en 25 turnos (119 a 0)",
-        "prudente-contra-calculador: a por limite en 40 turnos (33 a 19)",
+        "agresivo-contra-bruto: a por ko en 27 turnos (38 a 0)",
+        "prudente-contra-calculador: a por limite en 40 turnos (29 a 19)",
         "imprevisibles: a por ko en 36 turnos (11 a 0)",
-        "contra-el-leon: b por ko en 26 turnos (0 a 17)",
-        "desempate-a-media-vida: b por ko en 16 turnos (0 a 12)",
-        "bot-facil-contra-bot-medio: b por ko en 20 turnos (0 a 127)",
+        "contra-el-leon: b por ko en 27 turnos (0 a 48)",
+        "desempate-a-media-vida: a por ko en 14 turnos (7 a 0)",
+        "bot-facil-contra-bot-medio: b por ko en 20 turnos (0 a 122)",
       ]
     `);
   });

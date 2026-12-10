@@ -15,7 +15,7 @@ import { FORJA_POR_DEFECTO, modeloPorDefecto, NOMBRE_MODELO_POR_DEFECTO } from "
 const lado = {
   arma: "espada" as const,
   armadura: "media" as const,
-  stats: { fuerza: 12, velocidad: 12, defensa: 9 },
+  stats: { fuerza: 12, velocidad: 13, defensa: 9 },
   vidaPct: 100,
   esLeon: false,
   ultimas: [] as Accion[],

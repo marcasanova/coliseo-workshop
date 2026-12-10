@@ -303,7 +303,7 @@ describe("API del equipo", () => {
     const forjaGuardada = {
       ...FORJA,
       // Hacha (15/6/0) + Ligera (0/+4/3) + puntos (2/3/0)
-      stats: { fuerza: 17, velocidad: 13, defensa: 3 },
+      stats: { fuerza: 18, velocidad: 16, defensa: 3 },
     };
 
     it("200: guarda la forja y devuelve los stats que resultan", async () => {
@@ -449,14 +449,14 @@ describe("API del equipo", () => {
           grito: "¡Por Roma!",
           arma: "hacha",
           armadura: "ligera",
-          stats: { fuerza: 17, velocidad: 13, defensa: 3 },
+          stats: { fuerza: 18, velocidad: 16, defensa: 3 },
           esLeon: false,
         },
         rival: {
           nombre: "Bot fácil",
           arma: "espada",
           armadura: "media",
-          stats: { fuerza: 12, velocidad: 12, defensa: 9 },
+          stats: { fuerza: 12, velocidad: 13, defensa: 9 },
           esLeon: false,
         },
         modelo: { id: modelo.id, numero: 1, nombre: "contraataca" },

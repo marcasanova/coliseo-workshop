@@ -238,8 +238,8 @@ describe("PanelDeAdmin: el torneo", () => {
 
     await screen.findByRole("table", { name: "Gladiadores" });
     expect(celdas("Gladiadores").slice(0, 2)).toEqual([
-      ["Lobo", "Lobos", "Espada, media", "12 / 12 / 9", "#1 arbolito", ""],
-      ["Hiena", "Hienas", "Espada, media", "12 / 12 / 9", "Modelo de reserva", "Modelo de reserva · Forja por defecto"],
+      ["Lobo", "Lobos", "Espada, media", "12 / 13 / 9", "#1 arbolito", ""],
+      ["Hiena", "Hienas", "Espada, media", "12 / 13 / 9", "Modelo de reserva", "Modelo de reserva · Forja por defecto"],
     ]);
   });
 });

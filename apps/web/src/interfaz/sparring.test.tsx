@@ -31,7 +31,7 @@ const FORJA: ForjaDeEquipo = {
   arma: "espada",
   armadura: "media",
   puntos: { fuerza: 2, velocidad: 2, defensa: 1 },
-  stats: { fuerza: 12, velocidad: 12, defensa: 9 },
+  stats: { fuerza: 12, velocidad: 13, defensa: 9 },
 };
 
 const modelo = (id: string, numero: number, nombre: string, activo: boolean): ModeloDeBiblioteca => ({
@@ -65,7 +65,7 @@ function combate(cambios: Partial<DatosDeSparring> = {}): DatosDeSparring & { me
     aciertos: 8,
     registro: { vidaInicial: { a: 200, b: 200 }, turnos: [], resultado: "a", motivo: "ko" },
     gladiador: { nombre: "Lobo", arma: "espada", armadura: "media", stats: FORJA.stats, esLeon: false, color1: "#112233", color2: "#445566", grito: "" },
-    rival: { nombre: "Bot medio", arma: "lanza", armadura: "ligera", stats: { fuerza: 9, velocidad: 20, defensa: 4 }, esLeon: false },
+    rival: { nombre: "Bot medio", arma: "lanza", armadura: "ligera", stats: { fuerza: 9, velocidad: 18, defensa: 4 }, esLeon: false },
     modelo: { id: "m1", numero: 1, nombre: "arbolito" },
     medallas: { ...SIN_MEDALLAS, medio: true },
     medallaNueva: true,

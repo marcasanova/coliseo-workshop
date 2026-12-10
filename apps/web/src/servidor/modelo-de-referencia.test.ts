@@ -5,7 +5,7 @@ import { modeloDeReferencia } from "./modelo-de-referencia";
 const lado = {
   arma: "espada" as const,
   armadura: "media" as const,
-  stats: { fuerza: 10, velocidad: 10, defensa: 8 },
+  stats: { fuerza: 10, velocidad: 11, defensa: 8 },
   vidaPct: 100,
   esLeon: false,
   ultimas: [] as Accion[],

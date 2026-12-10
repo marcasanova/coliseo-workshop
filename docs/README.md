@@ -62,3 +62,9 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 |---|---|
 | Suciedad | Solo 4 problemas con una historia sencilla y una sola forma de arreglarlos (duplicados, texto desigual, vacíos, imposibles). Fuera: la variante `hacha.`, el texto desigual en `accion_rival` y el `turno` 0 ([dataset.md §5](dataset.md#5-suciedad)) |
 | Datos desbalanceados | No es suciedad: se explica en el notebook como «el listón a superar» (decir siempre la acción más común) |
+
+### Armas (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Stats de las armas | Espada 10/11, Lanza 7/12, Hacha 16/9 (Fuerza/Velocidad); el Tridente no cambia. Con los anteriores la lanza ganaba el 65 % de los combates y la hacha el 33 %, lo que rompía la trampa del dataset ([logica-del-juego.md §2.3](logica-del-juego.md#23-armas)). Hay que volver a generar el dataset |

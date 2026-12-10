@@ -28,7 +28,7 @@ const FORJA_NUEVA = {
   puntos: { fuerza: 0, velocidad: 0, defensa: 0 } as Puntos,
 };
 
-/** «Fuerza 10 · Velocidad 10 · Defensa 8» */
+/** «Fuerza 10 · Velocidad 11 · Defensa 8» */
 export function LineaDeStats({ stats }: { stats: Stats }) {
   return (
     <p aria-label="Stats de tu gladiador">

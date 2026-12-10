@@ -58,7 +58,7 @@ describe("TorneoDeEquipo", () => {
     expect(await screen.findByText("Ronda 1 (4 gladiadores) → Final (2 gladiadores)")).toBeDefined();
     const mio = within(screen.getByRole("group", { name: "Lobo" }));
     expect(mio.getByText("Espada y armadura media.")).toBeDefined();
-    expect(mio.getByText("Fuerza 12 · Velocidad 12 · Defensa 9")).toBeDefined();
+    expect(mio.getByText("Fuerza 12 · Velocidad 13 · Defensa 9")).toBeDefined();
     expect(mio.getByText("Modelo: #1 «arbolito».")).toBeDefined();
     expect(screen.queryByText(/por defecto|de reserva/)).toBeNull();
   });
@@ -149,12 +149,12 @@ describe("TorneoDeEquipo", () => {
 
     expect(await screen.findByText("🎉 ¡Tu gladiador se ha clasificado! Reparte 3 puntos extra antes de que empiece la siguiente ronda.")).toBeDefined();
     expect(screen.getByText("Te quedan 3 de 3 puntos por repartir.")).toBeDefined();
-    expect(stats()).toBe("Fuerza 12 · Velocidad 12 · Defensa 9");
+    expect(stats()).toBe("Fuerza 12 · Velocidad 13 · Defensa 9");
     expect((screen.getByRole("button", { name: "Guardar los puntos extra" }) as HTMLButtonElement).disabled).toBe(true);
 
     await pulsar("Más Fuerza", 2);
     await pulsar("Más Defensa");
-    expect(stats()).toBe("Fuerza 14 · Velocidad 12 · Defensa 10");
+    expect(stats()).toBe("Fuerza 14 · Velocidad 13 · Defensa 10");
     await userEvent.click(screen.getByRole("button", { name: "Guardar los puntos extra" }));
 
     expect(servidor.cambios()).toEqual([
@@ -165,7 +165,7 @@ describe("TorneoDeEquipo", () => {
 
   it("puntos extra ya guardados: empieza con ellos y no los cuenta dos veces en la vista previa", async () => {
     // Los stats que manda el servidor ya llevan sumados los puntos extra guardados.
-    const mio = gladiadorDePrueba("e1", "Lobo", { stats: { fuerza: 12, velocidad: 15, defensa: 9 } });
+    const mio = gladiadorDePrueba("e1", "Lobo", { stats: { fuerza: 12, velocidad: 16, defensa: 9 } });
     servidorFalso({
       [RUTA]: [
         200,
@@ -179,11 +179,11 @@ describe("TorneoDeEquipo", () => {
     render(<TorneoDeEquipo />);
 
     expect(await screen.findByText("✅ Has repartido los 3 puntos.")).toBeDefined();
-    expect(stats()).toBe("Fuerza 12 · Velocidad 15 · Defensa 9");
+    expect(stats()).toBe("Fuerza 12 · Velocidad 16 · Defensa 9");
 
     await pulsar("Menos Velocidad");
     await pulsar("Más Fuerza");
-    expect(stats()).toBe("Fuerza 13 · Velocidad 14 · Defensa 9");
+    expect(stats()).toBe("Fuerza 13 · Velocidad 15 · Defensa 9");
   });
 
   it("puntos extra, sin clasificarse: no hay nada que repartir", async () => {

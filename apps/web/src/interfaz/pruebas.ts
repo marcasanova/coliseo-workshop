@@ -93,7 +93,7 @@ export function gladiadorDePrueba(
     arma: "espada",
     armadura: "media",
     puntos: { fuerza: 2, velocidad: 2, defensa: 1 },
-    stats: { fuerza: 12, velocidad: 12, defensa: 9 },
+    stats: { fuerza: 12, velocidad: 13, defensa: 9 },
     modelo: { numero: 1, nombre: "arbolito" },
     forjaPorDefecto: false,
     modeloPorDefecto: false,

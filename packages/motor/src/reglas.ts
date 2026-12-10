@@ -14,9 +14,9 @@ export const MAX_TURNOS = 40;
 
 // §2.3 Armas: solo dan stats.
 export const ARMAS: Record<Arma, Stats> = {
-  espada: { fuerza: 10, velocidad: 10, defensa: 0 },
-  lanza: { fuerza: 7, velocidad: 14, defensa: 0 },
-  hacha: { fuerza: 15, velocidad: 6, defensa: 0 },
+  espada: { fuerza: 10, velocidad: 11, defensa: 0 },
+  lanza: { fuerza: 7, velocidad: 12, defensa: 0 },
+  hacha: { fuerza: 16, velocidad: 9, defensa: 0 },
   tridente: { fuerza: 8, velocidad: 8, defensa: 4 },
 };
 

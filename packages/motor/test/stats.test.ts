@@ -6,9 +6,9 @@ const SIN_PUNTOS = { fuerza: 0, velocidad: 0, defensa: 0 };
 describe("statsDe", () => {
   // Ejemplos de docs/logica-del-juego.md §2.5 (Fuerza / Velocidad / Defensa, sin puntos libres).
   it.each([
-    ["lanza", "ligera", { fuerza: 7, velocidad: 18, defensa: 3 }],
-    ["hacha", "pesada", { fuerza: 15, velocidad: 2, defensa: 14 }],
-    ["espada", "media", { fuerza: 10, velocidad: 10, defensa: 8 }],
+    ["lanza", "ligera", { fuerza: 7, velocidad: 16, defensa: 3 }],
+    ["hacha", "pesada", { fuerza: 16, velocidad: 5, defensa: 14 }],
+    ["espada", "media", { fuerza: 10, velocidad: 11, defensa: 8 }],
     ["tridente", "pesada", { fuerza: 8, velocidad: 4, defensa: 18 }],
   ] as const)("%s + %s", (arma, armadura, esperado) => {
     expect(statsDe(arma, armadura, SIN_PUNTOS)).toEqual(esperado);
@@ -17,20 +17,20 @@ describe("statsDe", () => {
   it("suma los puntos libres a cada stat, sin límite por stat", () => {
     expect(statsDe("espada", "media", { fuerza: 5, velocidad: 0, defensa: 0 })).toEqual({
       fuerza: 15,
-      velocidad: 10,
+      velocidad: 11,
       defensa: 8,
     });
     expect(statsDe("lanza", "ligera", { fuerza: 1, velocidad: 2, defensa: 8 })).toEqual({
       fuerza: 8,
-      velocidad: 20,
+      velocidad: 18,
       defensa: 11,
     });
   });
 
   it("la velocidad de la armadura se suma a la del arma", () => {
-    expect(statsDe("espada", "ligera", SIN_PUNTOS).velocidad).toBe(14);
-    expect(statsDe("espada", "media", SIN_PUNTOS).velocidad).toBe(10);
-    expect(statsDe("espada", "pesada", SIN_PUNTOS).velocidad).toBe(6);
+    expect(statsDe("espada", "ligera", SIN_PUNTOS).velocidad).toBe(15);
+    expect(statsDe("espada", "media", SIN_PUNTOS).velocidad).toBe(11);
+    expect(statsDe("espada", "pesada", SIN_PUNTOS).velocidad).toBe(7);
   });
 
   it("solo el tridente da defensa entre las armas", () => {
@@ -55,7 +55,7 @@ describe("statsDeGladiador", () => {
       puntos: { fuerza: 2, velocidad: 3, defensa: 0 },
       decisor,
     } as const;
-    expect(statsDeGladiador(gladiador)).toEqual({ fuerza: 17, velocidad: 13, defensa: 3 });
+    expect(statsDeGladiador(gladiador)).toEqual({ fuerza: 18, velocidad: 16, defensa: 3 });
   });
 
   it("el león tiene stats fijos, sin arma ni armadura", () => {

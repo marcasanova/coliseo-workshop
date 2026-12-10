@@ -71,7 +71,7 @@ test.describe("Equipo", () => {
     for (let i = 0; i < 5; i++) {
       await page.getByRole("button", { name: "Más Fuerza" }).click();
     }
-    await expect(page.getByLabel("Stats de tu gladiador")).toHaveText("Fuerza 20 · Velocidad 2 · Defensa 14");
+    await expect(page.getByLabel("Stats de tu gladiador")).toHaveText("Fuerza 21 · Velocidad 5 · Defensa 14");
     await page.getByRole("button", { name: "Guardar la forja" }).click();
     await expect(avisoDe(page)).toHaveText("✅ Forja guardada: «Lobo» está listo para luchar.");
 

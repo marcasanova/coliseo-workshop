@@ -17,7 +17,7 @@ const FORJA: DatosDeEquipo["forja"] = {
   arma: "lanza",
   armadura: "ligera",
   puntos: { fuerza: 2, velocidad: 3, defensa: 0 },
-  stats: { fuerza: 9, velocidad: 21, defensa: 3 },
+  stats: { fuerza: 9, velocidad: 19, defensa: 3 },
 };
 
 function datos(fase: Fase, cambios: Partial<DatosDeEquipo> = {}): DatosDeEquipo & { mensaje: string } {

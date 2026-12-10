@@ -91,7 +91,7 @@ Cómo se han concretado algunos detalles:
 - **Jugadas acertadas** (`aciertos`): turnos en los que el gladiador hizo justo la acción que gana a la del rival en ese turno. Cuenta la acción ejecutada, que es la que se ve en la animación.
 - **Medallas**: una por cada bot al que el equipo ha vencido alguna vez. No se guardan: salen de la tabla `sparring`.
 - **Semilla** del sparring: la genera el servidor y la devuelve; con ella, la forja y el modelo, `simularCombate` repite el mismo combate.
-- **Bot difícil**: juega con `modeloDeReferencia()` (`apps/web/src/servidor/modelo-de-referencia.ts`), que ahora mismo es **provisional**: un árbol escrito a mano que contrarresta la última acción del rival. Se sustituye por el modelo entrenado con datos limpios. Con el provisional la dificultad no está ajustada: en una simulación, un gladiador que elige al azar le gana al difícil el 65 % de las veces y uno que juega igual que él no le gana nunca (el bot lleva el equipo más rápido).
+- **Bot difícil**: juega con `modeloDeReferencia()` (`apps/web/src/servidor/modelo-de-referencia.ts`), que ahora mismo es **provisional**: un árbol escrito a mano que contrarresta la última acción del rival. Se sustituye por el modelo entrenado con datos limpios. Con el provisional la dificultad no está ajustada: en una simulación, un gladiador con espada y armadura media que elige al azar le gana al difícil el 64 % de las veces y uno que juega igual que él no le gana nunca (el bot lleva el equipo más rápido).
 
 ### Para el admin (cookie de sesión de admin)
 

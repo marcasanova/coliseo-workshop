@@ -26,6 +26,11 @@ export function claveSecretaDeSupabase(): string {
   return obligatoria("SUPABASE_SECRET_KEY");
 }
 
+/** Ruta del test oculto dentro del almacén privado. */
+export function rutaDelTestOculto(): string {
+  return process.env.TEST_OCULTO_RUTA || "test_oculto.csv";
+}
+
 /** En producción las cookies llevan `Secure`. */
 export function esProduccion(): boolean {
   return process.env.NODE_ENV === "production";

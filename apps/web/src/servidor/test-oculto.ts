@@ -1,9 +1,9 @@
 import { notaEnTest, type FilaDataset, type ModeloJson } from "@coliseo/motor";
 import { leerCsv } from "./csv";
+import { rutaDelTestOculto } from "./entorno";
 import { db } from "./supabase";
 
 const ALMACEN = "privado";
-const ARCHIVO = "test_oculto.csv";
 
 /** Filas del test oculto, en memoria desde la primera vez que se descargan. */
 let filas: FilaDataset[] | undefined;
@@ -18,7 +18,7 @@ async function filasDelTestOculto(): Promise<FilaDataset[] | null> {
   if (filas) {
     return filas;
   }
-  const { data, error } = await db().storage.from(ALMACEN).download(ARCHIVO);
+  const { data, error } = await db().storage.from(ALMACEN).download(rutaDelTestOculto());
   if (error || !data) {
     return null;
   }

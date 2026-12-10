@@ -25,9 +25,9 @@
 | `evaluador.ts` | `validarModelo(json)` y `predecir(json, x)` → probabilidades (árbol, bosque, boosting) |
 | `nota.ts` | `notaEnTest(modelo, filas)` → acierto del modelo en el test oculto |
 | `decisores.ts` | `decisorDeModelo(json)`, león, bots de sparring y personalidades del dataset |
-| `forja.ts` | `validarEquipamiento(entrada, puntosTotales?)`: arma y armadura que existen y los puntos repartidos exactos (5 al forjar; 8 u 11 tras pasar de ronda) |
+| `forja.ts` | `validarEquipamiento(entrada, puntosTotales?)`: arma y armadura que existen y los puntos repartidos exactos (5 al forjar; 8 u 11 tras pasar de ronda). `validarPuntos(entrada, total)`: solo el reparto; lo usa también la API para los 3 puntos extra entre rondas |
 | `sparring.ts` | `BOTS`, `gladiadorDeBot(bot, modeloDeReferencia?)`, `jugadasAcertadas(registro, lado)` y `resumenDe(registro, lado)` → resultado, vida final, turnos y aciertos vistos desde un lado |
-| `torneo.ts` | Emparejamientos, clasificación, cortes, desempates y bonus |
+| `torneo.ts` | Plan del torneo, emparejamientos, clasificación, cortes, orden de una ronda con sus desempates y ranking final |
 
 ## 3. API principal
 
@@ -174,6 +174,7 @@ Funciones puras usadas por la API ([torneo.md](torneo.md)):
 - `todosContraTodos(ids)` → los combates de un desempate (uno si son dos; mini-liga si son más).
 - `calendarioTriangular(ids)` → las 3 subrondas de la final.
 - `gruposEmpatados(clasificacion)` → empates del podio que necesitan desempate.
+- `ordenDeRonda(ids, resultados, tandas, { plazas })` → el orden de una ronda teniendo en cuenta las tandas de desempate ya jugadas, y los grupos de empatados que todavía tienen que desempatar (`pendientes`). Con `plazas: "todas"` (la final) importan todos los puestos; con un número, solo el empate que cae en el corte. Es la que usa la API para saber si hay que lanzar un desempate y quién pasa.
 - `rankingFinal(ordenes)` → ranking completo: el podio y después quien llegó más lejos.
 - `plazasRonda2(n)`.
 
@@ -185,6 +186,8 @@ Casos que [torneo.md](torneo.md) no concreta y que se han resuelto así (**pendi
 | Se salta la ronda 2 (4–6 equipos) | La final se juega con +3 puntos libres, no +6: se suman 3 por cada ronda superada. |
 | Empate en el corte | Los empatados juegan todos contra todos a media vida solo por las plazas que quedan. Si sigue habiendo empate, se repite entre los que siguen empatados, con otra semilla (la repetición la hace la API, que es quien lanza los combates). |
 | Orden entre empatados sin plaza en juego | El de la lista de equipos que recibe `clasificar`. |
+| Empate que no se rompe | Como mucho se juegan 3 tandas de desempate por un mismo empate (`TORNEO.maxDesempates`). Si sigue, queda por delante quien acabó la última tanda con más vida y, si también empatan, decide un sorteo fijado por la semilla de esos combates (siempre sale lo mismo). Así el torneo no se puede quedar atascado. |
+| Puntos de los desempates | No suman en la clasificación de la ronda: solo ordenan a los empatados. |
 
 ## 7. Hecho cuando
 

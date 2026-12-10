@@ -33,7 +33,10 @@
 - Cada ruta: caso correcto, errores (400/401/403/404/413/422) y mensajes en castellano.
 - **Aislamiento**: el equipo A no puede leer, renombrar, activar ni usar en el sparring un modelo del equipo B (siempre `404`).
 - Fases: cada acción bloqueada fuera de su fase.
+- Admin: todas sus rutas responden `401` sin sesión de admin, también con la sesión de un equipo.
 - Lanzar subronda: resultados guardados y reproducibles con la semilla.
+- Torneo completo por la API, de crear los equipos al podio, con 10, 7, 5, 3 y 2 equipos (incluidos un equipo sin modelo y otro sin forja).
+- Los combates usan semillas al azar: los tests del torneo comprueban propiedades (pasan los que más puntos tienen, cada gladiador lucha una vez por subronda…), no resultados concretos. Para un empate concreto se apuntan los combates a mano en la base de datos.
 
 ### End-to-end
 - **Equipo**: entrar con el código → ver el panel → enviar un modelo (vía API) → aparece en la biblioteca → activarlo → forjar → sparring con animación → medalla.

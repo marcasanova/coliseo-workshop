@@ -27,7 +27,7 @@
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (`sb_publishable_...`). Solo para Realtime en `/arena` | sí |
 | `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_...`). Acceso a datos desde el servidor | **no** |
 | `SESSION_SECRET` | Firmar las cookies de sesión y calcular el hash de los códigos de equipo. Mínimo 32 caracteres (`openssl rand -hex 32`). **Si se cambia, los códigos ya repartidos dejan de valer** | **no** |
-| `ADMIN_PASSWORD_HASH` | Contraseña del panel de admin | **no** |
+| `ADMIN_PASSWORD_HASH` | Hash de la contraseña del panel de admin y de la arena. Se genera con `pnpm --filter web hash-admin`, que pide la contraseña (mínimo 10 caracteres) sin enseñarla y escribe la línea para copiar. Sin esta variable no entra nadie como admin | **no** |
 | `NOTEBOOK_URL` | Enlace de Colab al notebook del Drive | sí |
 | `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado. Opcional: por defecto `test_oculto.csv` | **no** |
 | `SEMILLA_TEST_OCULTO` | Solo para generar el test oculto (no en Hostinger) | **no** |

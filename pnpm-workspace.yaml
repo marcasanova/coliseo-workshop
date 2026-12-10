@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm no ejecuta scripts de instalación salvo los que se autorizan aquí.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

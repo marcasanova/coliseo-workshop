@@ -1,0 +1,17 @@
+{
+  "name": "coliseo-workshop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Taller Coliseo: motor de combate, web, dataset y notebook",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22.12 <23"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "test": "pnpm -r --if-present run test",
+    "lint": "pnpm -r --if-present run lint",
+    "typecheck": "pnpm -r --if-present run typecheck"
+  }
+}

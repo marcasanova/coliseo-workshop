@@ -194,6 +194,12 @@ importers:
       '@coliseo/motor':
         specifier: workspace:*
         version: link:../../packages/motor
+      '@fontsource/comic-neue':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/luckiest-guy':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@supabase/supabase-js':
         specifier: 2.120.0
         version: 2.120.0
@@ -566,6 +572,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/comic-neue@5.3.1':
+    resolution: {integrity: sha512-6ERto+92eOpG2inOrQf4KdgObng3W266D00qsq7DMaGms/MfUZTzupIJeX1Id+SzOF4of8ymY78WbruyWPWPGA==}
+
+  '@fontsource/luckiest-guy@5.3.1':
+    resolution: {integrity: sha512-yUCmCgdYxFSCzfli/nADlD5KNxUcLYbfqCNsifIxofK2XAa2UqAZgXDsBxIDO+SPr9eUj0dOJEPSvx4eBJU0NA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3042,6 +3054,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/comic-neue@5.3.1': {}
+
+  '@fontsource/luckiest-guy@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

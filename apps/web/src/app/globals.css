@@ -1,121 +1,213 @@
 /*
- * Estilos mínimos de la interfaz funcional (Fase 6): solo lo justo para que se lea bien.
- * El diseño de verdad llega en la Fase 8 y sustituye este archivo.
+ * El aspecto de toda la web: un álbum de cómic de romanos. Tinta negra gruesa, colores
+ * planos y vivos, viñetas de papel, carteles de madera y bocadillos.
+ * Los personajes (gladiadores y león) tienen su propio archivo: gladiador.css.
  */
 :root {
   color-scheme: light;
-  --borde: #c9c9c9;
-  --suave: #f3f3f3;
-  --texto: #1a1a1a;
-  --flojo: #666;
-  --bien: #1b6b2f;
-  --mal: #a1161b;
+
+  --tinta: #1a1410;
+  --papel: #fffaf0;
+  --cielo: #56b6f0;
+  --arena: #f5c542;
+  --arena-oscura: #dea52a;
+  --rojo: #dd3a2a;
+  --rojo-oscuro: #a52114;
+  --verde: #3f9a3c;
+  --verde-claro: #dff3cf;
+  --azul: #2b63c6;
+  --madera: #c88a4a;
+  --madera-oscura: #8a5a2b;
+  --pergamino: #f7e3ae;
+  --pergamino-oscuro: #e3c36f;
+  --piedra: #d8d0bf;
+  --flojo: #6b5d4d;
+
+  --trazo: 3px;
+  --borde: var(--trazo) solid var(--tinta);
+  --sombra: 5px 5px 0 var(--tinta);
+  --titulos: "Luckiest Guy", "Comic Neue", "Comic Sans MS", cursive;
+  --texto: "Comic Neue", "Comic Sans MS", "Chalkboard SE", sans-serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* El cielo, con trama de puntos de imprenta, y la ciudad al fondo. */
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--texto);
-  background: #fff;
+  min-height: 100vh;
+  font-family: var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--tinta);
+  background-color: var(--cielo);
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.2) 1.5px, transparent 2px);
+  background-size: 14px 14px;
 }
 
-main,
-.cabecera {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
+body::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(56.25vw, 78vh);
+  background: url("/arte/ciudad.jpg") center bottom / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
 }
 
-.cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  border-bottom: 1px solid var(--borde);
+/* La página: una viñeta de papel. */
+main {
+  position: relative;
+  max-width: 66rem;
+  margin: 3rem auto 4rem;
+  padding: 0.5rem 1.5rem 1.5rem;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
 }
 
-.cabecera nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  flex: 1;
+main > :first-child {
+  margin-top: 0.75rem;
+}
+
+/* Títulos: rotulados a mano, con contorno de tinta. */
+h1,
+h2,
+h3 {
+  font-family: var(--titulos);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: 1.6rem;
-  margin: 0.5rem 0;
+  width: fit-content;
+  margin: 0 0 1rem;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  color: var(--arena);
+  -webkit-text-stroke: 7px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 4px 5px 0 var(--tinta);
+  transform: rotate(-1.5deg);
 }
 
+/* El título se sube al borde de la viñeta, medio fuera. */
+main > h1:first-child {
+  margin-top: -2.1rem;
+  margin-left: -0.4rem;
+}
+
+/* Subtítulos: una cartela roja. */
 h2 {
-  font-size: 1.2rem;
-  margin: 1.5rem 0 0.5rem;
+  width: fit-content;
+  margin: 2rem 0 0.75rem -0.25rem;
+  padding: 0.3rem 0.8rem 0.15rem;
+  font-size: 1.35rem;
+  color: var(--papel);
+  background: var(--rojo);
+  border: var(--borde);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  transform: rotate(-1deg);
 }
 
 h3 {
-  font-size: 1rem;
-  margin: 1rem 0 0.25rem;
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.15rem;
 }
 
-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
+p {
   margin: 0.5rem 0;
 }
 
-fieldset {
-  border: 1px solid var(--borde);
+a {
+  color: var(--azul);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--rojo);
+}
+
+/* Lo importante, subrayado con rotulador. */
+p > strong,
+li > strong {
+  background: linear-gradient(transparent 58%, #ffe98a 58%);
+}
+
+.combate strong,
+.podio strong,
+.hoja-de-codigos strong,
+.reparto strong,
+.aviso strong {
+  background: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+/* Formularios */
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
   margin: 0.75rem 0;
-  padding: 0.5rem 0.75rem;
+}
+
+label {
+  font-weight: 700;
+}
+
+fieldset {
+  margin: 1rem 0;
+  padding: 0.6rem 1rem 0.9rem;
+  border: var(--borde);
+  border-radius: 6px;
+  background: var(--pergamino);
+}
+
+legend {
+  padding: 0.15rem 0.6rem 0;
+  font-family: var(--titulos);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 4px;
 }
 
 .campos {
   display: grid;
   grid-template-columns: max-content minmax(0, 20rem);
-  gap: 0.5rem 0.75rem;
+  gap: 0.6rem 0.9rem;
   align-items: center;
 }
 
 input,
-select,
-button,
-.boton {
+select {
   font: inherit;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid #888;
-  border-radius: 4px;
-  background: #fff;
-  color: inherit;
-}
-
-button,
-.boton {
-  cursor: pointer;
-  background: var(--suave);
-  text-decoration: none;
-  display: inline-block;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.boton-principal {
   font-weight: 700;
-  border-color: #222;
+  padding: 0.4rem 0.65rem;
+  color: var(--tinta);
+  background: #fff;
+  border: var(--borde);
+  border-radius: 8px;
+  box-shadow: inset 2px 2px 0 rgb(26 20 16 / 0.12);
 }
 
-.boton-peligro {
-  border-color: var(--mal);
-  color: var(--mal);
+input::placeholder {
+  color: #a79b8b;
+  font-weight: 400;
 }
 
 input[type="number"] {
@@ -123,186 +215,1626 @@ input[type="number"] {
 }
 
 input[type="color"] {
-  padding: 0;
-  width: 3rem;
-  height: 2rem;
+  padding: 2px;
+  width: 3.4rem;
+  height: 2.4rem;
+  cursor: pointer;
 }
 
+/* Botones: gordos, con sombra dura, y se hunden al pulsarlos. */
+button,
+.boton {
+  display: inline-block;
+  padding: 0.5rem 0.95rem 0.3rem;
+  font-family: var(--titulos);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--tinta);
+  text-decoration: none;
+  background: var(--arena);
+  border: var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--tinta);
+  cursor: pointer;
+  transition:
+    transform 80ms,
+    box-shadow 80ms,
+    background-color 120ms;
+}
+
+button:hover:not(:disabled),
+.boton:hover {
+  color: var(--tinta);
+  background: #ffd95e;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--tinta);
+}
+
+button:active:not(:disabled),
+.boton:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tinta);
+}
+
+button:disabled {
+  color: #7d7263;
+  background: var(--piedra);
+  box-shadow: 0 2px 0 var(--tinta);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.boton-principal {
+  color: #fff;
+  background: var(--rojo);
+  font-size: 1.15rem;
+  -webkit-text-stroke: 3px var(--tinta);
+  paint-order: stroke fill;
+}
+
+.boton-principal:hover:not(:disabled) {
+  color: #fff;
+  background: #f0503f;
+}
+
+.boton-principal:disabled {
+  -webkit-text-stroke: 0;
+}
+
+.boton-peligro {
+  color: var(--rojo-oscuro);
+  background: #ffe1dc;
+}
+
+.boton-peligro:hover:not(:disabled) {
+  color: #fff;
+  background: var(--rojo);
+}
+
+/* Tablas: tablillas con cabecera de pergamino. */
 table {
-  border-collapse: collapse;
   width: 100%;
-  margin: 0.5rem 0;
+  margin: 0.75rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  overflow: hidden;
 }
 
 th,
 td {
-  border: 1px solid var(--borde);
-  padding: 0.3rem 0.5rem;
+  padding: 0.45rem 0.65rem;
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 th {
-  background: var(--suave);
+  font-family: var(--titulos);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  background: var(--pergamino);
+  border-bottom: var(--borde);
+}
+
+td {
+  border-bottom: 2px dashed rgb(26 20 16 / 0.2);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fff4dc;
 }
 
 td.numero,
 th.numero {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-tr.mio td {
+/* El puesto, en la primera columna: centrado y en grande. */
+td.numero:first-child,
+th.numero:first-child {
+  width: 5.5rem;
+  text-align: center;
+}
+
+td.numero:first-child {
+  font-family: var(--titulos);
+  font-size: 1.15em;
+  font-weight: 400;
+}
+
+td form {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+td:has(> button) {
+  white-space: nowrap;
+}
+
+td button,
+td .boton {
+  padding: 0.3rem 0.6rem 0.15rem;
+  font-size: 0.85rem;
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* La fila del equipo que mira. */
+tbody tr.mio td {
   font-weight: 700;
-  background: #fff8d6;
+  background: var(--arena);
 }
 
+/* Los que pasan de ronda llevan una banda de laurel. */
 tr.pasa td:first-child {
-  border-left: 4px solid var(--bien);
+  box-shadow: inset 9px 0 0 var(--verde);
 }
 
 code {
-  font-size: 1.05em;
-  background: var(--suave);
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
+  padding: 0.1rem 0.45rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1em;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--pergamino);
+  border: 2px dashed var(--tinta);
+  border-radius: 6px;
 }
 
+ul,
+ol {
+  padding-left: 1.5rem;
+}
+
+li {
+  margin: 0.25rem 0;
+}
+
+/* Avisos: bocadillos. */
 .aviso {
-  padding: 0.5rem 0.75rem;
-  border-left: 4px solid var(--borde);
-  background: var(--suave);
-  margin: 0.5rem 0;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.9rem 0 1.2rem;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  background: #fff;
+  border: var(--borde);
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  animation: salir-bocadillo 220ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.aviso::before,
+.aviso::after {
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.aviso::before {
+  bottom: -17px;
+  border-width: 16px 4px 0 16px;
+  border-top-color: var(--tinta);
+}
+
+.aviso::after {
+  bottom: -9px;
+  left: calc(1.6rem + 3px);
+  border-width: 11px 2px 0 10px;
+  border-top-color: #fff;
 }
 
 .aviso-ok {
-  border-color: var(--bien);
+  background: var(--verde-claro);
+}
+
+.aviso-ok::after {
+  border-top-color: var(--verde-claro);
 }
 
 .aviso-error {
-  border-color: var(--mal);
-  color: var(--mal);
+  color: var(--rojo-oscuro);
+  background: #ffe1dc;
+}
+
+.aviso-error::after {
+  border-top-color: #ffe1dc;
+}
+
+@keyframes salir-bocadillo {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
 }
 
 .flojo {
   color: var(--flojo);
-}
-
-.pasos {
-  padding-left: 1.5rem;
-}
-
-.paso {
-  margin-bottom: 0.75rem;
-}
-
-.paso h2 {
-  margin: 0;
-}
-
-.paso p {
-  margin: 0.15rem 0;
-}
-
-.paso-cerrado {
-  color: var(--flojo);
-}
-
-.medalla {
-  margin-right: 0.75rem;
-  white-space: nowrap;
+  font-size: 0.95em;
+  font-weight: 400;
 }
 
 .muestra {
   display: inline-block;
-  width: 1em;
-  height: 1em;
-  border: 1px solid #888;
-  vertical-align: -0.15em;
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  vertical-align: -0.2em;
 }
 
-/* Combate */
-.combate {
-  border: 1px solid var(--borde);
-  padding: 0.75rem;
-  margin: 0.5rem 0;
+/* El dibujo de un personaje deja sitio por delante para el arma: donde sale solo, se
+   corre un poco para que el cuerpo quede centrado. */
+:is(.cromo, .carnet, .vitrina, .rivales button, .cajon-puesto, .entrada-duelo, .portada-duelo) > .personaje {
+  translate: 8.3% 0;
 }
 
-.combate-lados {
+:is(.cromo, .carnet, .vitrina, .rivales button, .cajon-puesto, .entrada-duelo, .portada-duelo) > .personaje--izquierda {
+  translate: -8.3% 0;
+}
+
+/* Cabecera: un tablón de madera con las páginas colgadas. */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  align-items: center;
+  max-width: 66rem;
+  margin: 1rem auto 0;
+  padding: 0.6rem 1rem;
+  background-color: var(--madera);
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 17px,
+    rgb(138 90 43 / 0.55) 17px 19px
+  );
+  border: var(--borde);
+  border-radius: 8px;
+  box-shadow: var(--sombra);
+}
+
+.cabecera > strong {
+  padding-top: 0.2rem;
+  font-family: var(--titulos);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--arena);
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+}
+
+.cabecera nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cabecera nav a {
+  padding: 0.35rem 0.7rem 0.15rem;
+  font-family: var(--titulos);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--tinta);
+  text-decoration: none;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--tinta);
+  transition: transform 80ms;
+}
+
+.cabecera nav a:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.cabecera nav a:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.cabecera nav a:hover {
+  background: #fff;
+  transform: translateY(-2px) rotate(0deg);
+}
+
+.cabecera nav a[aria-current="page"] {
+  color: #fff;
+  background: var(--rojo);
+}
+
+.cabecera button {
+  background: var(--papel);
+}
+
+/* Panel del equipo: los pasos, como viñetas numeradas. */
+.pasos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
 }
 
-.luchador h3 {
+.paso {
+  position: relative;
+  min-height: 4.2rem;
+  margin: 0;
+  padding: 0.7rem 1rem 0.7rem 4.6rem;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  counter-increment: paso;
+}
+
+.paso::before {
+  content: counter(paso);
+  position: absolute;
+  top: 0.6rem;
+  left: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding-top: 0.25rem;
+  font-family: var(--titulos);
+  font-size: 1.7rem;
+  color: #fff;
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+  background: var(--rojo);
+  border: var(--borde);
+  border-radius: 50%;
+  transform: rotate(-6deg);
+}
+
+.paso h2 {
+  margin: 0 0 0.2rem;
+  padding: 0;
+  font-size: 1.3rem;
+  color: var(--tinta);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+.paso h2 a {
+  font-weight: 400;
+  color: var(--rojo-oscuro);
+}
+
+.paso p {
+  margin: 0.2rem 0;
+}
+
+.paso-cerrado {
+  color: var(--flojo);
+  background: #eee6d6;
+  background-image: repeating-linear-gradient(-45deg, transparent 0 9px, rgb(26 20 16 / 0.05) 9px 11px);
+  box-shadow: none;
+}
+
+.paso-cerrado h2 {
+  color: var(--flojo);
+}
+
+.paso-cerrado::before {
+  background: var(--piedra);
+}
+
+.medalla {
+  display: inline-block;
+  margin: 0.15rem 0.5rem 0.15rem 0;
+  padding: 0.15rem 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--arena);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+}
+
+/* La ficha de quién eres: gladiador, fase y medallas. */
+.carnet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.carnet .personaje {
+  flex: none;
+  width: 9.5rem;
+  margin: -0.5rem 0;
+}
+
+.carnet-datos {
+  flex: 1;
+  min-width: 14rem;
+}
+
+/* Reparto de puntos */
+.reparto {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.reparto p {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+}
+
+.reparto button {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0.2rem 0 0;
+  font-size: 1.3rem;
+  line-height: 1;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* Forja: los campos a un lado y el gladiador, en su vitrina, al otro. */
+.forja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  gap: 0 1.5rem;
+  align-items: start;
+  margin: 0;
+}
+
+.forja-vista {
+  position: sticky;
+  top: 1rem;
+  margin: 1rem 0;
+}
+
+.forja-vista h2 {
   margin-top: 0;
 }
 
-.luchador p {
-  margin: 0.15rem 0;
+.vitrina {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 2.6rem 1rem 0.5rem;
+  background: url("/arte/arena.jpg") center 78% / 260% auto no-repeat;
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
 }
 
-.luchador-ko {
-  opacity: 0.5;
+.vitrina .personaje {
+  width: min(112%, 19rem);
+}
+
+.vitrina-nombre {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  max-width: 90%;
+  margin: 0;
+  padding: 0.25rem 0.8rem 0.05rem;
+  overflow: hidden;
+  font-family: var(--titulos);
+  font-size: 1.15rem;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 4px;
+  box-shadow: 0 3px 0 var(--madera-oscura);
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.stats {
+  width: fit-content;
+  margin: 0.75rem 0;
+  padding: 0.35rem 0.8rem;
+  font-weight: 700;
+  background: #fff;
+  border: var(--borde);
+  border-radius: 999px;
+}
+
+.bocadillo {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.9rem;
+  padding: 0.35rem 0.8rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: var(--borde);
+  border-radius: 16px;
+}
+
+.bocadillo::before,
+.bocadillo::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.bocadillo::before {
+  bottom: -14px;
+  border-width: 13px 3px 0 12px;
+  border-top-color: var(--tinta);
+}
+
+.bocadillo::after {
+  bottom: -7px;
+  margin-left: 3px;
+  border-width: 9px 1px 0 7px;
+  border-top-color: #fff;
+}
+
+.bocadillo-vacio {
+  visibility: hidden;
+}
+
+form.en-columna {
+  display: block;
+}
+
+/* Combate: una viñeta con su escena en la arena. */
+.combate {
+  display: flex;
+  flex-direction: column;
+  margin: 0.75rem 0;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  container: combate / inline-size;
+}
+
+/* Las medidas de dentro (letras, carteles, personajes) van en proporción a la escena. */
+.combate-escena {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--arena) url("/arte/arena.jpg") center 58% / cover no-repeat;
+  border-bottom: var(--borde);
+  overflow: hidden;
+  container-type: size;
+}
+
+@container combate (max-width: 34rem) {
+  .combate-escena {
+    aspect-ratio: 1 / 1.15;
+  }
+}
+
+.combate-lados {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.luchador {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 2.5cqh 1.5cqw 0;
+}
+
+/* El cartel de madera con el nombre y la vida. */
+.luchador-cartel {
+  position: relative;
+  z-index: 2;
+  width: min(92%, 20rem);
+  padding: 0.3rem 0.5rem 0.25rem;
+  background-color: var(--madera);
+  background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgb(138 90 43 / 0.5) 13px 15px);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: 0 4px 0 var(--tinta);
+}
+
+.luchador:first-child .luchador-cartel {
+  transform: rotate(-1.2deg);
+}
+
+.luchador:last-child .luchador-cartel {
+  transform: rotate(1.2deg);
+}
+
+.luchador h3 {
+  margin: 0 0 0.25rem;
+  padding: 0.2rem 0.4rem 0;
+  overflow: hidden;
+  font-size: clamp(0.95rem, 3.4cqw, 1.6rem);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--pergamino);
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+}
+
+.luchador-cartel p {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.72rem, 2cqw, 1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  text-align: center;
+  text-shadow:
+    1px 1px 0 var(--tinta),
+    -1px 1px 0 var(--tinta),
+    1px -1px 0 var(--tinta),
+    -1px -1px 0 var(--tinta);
 }
 
 .barra-de-vida {
+  display: block;
   width: 100%;
-  height: 1rem;
+  height: clamp(0.8rem, 2.6cqw, 1.3rem);
+  appearance: none;
+  background: #4a1a12;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
+.barra-de-vida::-webkit-progress-bar {
+  background: #4a1a12;
+}
+
+.barra-de-vida::-webkit-progress-value {
+  background: linear-gradient(#7fd857 0 45%, #46a83a 45%);
+  border-right: 2px solid var(--tinta);
+  transition: width 300ms ease-out;
+}
+
+.barra-de-vida::-moz-progress-bar {
+  background: linear-gradient(#7fd857 0 45%, #46a83a 45%);
+}
+
+.luchador-furia .barra-de-vida::-webkit-progress-value {
+  background: linear-gradient(#ff8b5c 0 45%, var(--rojo) 45%);
+}
+
+.luchador-furia .barra-de-vida::-moz-progress-bar {
+  background: linear-gradient(#ff8b5c 0 45%, var(--rojo) 45%);
+}
+
+/* Lo que hace y cómo está: etiquetas debajo del cartel. */
+.luchador-notas {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.3rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: max(0.4rem, 1.5cqh);
+}
+
+.luchador-notas p {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  font-size: clamp(0.68rem, 1.9cqw, 0.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+}
+
+.luchador-notas .nota-accion {
+  padding: 0.25rem 0.6rem 0.05rem;
+  font-family: var(--titulos);
+  font-size: clamp(0.8rem, 2.5cqw, 1.2rem);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  background: var(--arena);
+}
+
+.luchador-notas .nota-furia {
+  color: #fff;
+  background: var(--rojo);
+}
+
+.luchador-notas .nota-ko {
+  color: #fff;
+  background: var(--tinta);
+}
+
+/* El personaje, con los pies en la arena. El dibujo deja sitio por delante para estirar el
+   arma, así que su cuerpo no queda en el centro: se coloca contando con eso. */
+.luchador-figura {
+  --ancho: min(64cqw, 90cqh);
+  position: absolute;
+  bottom: 2%;
+  z-index: 1;
+  width: var(--ancho);
+}
+
+.luchador:first-child .luchador-figura {
+  left: calc(27cqw - 0.417 * var(--ancho));
+}
+
+.luchador:last-child .luchador-figura {
+  right: calc(27cqw - 0.417 * var(--ancho));
+}
+
+.luchador-figura .personaje {
+  display: block;
+  width: 100%;
+}
+
+/* Cada turno, quien pega se lanza hacia delante. Hay dos animaciones iguales para que
+   se repita aunque la acción sea la misma dos turnos seguidos. */
+.luchador:first-child {
+  --avance: 1;
+}
+
+.luchador:last-child {
+  --avance: -1;
+}
+
+.golpe-par {
+  animation: embestida-par 520ms ease-out;
+}
+
+.golpe-impar {
+  animation: embestida-impar 520ms ease-out;
+}
+
+.golpe-fuerte.golpe-par {
+  animation: mazazo-par 640ms ease-out;
+}
+
+.golpe-fuerte.golpe-impar {
+  animation: mazazo-impar 640ms ease-out;
+}
+
+@keyframes embestida-par {
+  35% {
+    transform: translateX(calc(var(--avance) * 22%));
+  }
+}
+
+@keyframes embestida-impar {
+  35% {
+    transform: translateX(calc(var(--avance) * 22%));
+  }
+}
+
+@keyframes mazazo-par {
+  25% {
+    transform: translateX(calc(var(--avance) * -8%)) translateY(-6%);
+  }
+  55% {
+    transform: translateX(calc(var(--avance) * 30%));
+  }
+}
+
+@keyframes mazazo-impar {
+  25% {
+    transform: translateX(calc(var(--avance) * -8%)) translateY(-6%);
+  }
+  55% {
+    transform: translateX(calc(var(--avance) * 30%));
+  }
+}
+
+.luchador-gana .luchador-figura {
+  animation: celebrar 700ms ease-in-out infinite;
+}
+
+@keyframes celebrar {
+  50% {
+    transform: translateY(-9%);
+  }
+}
+
+/* El golpe recibido: una estrella con el daño y su onomatopeya. */
+.impacto {
+  position: absolute;
+  top: -14%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  filter: drop-shadow(2px 0 0 var(--tinta)) drop-shadow(-2px 0 0 var(--tinta)) drop-shadow(0 2px 0 var(--tinta))
+    drop-shadow(0 -2px 0 var(--tinta));
+  animation: estallar 600ms cubic-bezier(0.2, 1.8, 0.5, 1) both;
+}
+
+.impacto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--arena);
+  clip-path: polygon(
+    50% 0%, 61% 18%, 79% 8%, 78% 29%, 98% 30%, 85% 46%, 100% 60%, 80% 66%, 86% 87%, 66% 79%,
+    58% 100%, 46% 82%, 28% 96%, 27% 74%, 5% 77%, 17% 58%, 0% 44%, 20% 35%, 13% 14%, 34% 21%
+  );
+}
+
+.luchador:first-child .impacto {
+  left: 2%;
+}
+
+.luchador:last-child .impacto {
+  right: 2%;
+}
+
+.impacto strong {
+  position: relative;
+  padding-top: 0.2em;
+  font-family: var(--titulos);
+  font-size: clamp(1rem, 3.6cqw, 2.4rem);
+  font-weight: 400;
+  color: var(--rojo);
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+  transform: rotate(-8deg);
+}
+
+.onomatopeya {
+  position: absolute;
+  top: 16%;
+  z-index: 3;
+  font-family: var(--titulos);
+  font-size: clamp(1rem, 4cqw, 2.8rem);
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  -webkit-text-stroke: 6px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 3px 3px 0 var(--rojo);
+  animation: estallar 600ms cubic-bezier(0.2, 1.8, 0.5, 1) both;
+}
+
+.luchador:first-child .onomatopeya {
+  right: 72%;
+  rotate: -12deg;
+}
+
+.luchador:last-child .onomatopeya {
+  left: 72%;
+  rotate: 10deg;
+}
+
+@keyframes estallar {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* El grito de guerra, antes de empezar. */
+.luchador-figura .bocadillo {
+  position: absolute;
+  bottom: 92%;
+  z-index: 3;
+  max-width: 70%;
+  margin: 0;
+  font-size: clamp(0.75rem, 2.2cqw, 1.15rem);
+  animation: salir-bocadillo 260ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.luchador:first-child .luchador-figura .bocadillo {
+  left: 8%;
+}
+
+.luchador:last-child .luchador-figura .bocadillo {
+  right: 8%;
+}
+
+/* El «VS» entre los dos carteles. */
+.combate-vs {
+  position: absolute;
+  top: 3cqh;
+  left: 50%;
+  z-index: 3;
+  font-family: var(--titulos);
+  font-size: clamp(1.2rem, 4.5cqw, 2.8rem);
+  color: var(--rojo);
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  transform: translateX(-50%) rotate(-8deg);
+}
+
+/* La voz del narrador: una cartela amarilla, como en los álbumes. */
 .combate-texto {
-  min-height: 3em;
-  margin: 0.5rem 0;
+  min-height: 3.6em;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.4rem 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  background: #ffe98a;
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+}
+
+.combate-desenlace {
+  margin: 0.5rem 0.75rem 0;
+  font-family: var(--titulos);
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.combate-desenlace strong {
+  font-weight: 400;
 }
 
 .combate-controles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
   align-items: center;
+  padding: 0.6rem 0.75rem 0.75rem;
 }
 
-/* Arena: pantalla del proyector */
+.combate-controles > span {
+  margin-right: auto;
+  padding: 0.25rem 0.7rem 0.05rem;
+  font-family: var(--titulos);
+  letter-spacing: 0.04em;
+  background: var(--pergamino);
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+}
+
+/* Sparring: los rivales, en cromos. */
+.rivales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.9rem;
+  margin: 0.9rem 0;
+}
+
+.rivales button {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  padding: 0.5rem 0.5rem 0.35rem;
+  font-size: 1.05rem;
+  background: var(--pergamino);
+}
+
+.rivales button .personaje {
+  width: 7.5rem;
+}
+
+.rivales button:disabled .personaje {
+  filter: grayscale(0.8);
+}
+
+.medallas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.medallas li {
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  font-weight: 700;
+  background: #eee6d6;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+}
+
+.medallas li.ganada {
+  background: var(--arena);
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* Fichas de gladiador: cromos. */
+.cromos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.cromo {
+  position: relative;
+  flex: 0 1 22rem;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+}
+
+.cromo:nth-child(odd) {
+  transform: rotate(-0.6deg);
+}
+
+.cromo:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+
+.cromo {
+  max-width: 30rem;
+}
+
+.cromo .personaje {
+  width: 100%;
+}
+
+.cromo h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.cromo p {
+  margin: 0.15rem 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.cromo .cromo-equipo {
+  width: fit-content;
+  padding: 0.1rem 0.5rem 0;
+  font-family: var(--titulos);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--tinta);
+  border-radius: 999px;
+}
+
+.cromo .cromo-grito {
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Podio y listas de clasificados */
+.podio {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: puesto;
+}
+
+.podio li {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: #fff;
+  border: var(--borde);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+
+ol.podio li:nth-child(1) {
+  font-size: 1.5rem;
+  background: var(--arena);
+}
+
+ol.podio li:nth-child(2) {
+  background: #e4e7ec;
+}
+
+ol.podio li:nth-child(3) {
+  background: #e9b98a;
+}
+
+.podio li strong {
+  text-decoration: underline wavy var(--rojo) 2px;
+  text-underline-offset: 4px;
+}
+
+/* Los clasificados que reparten puntos extra: cada uno con su dibujo. */
+.clasificados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  justify-content: center;
+  max-width: none;
+}
+
+.clasificados li {
+  display: grid;
+  justify-items: center;
+  width: 15rem;
+  padding: 0.5rem 0.75rem 0.6rem;
+  text-align: center;
+  background: var(--pergamino);
+}
+
+.clasificados li.listo {
+  background: var(--verde-claro);
+}
+
+.clasificados .personaje {
+  width: 11rem;
+  translate: 8.3% 0;
+}
+
+/* Los tres primeros, subidos al cajón. */
+.cajon {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  align-items: end;
+  max-width: 44rem;
+  margin: 1rem auto 1.5rem;
+}
+
+.cajon-puesto {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.cajon-puesto .personaje {
+  width: min(120%, 17rem);
+  margin-bottom: -4%;
+}
+
+.cajon-escalon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0.4rem 0.3rem 0.2rem;
+  font-family: var(--titulos);
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  color: var(--papel);
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  background: var(--piedra);
+  border: var(--borde);
+}
+
+.cajon-nombre {
+  max-width: 100%;
+  margin: 0 0 0.3rem;
+  padding: 0.2rem 0.6rem 0;
+  overflow: hidden;
+  font-family: var(--titulos);
+  font-size: clamp(0.9rem, 2vw, 1.4rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 4px;
+}
+
+.cajon-1 {
+  order: 2;
+}
+
+.cajon-1 .cajon-escalon {
+  height: 8.5rem;
+  background: var(--arena);
+}
+
+.cajon-1 .personaje {
+  animation: celebrar 800ms ease-in-out infinite;
+}
+
+.cajon-2 {
+  order: 1;
+}
+
+.cajon-2 .cajon-escalon {
+  height: 5.5rem;
+  border-right: 0;
+}
+
+.cajon-3 {
+  order: 3;
+}
+
+.cajon-3 .cajon-escalon {
+  height: 3.5rem;
+  border-left: 0;
+}
+
+/* Arena: la pantalla del proyector. Sin viñeta: el coliseo entero. */
 .arena {
   max-width: none;
-  padding: 1rem 2rem;
-  font-size: 1.15rem;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1rem 2rem 2rem;
+  font-size: 1.2rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.arena h1 {
-  font-size: 2.2rem;
+.arena > h1,
+main.arena > h1:first-child {
+  margin: 0.5rem auto 1rem;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  text-align: center;
+  -webkit-text-stroke: 10px var(--tinta);
+  text-shadow: 5px 7px 0 var(--tinta);
 }
 
-.arena-duelos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  gap: 1rem;
+.arena > p {
+  position: relative;
+  width: fit-content;
+  max-width: 60rem;
+  margin: 0.75rem auto;
+  padding: 0.45rem 1.1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  background: #ffe98a;
+  border: var(--borde);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--tinta);
 }
 
-.podio {
+.arena > p.no-imprimir {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.arena > h2 {
+  margin: 1.5rem auto 0.75rem;
+  font-size: 1.8rem;
+}
+
+.arena > table,
+.arena > ul:not(.clasificados),
+.arena > ol,
+.arena > .flojo {
+  max-width: 64rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.arena > table {
+  font-size: 1.3rem;
+}
+
+.arena > ul:not(.podio) {
+  padding: 0.8rem 1.2rem 0.8rem 2.6rem;
+  background: var(--papel);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: var(--sombra);
+}
+
+.arena .podio li {
   font-size: 1.6rem;
 }
 
-/* Hoja de códigos */
+.arena .clasificados li {
+  font-size: 1.3rem;
+}
+
+.arena ol.podio li:nth-child(1) {
+  font-size: 2.1rem;
+}
+
+.arena .cromos {
+  gap: 1.6rem;
+  max-width: 100rem;
+  margin: 1.5rem auto;
+}
+
+.arena .cromo {
+  flex-basis: 29rem;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  padding: 0.8rem 1rem;
+}
+
+.arena .cromo h3 {
+  font-size: 1.9rem;
+}
+
+.arena .cromo p {
+  font-size: 1.1rem;
+}
+
+/* Los duelos de la subronda, todos a la vez. Según cuántos sean, se reparten en columnas
+   y la escena se hace más alta o más baja para llenar la pantalla sin tener que bajar. */
+.arena-duelos {
+  --columnas: 3;
+  --filas: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  gap: 1.2rem;
+  max-width: 120rem;
+  margin: 0 auto;
+}
+
+.arena-duelos[data-duelos="1"] {
+  --columnas: 1;
+  --filas: 1;
+  max-width: min(72rem, 125vh);
+}
+
+.arena-duelos[data-duelos="2"] {
+  --columnas: 2;
+  --filas: 1;
+}
+
+.arena-duelos[data-duelos="3"] {
+  --filas: 1;
+}
+
+.arena-duelos[data-duelos="4"] {
+  --columnas: 4;
+  --filas: 1;
+}
+
+.arena-duelos[data-duelos="7"],
+.arena-duelos[data-duelos="8"] {
+  --columnas: 4;
+}
+
+.arena-duelos .combate {
+  margin: 0;
+}
+
+/* Lo que queda de pantalla, quitando el título, el botón y la cartela de cada duelo. */
+.arena-duelos .combate-escena {
+  aspect-ratio: auto;
+  height: max(13rem, calc((100vh - 12rem) / var(--filas) - 8.5rem));
+}
+
+.arena-duelos .combate-texto {
+  min-height: 3.9em;
+  font-size: 0.95rem;
+}
+
+.arena-duelos .combate-desenlace {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 900px) {
+  .arena-duelos {
+    --columnas: 1 !important;
+  }
+
+  .arena-duelos .combate-escena {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* La portada: el título en grande sobre la ciudad. */
+.portada {
+  display: grid;
+  justify-items: center;
+  margin-top: 8vh;
+}
+
+.portada h1 {
+  font-size: clamp(4rem, 14vw, 10rem);
+  -webkit-text-stroke: 16px var(--tinta);
+  text-shadow: 8px 10px 0 var(--tinta);
+}
+
+.portada-duelo {
+  position: fixed;
+  inset: auto 0 3vh;
+  display: flex;
+  gap: 1vw;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.portada-duelo .personaje {
+  width: min(24vw, 46vh);
+}
+
+/* Entrada: el título, los dos gladiadores y el cartel con el código. */
+.entrada {
+  max-width: 34rem;
+  margin-top: 4.5rem;
+  padding-bottom: 1rem;
+  text-align: center;
+}
+
+.entrada > h1,
+main.entrada > h1:first-child {
+  margin: -3.2rem auto 0.75rem;
+  font-size: clamp(3.4rem, 13vw, 5.6rem);
+  -webkit-text-stroke: 10px var(--tinta);
+  text-shadow: 5px 7px 0 var(--tinta);
+}
+
+.entrada form {
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.entrada input {
+  width: min(100%, 17rem);
+  padding: 0.6rem 0.8rem;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.4rem;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.entrada button {
+  padding: 0.65rem 2rem 0.4rem;
+  font-size: 1.5rem;
+  color: #fff;
+  background: var(--rojo);
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+}
+
+.entrada button:hover:not(:disabled) {
+  color: #fff;
+  background: #f0503f;
+}
+
+.entrada .aviso {
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+
+.entrada-duelo {
+  display: flex;
+  gap: 0;
+  align-items: flex-end;
+  justify-content: center;
+  height: 10.5rem;
+  margin: 0 -1.5rem 0.75rem;
+  background: url("/arte/arena.jpg") center 70% / 150% auto no-repeat;
+  border-block: var(--borde);
+  overflow: hidden;
+}
+
+.entrada-duelo .personaje {
+  width: 11rem;
+  margin-bottom: -0.3rem;
+}
+
+/* Hoja de códigos: entradas para recortar. */
 .hoja-de-codigos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 1rem;
   padding: 0;
   list-style: none;
 }
 
 .hoja-de-codigos li {
-  border: 1px dashed #666;
-  padding: 1rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  text-align: center;
+  background: var(--pergamino);
+  border: 3px dashed var(--tinta);
+  border-radius: 10px;
   break-inside: avoid;
+}
+
+.hoja-de-codigos strong {
+  display: block;
+  font-family: var(--titulos);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.hoja-de-codigos p {
+  margin: 0.3rem 0 0.5rem;
+  font-size: 0.95rem;
 }
 
 .hoja-de-codigos code {
   display: block;
-  font-size: 1.6rem;
-  background: none;
-  padding: 0;
+  padding: 0.3rem;
+  font-size: 1.7rem;
+  letter-spacing: 0.06em;
+  background: #fff;
+  border: var(--borde);
+}
+
+/* Pantallas estrechas */
+@media (max-width: 720px) {
+  main {
+    margin: 2.6rem 0.6rem 3rem;
+    padding: 0.5rem 0.9rem 1rem;
+  }
+
+  .cabecera {
+    margin: 0.6rem 0.6rem 0;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .cabecera nav {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .cabecera > strong {
+    flex: 1;
+  }
+
+  .campos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+
+  .campos input:not([type="color"]),
+  .campos select {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .forja {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forja-vista {
+    position: static;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .arena {
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media print {
@@ -310,7 +1842,24 @@ code {
     display: none !important;
   }
 
+  body {
+    background: #fff;
+  }
+
+  body::before {
+    display: none;
+  }
+
   main {
     max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .hoja-de-codigos li {
+    background: #fff;
   }
 }

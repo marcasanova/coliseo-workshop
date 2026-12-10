@@ -26,10 +26,10 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto | sí |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (`sb_publishable_...`). Solo para Realtime en `/arena` | sí |
 | `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_...`). Acceso a datos desde el servidor | **no** |
-| `SESSION_SECRET` | Firmar las cookies de sesión | **no** |
+| `SESSION_SECRET` | Firmar las cookies de sesión y calcular el hash de los códigos de equipo. Mínimo 32 caracteres (`openssl rand -hex 32`). **Si se cambia, los códigos ya repartidos dejan de valer** | **no** |
 | `ADMIN_PASSWORD_HASH` | Contraseña del panel de admin | **no** |
 | `NOTEBOOK_URL` | Enlace de Colab al notebook del Drive | sí |
-| `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado | **no** |
+| `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado. Opcional: por defecto `test_oculto.csv` | **no** |
 | `SEMILLA_TEST_OCULTO` | Solo para generar el test oculto (no en Hostinger) | **no** |
 
 Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. Nunca en el repo.
@@ -55,6 +55,7 @@ pnpm supabase status         # URL y claves para apps/web/.env.local (ver .env.e
 pnpm dev                     # web en http://localhost:3100
 ```
 
+- `pnpm test:integracion` ejecuta los tests de la API contra la Supabase local. **Borran los datos locales** y se niegan a correr si la URL no es `127.0.0.1` o `localhost`.
 - `pnpm supabase db reset` borra la base local y aplica todas las migraciones.
 - `pnpm supabase stop` para el stack sin borrar los datos.
 - Studio local: `http://127.0.0.1:54323`.

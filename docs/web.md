@@ -31,17 +31,24 @@
 
 ## 3. API (route handlers)
 
+Todas las respuestas son JSON con un campo `mensaje` en castellano. La lógica está en `apps/web/src/servidor/` (funciones que reciben un `Request` y devuelven un `Response`, sin depender de Next); los `route.ts` solo las exportan. Así los tests de integración las llaman directamente.
+
 ### Para el notebook (código de equipo en la cabecera)
 
 Definida en [contratos.md §4](contratos.md#4-api-para-el-notebook): `GET /api/v1/equipo` y `POST /api/v1/modelos`.
+
+Dos respuestas que el contrato no recoge todavía (pendientes de acordar con Jordi):
+
+- `429` en las dos rutas cuando desde una dirección IP han llegado demasiados códigos incorrectos (§4).
+- `403` en `POST /api/v1/modelos` durante la fase `preparacion`, con un mensaje distinto al de «mercado cerrado»: «⛔ Todavía no se pueden enviar modelos: espera a que empiece el entrenamiento.»
 
 ### Para las páginas de equipo (cookie de sesión de equipo)
 
 | Método y ruta | Qué hace |
 |---|---|
-| `POST /api/sesion` | Entra con el código → cookie de sesión |
-| `DELETE /api/sesion` | Sale |
-| `GET /api/equipo` | Estado del equipo y de la fase |
+| `POST /api/sesion` | `{ codigo }` → cookie de sesión y `{ equipo, mensaje }`. `400` sin código, `401` si no existe, `429` tras demasiados fallos |
+| `DELETE /api/sesion` | Sale (borra la cookie) |
+| `GET /api/equipo` | `{ equipo: { id, nombre }, fase, permisos: { enviar_modelo, forja, sparring, bonus }, mensaje }`. `401` sin sesión de equipo |
 | `GET /api/equipo/modelos` | Biblioteca del equipo |
 | `PATCH /api/equipo/modelos/:id` | Renombrar |
 | `PUT /api/equipo/modelo-activo` | Elegir el modelo activo |
@@ -65,8 +72,9 @@ Definida en [contratos.md §4](contratos.md#4-api-para-el-notebook): `GET /api/v
 ## 4. Seguridad y aislamiento
 
 - **Cada equipo solo accede a sus recursos.** Todas las rutas de equipo obtienen el `equipo_id` de la sesión, **nunca** del cuerpo o la URL, y filtran por él. Un modelo de otro equipo devuelve `404`.
-- Sesión: cookie `httpOnly`, `secure` y `sameSite=lax`, firmada con `SESSION_SECRET`. Contiene `equipo_id` o el rol admin.
-- Códigos de equipo: se guardan como hash. Límite de intentos por IP en `POST /api/sesion` y en la API del notebook.
+- Sesión: cookie `coliseo_sesion`, `httpOnly`, `secure` (en producción) y `sameSite=lax`, firmada con `SESSION_SECRET`. Contiene `equipo_id` o el rol admin y caduca a las 12 horas. Si el equipo se borra, su sesión deja de valer.
+- Códigos de equipo: se guardan como hash (HMAC con `SESSION_SECRET`), así que **solo se pueden ver al crear el equipo** y dejan de valer si cambia `SESSION_SECRET`. Se aceptan en minúsculas y con espacios alrededor.
+- Límite de intentos por IP en `POST /api/sesion` y en la API del notebook: más de 30 códigos incorrectos en 5 minutos bloquean esa dirección hasta que esos fallos caducan (`429`). Solo cuentan los fallos, porque toda la clase comparte la IP de la universidad. El contador vive en la memoria del servidor: se reinicia con cada despliegue.
 - Contraseña de admin: hash en la variable de entorno `ADMIN_PASSWORD_HASH`.
 - Supabase: **RLS activado en todas las tablas** y sin políticas para `anon`, salvo `SELECT` en `torneo_estado` (lo que escucha el proyector). Toda la lectura y escritura pasa por la API con la clave secreta, que nunca llega al navegador. Cada migración da los permisos (`grant`) de forma explícita: a `service_role` en todas las tablas y a `anon` solo `select` en `torneo_estado`.
 - Validación de todo lo que entra (modelos con `validarModelo`, forja, bonus) en el servidor.
@@ -110,6 +118,10 @@ Las controla el admin; cada una abre o cierra acciones:
 ## 8. Flujos clave
 
 **Recepción de un modelo:** API → código válido y fase `entrenamiento` → tamaño ≤ 2 MB → `validarModelo` → nota del test oculto (descarga `test_oculto.csv` del Storage privado y lo guarda en caché en memoria) → insertar con el siguiente `numero` → `201`.
+
+- El `numero` lo asigna la función SQL `insertar_modelo`, que bloquea la fila del equipo: dos envíos a la vez no repiten número.
+- Si todavía no hay test oculto en el Storage (o no se puede leer), el modelo se guarda igual con `nota_test_oculto` vacía.
+- El nombre se recorta a 60 caracteres; si viene vacío se genera `#3 · Random Forest · 10:42` (hora de Madrid).
 
 **Subronda del torneo:** admin pulsa «Lanzar» → leer los gladiadores congelados de la ronda → `emparejar` → `simularCombate` para cada pareja con semillas nuevas → guardar en `torneo_combates` → actualizar `torneo_estado` → Realtime avisa a `/arena` → la arena pide `GET /api/arena/subronda` y anima todos los duelos a la vez.
 

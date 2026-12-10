@@ -47,7 +47,7 @@ En cada push a `develop` y a `main`:
 
 1. `lint` + `typecheck` (ESLint, `tsc`).
 2. Tests unitarios de TS (Vitest) y de Python (pytest).
-3. Integración con Supabase local (`supabase start`).
+3. Integración con Supabase local (`supabase start` + `pnpm test:integracion`, en `apps/web/integracion/`). Llaman a los route handlers con un `Request` y comprueban el resultado en la base de datos.
 4. E2E con Playwright contra `next build` + `next start`.
 5. Notebook de solución con nbclient.
 

@@ -50,22 +50,36 @@ Los porcentajes y patrones son *(ajustables)* con la validación de §8.
 
 ## 5. Suciedad
 
-Se parte del dataset limpio y se ensucia. Porcentajes *(ajustables)*:
+Se parte del dataset limpio y se ensucia (`packages/dataset/src/embrutar.ts`).
 
-| Problema | Dónde | Cuánto | Cómo se arregla en el notebook |
-|---|---|---|---|
-| **Combates duplicados** | todas las filas de un combate repetidas | ~4 % de los combates (**sesgado**, ver la trampa) | `drop_duplicates()` |
-| **Texto inconsistente** | `mi_arma`, `rival_arma`, `mi_armadura`, `rival_armadura` | ~15 % de los valores: `Hacha`, ` hacha`, `HACHA `, `hacha.` | `str.strip().str.lower()` y quitar el punto |
-| **Texto inconsistente** | `accion_rival` | ~5 %: `Atacar`, `ATACAR ` | igual |
-| **Valores vacíos** | `mi_vida_pct`, `rival_vida_pct`, `rival_velocidad` | ~3 % cada una | rellenar con la mediana o eliminar filas |
-| **Valores vacíos** | `accion_rival` | ~1 % | eliminar (sin ella no hay etiqueta) |
-| **Valores imposibles** | `mi_vida_pct` (250, −10), `mi_fuerza` (999), `turno` (0) | ~0,5 % | filtrar por los rangos de [contratos.md](contratos.md) |
+Los alumnos **nunca han limpiado un dataset ni saben para qué se hace**. Por eso hay solo **4 problemas**, cada uno con una historia que se entiende sin saber nada y **una sola forma de arreglarlo**. Porcentajes *(ajustables)*:
+
+| Problema | La historia para clase | Dónde | Cuánto | Cómo se arregla en el notebook |
+|---|---|---|---|---|
+| **Combates duplicados** | «Un escriba apuntó dos veces algunos combates» | todas las filas de un combate, repetidas justo después del original | ~4 % de los combates (**sesgado**, ver la trampa) | `drop_duplicates()` |
+| **Texto desigual** | «Unos escribían `hacha`, otros `HACHA ` o `Hacha`: el ordenador cree que son armas distintas» | `mi_arma`, `rival_arma`, `mi_armadura`, `rival_armadura` | ~15 % de los valores: `Hacha`, ` hacha`, `HACHA `, `HACHA` (solo mayúsculas y espacios) | `.str.strip().str.lower()` |
+| **Valores vacíos** | «El escriba se olvidó de apuntar» | `mi_vida_pct`, `rival_vida_pct`, `rival_velocidad` | ~3 % cada una | rellenar con la mediana («el valor típico») |
+| **Valores vacíos** | «Sin saber qué hizo el rival, no podemos aprender de ese turno» | `accion_rival` | ~1 % | eliminar esas filas |
+| **Valores imposibles** | «Una vida del 250 % o una fuerza de 999 no pueden existir» | `mi_vida_pct` (250, −10), `mi_fuerza` (999) | ~0,5 % de las filas | filtrar por rangos: vida 0–100, fuerza 0–40 |
+
+Simplificado el 10/12: se quitaron la variante con punto (`hacha.`), el texto desigual en `accion_rival` y el `turno` 0, porque complicaban sin enseñar nada nuevo.
+
+### Datos desbalanceados (no es suciedad, pero se explica)
+
+Algunas acciones son mucho más frecuentes que otras (p. ej. hay muchos Agresivos que atacan). Por eso la etiqueta está **desbalanceada**: un modelo que dijera siempre la acción más común ya acertaría bastante más del 33 %. En el notebook se enseña ese porcentaje como **el listón a superar** ([notebook.md](notebook.md), secciones 4 y 7).
 
 ### La trampa
 
-Los combates duplicados se eligen sobre todo entre **combates ganados por gladiadores con hacha**. Con los datos sucios, la gráfica «% de victorias por arma» (a partir de `mi_arma` y `resultado_combate`) dice que **la hacha es la mejor arma**. Tras limpiar, la ventaja desaparece y gana otra (la que sea mejor según el motor).
+Los combates duplicados se eligen sobre todo (**85 %** *(ajustable)*) entre **combates ganados por gladiadores con hacha**. Con los datos sucios, la gráfica «% de victorias por arma» (a partir de `mi_arma` y `resultado_combate`) dice que **la hacha es la mejor arma**. Tras limpiar, la ventaja desaparece y gana otra (la que sea mejor según el motor).
 
 Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y entrenas un modelo peor**.
+
+**Se tiene que ver, pero no ser obvia.** Los alumnos tienen que pensar un poco para descubrirla (cómo se presenta en el notebook: [notebook.md §4, sección 3](notebook.md#3-limpiar-y-descubrir-la-trampa-19-min)). Por eso:
+
+- El 15 % de los duplicados **no** son de hacha: no basta con ver «todos los repetidos son de hacha».
+- La ventaja de la hacha con datos sucios es **visible pero moderada** (unos 3–10 puntos sobre la segunda arma *(ajustable)*): parece una conclusión razonable, no un error evidente.
+- Tras limpiar, la hacha **no** se hunde a la última: simplemente deja de ser la mejor.
+- Los alumnos arreglan el texto **antes** que los duplicados, para que la primera gráfica salga limpia y convenza. Las copias siguen siendo idénticas después de arreglar el texto (lo comprueba un test).
 
 ## 6. Requisitos de las filas
 
@@ -85,9 +99,9 @@ Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y ent
 
 `pnpm --filter dataset validar` (con apoyo de un script Python que entrena usando el mismo código de ayuda del notebook):
 
-1. **Aprendible**: un random forest entrenado con datos limpios acierta **≥ 45 %** en test (azar = 33 %).
+1. **Aprendible**: un random forest entrenado con datos limpios acierta **≥ 45 %** en test (azar = 33 %) y claramente más que el listón de decir siempre la acción más común.
 2. **Limpiar importa**: el modelo limpio gana **> 60 %** de 1.000 combates contra el modelo sucio en el motor real, con el mismo equipo.
-3. **La trampa funciona**: con datos sucios la hacha tiene el % de victorias más alto; con datos limpios no.
+3. **La trampa funciona sin ser obvia**: con datos sucios (texto ya arreglado) la hacha tiene el % de victorias más alto, entre 3 y 10 puntos por encima de la segunda; con datos limpios no es la primera ni la última.
 4. **Equilibrio**: ninguna combinación arma + armadura gana más del 65 % de sus combates.
 5. **Duración**: mediana entre 25 y 40 turnos.
 6. **León**: un buen modelo le gana al menos el 40 % de las veces; uno al azar, menos del 20 %.

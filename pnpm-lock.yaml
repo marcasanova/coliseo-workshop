@@ -231,6 +231,19 @@ importers:
       '@coliseo/motor':
         specifier: workspace:*
         version: link:../motor
+    devDependencies:
+      eslint:
+        specifier: ^10
+        version: 10.16.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      typescript-eslint:
+        specifier: ^8
+        version: 8.75.0(eslint@10.16.0)(typescript@5.9.3)
+      vitest:
+        specifier: ^5
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7))
 
   packages/motor:
     devDependencies:

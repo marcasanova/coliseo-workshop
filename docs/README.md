@@ -55,3 +55,10 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Visuales de la arena | Pendiente (se diseñarán con herramientas de IA) |
 | Tests | TDD con unitarios, integración y e2e; CI en GitHub Actions |
 | Plan B | No hay: el plan A se asegura con tests y ensayo |
+
+### Dataset (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Suciedad | Solo 4 problemas con una historia sencilla y una sola forma de arreglarlos (duplicados, texto desigual, vacíos, imposibles). Fuera: la variante `hacha.`, el texto desigual en `accion_rival` y el `turno` 0 ([dataset.md §5](dataset.md#5-suciedad)) |
+| Datos desbalanceados | No es suciedad: se explica en el notebook como «el listón a superar» (decir siempre la acción más común) |

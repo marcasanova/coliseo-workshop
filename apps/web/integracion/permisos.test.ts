@@ -4,7 +4,13 @@ import { clientePublico, clienteSecreto, vaciarBaseDeDatos } from "./ayudas";
 /** Código de Postgres para «permiso denegado». */
 const PERMISO_DENEGADO = "42501";
 
-const TABLAS_PRIVADAS = ["equipos", "modelos"];
+/** Tablas que solo toca el servidor, con una columna que nunca está vacía. */
+const TABLAS_PRIVADAS = [
+  ["equipos", "id"],
+  ["modelos", "id"],
+  ["forjas", "equipo_id"],
+  ["sparring", "id"],
+] as const;
 
 describe("permisos de la base de datos (docs/web.md §4)", () => {
   const publico = clientePublico();
@@ -18,7 +24,7 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
     expect(error).toBeNull();
   });
 
-  describe.each(TABLAS_PRIVADAS)("tabla %s", (tabla) => {
+  describe.each(TABLAS_PRIVADAS)("tabla %s", (tabla, columna) => {
     it("la clave pública no puede leerla", async () => {
       const { data, error } = await publico.from(tabla).select("*");
       expect(error?.code).toBe(PERMISO_DENEGADO);
@@ -26,7 +32,7 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
     });
 
     it("la clave pública no puede escribir en ella", async () => {
-      const { error } = await publico.from(tabla).delete().not("id", "is", null);
+      const { error } = await publico.from(tabla).delete().not(columna, "is", null);
       expect(error?.code).toBe(PERMISO_DENEGADO);
     });
 

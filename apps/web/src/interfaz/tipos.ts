@@ -162,6 +162,8 @@ export interface DatosDelTorneo {
   ranking: string[] | null;
   /** Solo para el admin. */
   siguiente?: Siguiente;
+  /** Cómo va el torneo, en una frase. */
+  mensaje: string;
 }
 
 /** `GET /api/equipo/torneo` */

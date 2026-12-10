@@ -2,8 +2,16 @@
  * Ayudas para los tests de componentes: un servidor de mentira que responde por ruta.
  */
 import { vi } from "vitest";
-import { permite, type Fase } from "@/servidor/fases";
-import type { DatosDeEquipo } from "./tipos";
+import { NOMBRE_FASE, permite, type Fase } from "@/servidor/fases";
+import type {
+  CombateDelTorneo,
+  DatosDeEquipo,
+  DatosDelTorneo,
+  DatosDelTorneoDeEquipo,
+  FilaDeClasificacion,
+  GladiadorDelTorneo,
+  RondaDelTorneo,
+} from "./tipos";
 
 type Contestacion = [estado: number, cuerpo: unknown];
 
@@ -63,6 +71,104 @@ export function datosDeEquipo(
     modeloActivoId: null,
     medallas: { facil: false, medio: false, dificil: false, leon: false },
     mensaje: "✅ Equipo Lobos.",
+    ...cambios,
+  };
+}
+
+// Torneo ---------------------------------------------------------------------------------------
+
+/** Un gladiador del torneo para los tests: equipo `e1` → gladiador «Lobo» del equipo «Lobos». */
+export function gladiadorDePrueba(
+  equipoId: string,
+  nombre: string,
+  cambios: Partial<GladiadorDelTorneo> = {},
+): GladiadorDelTorneo {
+  return {
+    equipoId,
+    equipo: `${nombre}s`,
+    nombre,
+    color1: "#112233",
+    color2: "#445566",
+    grito: "",
+    arma: "espada",
+    armadura: "media",
+    puntos: { fuerza: 2, velocidad: 2, defensa: 1 },
+    stats: { fuerza: 12, velocidad: 12, defensa: 9 },
+    modelo: { numero: 1, nombre: "arbolito" },
+    forjaPorDefecto: false,
+    modeloPorDefecto: false,
+    ...cambios,
+  };
+}
+
+export const GLADIADORES: GladiadorDelTorneo[] = [
+  gladiadorDePrueba("e1", "Lobo"),
+  gladiadorDePrueba("e2", "Hiena"),
+  gladiadorDePrueba("e3", "Oso"),
+  gladiadorDePrueba("e4", "Lince"),
+];
+
+export function combateDePrueba(id: string, a: string, b: string | null, cambios: Partial<CombateDelTorneo> = {}): CombateDelTorneo {
+  return { id, orden: 1, a, b, resultado: "a", vidaA: 120, vidaB: 0, vidaInicial: 200, turnos: 14, semilla: 1, ...cambios };
+}
+
+const fila = (equipoId: string, victorias: number, empates: number, derrotas: number): FilaDeClasificacion => ({
+  equipoId,
+  puntos: victorias * 3 + empates,
+  victorias,
+  empates,
+  derrotas,
+  combates: victorias + empates + derrotas,
+});
+
+/** Una ronda 1 de cuatro gladiadores con una subronda jugada de tres: pasan dos. */
+export function rondaDePrueba(cambios: Partial<RondaDelTorneo> = {}): RondaDelTorneo {
+  return {
+    ronda: 1,
+    participantes: ["e1", "e2", "e3", "e4"],
+    totalSubrondas: 3,
+    subrondasJugadas: 1,
+    completa: false,
+    plazas: 2,
+    clasificacion: [fila("e3", 1, 0, 0), fila("e1", 1, 0, 0), fila("e2", 0, 0, 1), fila("e4", 0, 0, 1)],
+    desempatesPendientes: [],
+    tandasDeDesempate: 0,
+    ultimo: {
+      esDesempate: false,
+      subronda: 1,
+      combates: [combateDePrueba("c1", "e1", "e2"), combateDePrueba("c2", "e4", "e3", { resultado: "b", vidaA: 0, vidaB: 60, orden: 2 })],
+    },
+    ...cambios,
+  };
+}
+
+/** Lo que responden las rutas del torneo en esa fase, con cuatro gladiadores. */
+export function torneoDePrueba(fase: Fase, cambios: Partial<DatosDelTorneo> = {}): DatosDelTorneo {
+  return {
+    fase,
+    nombreFase: NOMBRE_FASE[fase],
+    plan: [
+      { ronda: 1, participantes: 4, subrondas: 3, puntosLibres: 5, conLeon: false },
+      { ronda: 3, participantes: 2, subrondas: 3, puntosLibres: 8, conLeon: false },
+    ],
+    gladiadores: GLADIADORES,
+    ronda: null,
+    puntosExtra: null,
+    ranking: null,
+    mensaje: `Estado del torneo en ${NOMBRE_FASE[fase]}.`,
+    ...cambios,
+  };
+}
+
+/** Lo mismo, visto por el equipo `e1`. */
+export function torneoDeEquipoDePrueba(
+  fase: Fase,
+  cambios: Partial<DatosDelTorneoDeEquipo> = {},
+): DatosDelTorneoDeEquipo {
+  return {
+    ...torneoDePrueba(fase),
+    equipoId: "e1",
+    misPuntosExtra: { clasificado: false, puedeRepartir: false, puntos: null },
     ...cambios,
   };
 }

@@ -138,7 +138,7 @@ export async function darCodigoNuevo(peticion: Request, equipoId: string): Promi
 
 /**
  * `GET /api/admin/modelos`: todos los modelos con su nota en el test oculto, de mejor a
- * peor (para el premio a la mejor limpieza de datos). Los que no tienen nota, al final.
+ * peor. Los que no tienen nota, al final. Es una comprobación nuestra, no da ningún premio.
  */
 export async function listarModelos(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);

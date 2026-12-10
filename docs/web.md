@@ -178,7 +178,7 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 
 - **Equipos**: crear, borrar, ver y exportar a PDF o imprimir los códigos; estado de cada equipo (modelos enviados, modelo activo, forja completa).
 - **Fases**: botón para avanzar o retroceder, con confirmación.
-- **Modelos**: ver todos los modelos con su nota del test oculto (para el premio a la mejor limpieza).
+- **Modelos**: ver todos los modelos con su nota del test oculto. Es solo una comprobación nuestra: el único premio es para el ganador del torneo.
 - **Torneo**: lanzar subronda, ver resultados, lanzar desempates, pasar a la siguiente ronda.
 - **Reiniciar** entre el ensayo y el taller.
 

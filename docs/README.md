@@ -68,3 +68,11 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Tema | Decisión |
 |---|---|
 | Stats de las armas | Espada 10/11, Lanza 7/12, Hacha 16/9 (Fuerza/Velocidad); el Tridente no cambia. Con los anteriores la lanza ganaba el 65 % de los combates y la hacha el 33 %, lo que rompía la trampa del dataset ([logica-del-juego.md §2.3](logica-del-juego.md#23-armas)). Hay que volver a generar el dataset |
+
+### Premio y reparto (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Premio | **Uno solo: el ganador del torneo.** No hay premio a la mejor limpieza |
+| Test oculto | Se queda como validación: cada equipo ve la nota de sus modelos en la biblioteca y nosotros comprobamos que limpiar mejora el modelo ([web.md §6](web.md#6-panel-de-admin)) |
+| Reparto | **Marc lleva todo el repo, también el dataset** (trampa, CSV público y test oculto). **Jordi hace el notebook de Colab** y usa el CSV ya generado: no lo regenera |

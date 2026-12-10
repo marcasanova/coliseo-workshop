@@ -21,8 +21,9 @@
 | `fatiga.ts` | Fatiga de cada acción, acciones permitidas y `elegirAccion(probabilidades, ultimas)` |
 | `choque.ts` | `resolverChoque(a, b, azar)`: matriz de choques y cálculo de cada golpe |
 | `combate.ts` | `simularCombate()` |
-| `entradas.ts` | `construirEntradas(vista)` → vector de 46 columnas de [contratos.md §2](contratos.md#2-entradas-del-modelo-esquema-fijo) |
+| `entradas.ts` | `COLUMNAS`, `construirEntradas(vista)` y `entradasDeFila(fila)` → vector de 46 columnas de [contratos.md §2](contratos.md#2-entradas-del-modelo-esquema-fijo) |
 | `evaluador.ts` | `validarModelo(json)` y `predecir(json, x)` → probabilidades (árbol, bosque, boosting) |
+| `nota.ts` | `notaEnTest(modelo, filas)` → acierto del modelo en el test oculto |
 | `decisores.ts` | `decisorDeModelo(json)`, león, bots de sparring y personalidades del dataset |
 | `torneo.ts` | Emparejamientos, clasificación, cortes, desempates y bonus |
 
@@ -111,9 +112,24 @@ Detalles que [logica-del-juego.md](logica-del-juego.md) no concreta y que el mot
 
 ## 4. Evaluador de modelos
 
-- `validarModelo(json)` → `{ ok: true } | { ok: false, mensaje }`: comprueba el `formato`, que las `columnas` sean idénticas al esquema, que las `clases` estén en orden, la forma de los árboles (índices dentro de rango, sin ciclos) y los límites de [contratos.md §3](contratos.md#3-formato-json-del-modelo-coliseo-modelo1). Los mensajes, en castellano, son los que devuelve la API.
+- `validarModelo(json)` → `{ ok: true, modelo } | { ok: false, error, mensaje }`: comprueba el `formato`, que las `columnas` sean idénticas al esquema, que las `clases` estén en orden, la forma de los árboles (índices dentro de rango, sin ciclos) y los límites de [contratos.md §3](contratos.md#3-formato-json-del-modelo-coliseo-modelo1). Los mensajes, en castellano, son los que devuelve la API.
 - `predecir(json, x)` implementa exactamente las reglas de predicción del contrato.
+- `error` dice qué ha fallado, para que la API elija el código: `formato` (JSON mal formado o campos que faltan → `400`), `esquema` (columnas o clases distintas → `422`) y `limites` (demasiados árboles o demasiada profundidad → `422`). El tamaño máximo (`MAX_BYTES_MODELO`, 2 MB → `413`) lo comprueba la API antes de leer el JSON.
+- Nunca lanza una excepción, llegue lo que llegue.
+- Para descartar ciclos se exige que los hijos de un nodo tengan un índice mayor que el suyo, como en scikit-learn. La profundidad cuenta solo los nodos a los que se llega desde la raíz.
+- En `arbol` y `bosque`, las probabilidades de cada hoja tienen que sumar 1 (margen 1e-6).
+- `predecir(json, x)` implementa exactamente las reglas de predicción del contrato y espera un modelo ya validado.
+- `notaEnTest(modelo, filas)` evalúa el modelo con filas limpias del test oculto: un acierto es que su acción más probable sea `CONTRA[accion_rival]`. Devuelve `{ aciertos, total, acierto }`.
 - **Paridad con scikit-learn**: los fixtures exportados desde Python deben dar las mismas probabilidades (tolerancia 1e-9). Ver [calidad.md](calidad.md).
+
+### Estado de la paridad
+
+`packages/motor/test/fixtures/paridad-{arbol,bosque,boosting}.json` son **provisionales**: los genera `generar_paridad_provisional.py` con scikit-learn 1.10 y datos inventados, y el evaluador da las mismas probabilidades en los tres. Cuando el notebook (#12) genere los suyos con los mismos nombres, sustituyen a estos y el script se borra.
+
+Dos cosas que ese script ha dejado claras y que `exportar_modelo` tiene que hacer igual:
+
+1. scikit-learn ordena las clases alfabéticamente (`atacar`, `defender`, `fuerte`) y el contrato pide `atacar`, `fuerte`, `defender`. Hay que reordenar las probabilidades de cada nodo y, en el boosting, los árboles de cada ronda.
+2. En el boosting, `inicial` es la predicción en bruto inicial del modelo (`_raw_predict_init`), también reordenada.
 
 ## 5. Bots, león y personalidades
 
@@ -141,15 +157,28 @@ El ruido (25 %; 15 % en el león) sustituye la decisión por una acción al azar
 
 Funciones puras usadas por la API ([torneo.md](torneo.md)):
 
-- `emparejar(ids, azar, { leon })` → parejas aleatorias; con número impar, el que sobra contra el león (salvo en la final).
-- `clasificar(resultados)` → puntos 3/1/0 por ronda.
-- `cortes(clasificacion, plazas)` → quién pasa y qué empates hay que resolver con desempate.
-- `calendarioTriangular(ids)` → los 3 combates de la final.
-- `plazasRonda2(n)` y reglas para pocos equipos.
+- `planDelTorneo(equipos)` → las rondas que se juegan, con sus participantes, subrondas, puntos libres y si hay león.
+- `emparejar(ids, azar, { leon })` → parejas aleatorias; con número impar, el que sobra contra el león (`b: null`) o, sin león, descansa.
+- `clasificar(ids, resultados)` → puntos 3/1/0 por ronda, ordenada por puntos.
+- `cortes(clasificacion, plazas)` → quién pasa y qué empate hay que resolver con desempate.
+- `todosContraTodos(ids)` → los combates de un desempate (uno si son dos; mini-liga si son más).
+- `calendarioTriangular(ids)` → las 3 subrondas de la final.
+- `gruposEmpatados(clasificacion)` → empates del podio que necesitan desempate.
+- `rankingFinal(ordenes)` → ranking completo: el podio y después quien llegó más lejos.
+- `plazasRonda2(n)`.
+
+Casos que [torneo.md](torneo.md) no concreta y que se han resuelto así (**pendientes de confirmar**):
+
+| Caso | Decisión |
+|---|---|
+| 2 equipos | Final directa: tres combates entre los dos, alternando el lado, con la puntuación 3/1/0. |
+| Se salta la ronda 2 (4–6 equipos) | La final se juega con +3 puntos libres, no +6: se suman 3 por cada ronda superada. |
+| Empate en el corte | Los empatados juegan todos contra todos a media vida solo por las plazas que quedan. Si sigue habiendo empate, se repite entre los que siguen empatados, con otra semilla (la repetición la hace la API, que es quien lanza los combates). |
+| Orden entre empatados sin plaza en juego | El de la lista de equipos que recibe `clasificar`. |
 
 ## 7. Hecho cuando
 
 - [x] Tests unitarios de cada regla de [logica-del-juego.md](logica-del-juego.md) (TDD).
 - [x] Vectores dorados: combates con semilla fija cuyo registro completo se compara con uno guardado (`packages/motor/test/dorados/`). Si se cambia una regla a propósito, se regeneran con `pnpm --filter @coliseo/motor test -u`.
-- [ ] Paridad del evaluador con scikit-learn para los 3 algoritmos.
+- [ ] Paridad del evaluador con scikit-learn para los 3 algoritmos. Comprobada con fixtures provisionales; falta repetirla con los del notebook (#12).
 - [x] Publicado como paquete del workspace e importable desde `apps/web` y `packages/dataset`.

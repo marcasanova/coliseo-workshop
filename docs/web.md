@@ -37,14 +37,33 @@ Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
 
 ### Cómo está hecha la interfaz
 
-Ahora mismo es **funcional y sin diseño**: HTML sencillo con los estilos mínimos de `globals.css`. El trabajo visual va después.
-
 - Cada página (`apps/web/src/app/`) es un componente de servidor fino: comprueba la sesión (`servidor/paginas.ts`) y pinta un componente de `apps/web/src/interfaz/`, que es el que habla con la API. Ninguna página lee la base de datos por su cuenta: todo pasa por las rutas del §3.
 - **Las páginas se ponen al día solas.** Las de equipo y el panel de admin vuelven a pedir sus datos cada 5 segundos: cuando el admin cambia de fase, a los equipos se les abren o se les cierran los pasos sin recargar. La arena escucha Realtime y, por si el aviso se pierde, vuelve a pedir los datos cada 15 segundos.
 - **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación.
 - **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El servidor no lo puede devolver: solo guarda su hash.
 - **Página de torneo del equipo**: enseña los resultados y la clasificación en cuanto se lanza la subronda, sin esperar a que la arena termine de animarla.
 - Las preguntas de confirmación son las del navegador (`window.confirm`).
+
+### Diseño: un álbum de cómic de romanos
+
+Toda la web sigue una sola estética: **cómic humorístico franco-belga en 2D** (tinta negra gruesa, colores planos y vivos, caricatura). Se usa el estilo, no los personajes de ningún cómic: los gladiadores y el león son dibujos propios.
+
+| Pieza | Dónde | Qué es |
+|---|---|---|
+| Sistema visual | `apps/web/src/app/globals.css` | Colores, viñetas de papel, tablón de madera de la cabecera, cartelas rojas (subtítulos), bocadillos (avisos), botones que se hunden, tablas con cabecera de pergamino, la escena del combate, la arena y la hoja de códigos |
+| Letras | `@fontsource/luckiest-guy` (rótulos) y `@fontsource/comic-neue` (texto) | Se sirven desde la propia web: no se pide nada a otros servidores |
+| Personajes | `interfaz/gladiador.tsx` + `app/gladiador.css` | `Gladiador` y `Leon`, dibujados en SVG a mano. El gladiador cambia con el arma (4), la armadura (3) y los dos colores del equipo (penacho y túnica). Poses: reposo, atacar, fuerte y defender. Estados: KO, golpeado, furia y cansado |
+| Quién es quién | `interfaz/personaje.tsx` | `Personaje` pinta un gladiador o el león a partir de un `Aspecto` (el de una forja, el de un bot de sparring o el del león) |
+| Fondos | `apps/web/public/arte/` | `arena.jpg` (la arena por dentro: fondo de los combates) y `ciudad.jpg` (la ciudad con el coliseo: fondo de todas las páginas). Ilustraciones generadas para este proyecto |
+
+Reglas que hay que respetar al tocarlo:
+
+- **Los dibujos son un adorno** (`aria-hidden`). Todo lo que pasa en un combate se sigue contando con texto (vida, acción, probabilidad, fatiga, furia, KO), y los tests miran ese texto, no el dibujo.
+- **La lógica no depende del aspecto.** `Combate` recibe un `aspecto` opcional para cada lado; el reproductor (`reproductor.ts`) no sabe nada de dibujos.
+- **En la arena manda que se lea desde el fondo del aula.** Los duelos se reparten en columnas según cuántos haya (atributo `data-duelos`) y la escena crece hasta llenar la pantalla sin tener que bajar.
+- Las medidas de dentro de la escena del combate (letras, carteles, personajes) van en proporción a la escena (unidades `cqw`/`cqh`): el mismo combate sirve en el móvil, en el sparring y en el proyector.
+- Con «reducir movimiento» activado en el sistema, no hay animaciones.
+- La hoja de códigos se imprime sin fondos.
 
 ## 3. API (route handlers)
 

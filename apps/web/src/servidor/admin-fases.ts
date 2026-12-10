@@ -3,13 +3,23 @@
  * vuelve a la anterior; cada paso hace lo que le toca: cerrar el mercado congela los
  * gladiadores, empezar una ronda apunta quién la juega, etc.
  */
+import { planDelTorneo } from "@coliseo/motor";
 import { sinSesionDeAdmin } from "./acceso";
 import { faseActual } from "./estado";
 import { esFase, faseAnterior, NOMBRE_FASE, rondaDeFase, siguienteFase, type Fase } from "./fases";
 import { FORJA_POR_DEFECTO, modeloPorDefecto, NOMBRE_MODELO_POR_DEFECTO } from "./por-defecto";
 import { cuerpoDe, respuesta } from "./respuestas";
+import { puntosExtraAutomaticos } from "./ronda";
 import { db } from "./supabase";
-import { cuantosEquipos, gladiadoresCongelados, pasarDeFase, type Congelado } from "./torneo-datos";
+import { mensajeDeRondaAMedias, situacionDeRonda } from "./torneo";
+import {
+  cuantosEquipos,
+  gladiadoresCongelados,
+  participantesDe,
+  pasarDeFase,
+  puntosExtra,
+  type Congelado,
+} from "./torneo-datos";
 
 /** Código de Postgres de las excepciones que lanzan nuestras funciones. */
 const EXCEPCION_PROPIA = "P0001";
@@ -70,6 +80,13 @@ export async function cambiarFase(peticion: Request): Promise<Response> {
       return cerrarMercado(cuantos);
     case "mercado_cerrado":
       return empezarTorneo(pedida, gladiadores);
+    case "ronda_1":
+    case "ronda_2":
+    case "final":
+      return acabarRonda(actual, pedida, gladiadores);
+    case "bonus_1":
+    case "bonus_2":
+      return empezarRondaTrasLosPuntosExtra(actual, pedida, gladiadores);
     default:
       throw new Error(`No se sabe pasar de «${actual}» a «${pedida}».`);
   }
@@ -149,5 +166,117 @@ async function empezarTorneo(primera: Fase, gladiadores: readonly Congelado[]): 
   return respuesta(200, {
     fase: primera,
     mensaje: `✅ Fase: «${NOMBRE_FASE[primera]}». Juegan ${ids.length} gladiadores.`,
+  });
+}
+
+/**
+ * Al acabar una ronda: de la 1 y la 2 se pasa a los puntos extra, apuntando quién se ha
+ * clasificado; de la final, a los premios. Antes tienen que estar jugadas todas las
+ * subrondas y resueltos los empates que decidan algo.
+ */
+async function acabarRonda(
+  actual: Fase,
+  siguiente: Fase,
+  gladiadores: readonly Congelado[],
+): Promise<Response> {
+  const ronda = rondaDeFase(actual);
+  if (ronda === null) {
+    throw new Error(`En «${actual}» no se juegan combates.`);
+  }
+  const nombreDe = (equipoId: string) =>
+    gladiadores.find((uno) => uno.equipoId === equipoId)?.nombre ?? "";
+
+  const { situacion } = await situacionDeRonda(ronda, gladiadores.length);
+  if (!situacion.completa) {
+    return respuesta(409, { mensaje: mensajeDeRondaAMedias(actual, situacion) });
+  }
+  if (situacion.pendientes.length > 0) {
+    return respuesta(409, {
+      mensaje: "❌ Hay un empate por resolver antes de seguir: lanza el desempate.",
+    });
+  }
+
+  if (situacion.plazas === "todas") {
+    // Era la final: el torneo ha terminado.
+    if (!(await pasarDeFase(actual, siguiente, { ronda: null }))) {
+      return cambioALaVez();
+    }
+    const podio = situacion.orden.map((id, i) => `${i + 1}.º «${nombreDe(id)}»`);
+    return respuesta(200, {
+      fase: siguiente,
+      podio: situacion.orden,
+      mensaje: `🏆 Fase: «${NOMBRE_FASE[siguiente]}». ${podio.join(", ")}.`,
+    });
+  }
+
+  // Los clasificados entran en la ronda siguiente en el orden en que han quedado.
+  const clasificados = situacion.orden.slice(0, situacion.plazas);
+  const proxima = planDelTorneo(gladiadores.length).find((etapa) => etapa.ronda > ronda);
+  if (!proxima) {
+    throw new Error(`Después de la ronda ${ronda} no hay ninguna otra.`);
+  }
+  const hecho = await pasarDeFase(actual, siguiente, {
+    ronda: null,
+    participantes: { ronda: proxima.ronda, ids: clasificados },
+  });
+  if (!hecho) {
+    return cambioALaVez();
+  }
+  return respuesta(200, {
+    fase: siguiente,
+    clasificados,
+    mensaje:
+      `✅ Fase: «${NOMBRE_FASE[siguiente]}». Se clasifican ${clasificados.length} gladiadores: ` +
+      `${enumerar(clasificados.map(nombreDe))}.`,
+  });
+}
+
+/**
+ * De los puntos extra a la ronda siguiente. Al clasificado que no ha repartido los suyos
+ * se le reparten solos, a partes iguales: nadie juega con menos puntos por despiste.
+ */
+async function empezarRondaTrasLosPuntosExtra(
+  actual: Fase,
+  siguiente: Fase,
+  gladiadores: readonly Congelado[],
+): Promise<Response> {
+  const ronda = rondaDeFase(siguiente);
+  if (ronda === null) {
+    throw new Error(`En «${siguiente}» no se juegan combates.`);
+  }
+
+  const [clasificados, extras] = await Promise.all([participantesDe(ronda), puntosExtra()]);
+  const sinRepartir = clasificados.filter(
+    (id) => !extras.some((extra) => extra.equipoId === id && extra.fase === actual),
+  );
+  if (sinRepartir.length > 0) {
+    // Si el equipo los reparte justo ahora, gana lo suyo: aquí no se pisa nada.
+    const { error } = await db()
+      .from("torneo_bonus")
+      .upsert(
+        sinRepartir.map((id) => ({
+          equipo_id: id,
+          fase: actual,
+          ...puntosExtraAutomaticos(),
+          automatico: true,
+        })),
+        { onConflict: "equipo_id,fase", ignoreDuplicates: true },
+      );
+    if (error) throw new Error(error.message);
+  }
+
+  if (!(await pasarDeFase(actual, siguiente, { ronda }))) {
+    return cambioALaVez();
+  }
+  const nombres = sinRepartir.map(
+    (id) => gladiadores.find((uno) => uno.equipoId === id)?.nombre ?? "",
+  );
+  const aviso =
+    nombres.length > 0
+      ? ` Puntos extra repartidos automáticamente (no los habían repartido): ${enumerar(nombres)}.`
+      : "";
+  return respuesta(200, {
+    fase: siguiente,
+    mensaje: `✅ Fase: «${NOMBRE_FASE[siguiente]}». Juegan ${clasificados.length} gladiadores.${aviso}`,
   });
 }

@@ -1,134 +1,174 @@
 # Lógica del juego — Coliseo
 
-> Resuelve la issue #1 «Determinar la lógica del juego».
-> Los números marcados con *(ajustable)* son valores iniciales: se afinarán simulando combates para que cada combate dure lo previsto.
+> Resuelve la issue #1 «Determinar la lógica del juego». El formato del torneo está en [torneo.md](torneo.md).
+> Los valores marcados con *(ajustable)* son iniciales: se afinarán simulando combates (#7, #16) para que duren lo previsto y ninguna combinación gane siempre.
 
 ## 1. Resumen
 
-- Combates siempre **1 vs 1**, por **turnos simultáneos**: los dos gladiadores eligen acción a la vez sin ver la del otro y luego se resuelve el choque.
-- Cada equipo **forja** su gladiador: reparte puntos entre 3 stats y elige arma y armadura.
-- En cada turno, **el modelo entrenado por el equipo elige la acción** de su gladiador. Para acertar tiene que anticipar lo que hará el rival.
-- Duración objetivo: **30 s – 1 min por combate** → unos **25–40 turnos** mostrando cada turno ~1,2 s.
+- Combates siempre **1 vs 1**, por **turnos simultáneos**: los dos gladiadores eligen acción a la vez sin ver la del otro y después se resuelve el choque.
+- Cada equipo **forja** su gladiador eligiendo arma y armadura (que dan sus stats) y repartiendo 5 puntos libres.
+- En cada turno, **el modelo entrenado por el equipo decide la acción** de su gladiador. Para acertar tiene que anticipar lo que hará el rival.
+- Todos los gladiadores tienen **la misma vida**. Lo que los diferencia es el equipo y el modelo.
+- Duración: **1,5 s por turno, máximo 40 turnos (60 s)**. Objetivo: la mayoría acaban por KO hacia el turno 30 (~45 s).
 
 ## 2. El gladiador
 
-### 2.1 Stats
+### 2.1 Vida
 
-Cada equipo reparte **30 puntos** entre 3 stats, con un mínimo de **3** y un máximo de **20** por stat.
+**200** para todos *(ajustable)*. Solo la reducen los golpes; la Defensa reduce el daño recibido.
 
-| Stat | Qué hace |
+### 2.2 Stats
+
+| Stat | Qué potencia |
 |---|---|
-| **Fuerza** | Daño base de cada golpe: `D = 4 + 0,8 · Fuerza` *(ajustable)* |
-| **Velocidad** | En choques iguales (Atacar vs Atacar, Fuerte vs Fuerte), el más rápido golpea primero y hace **+25 %** de daño |
-| **Vitalidad** | Vida inicial: `Vida = 60 + 8 · Vitalidad` *(ajustable)* |
+| **Velocidad** | La acción **Atacar** y quién golpea primero en choques iguales |
+| **Fuerza** | La acción **Ataque fuerte** |
+| **Defensa** | La acción **Defender** y reduce **todo** el daño recibido |
 
-### 2.2 Armas
+Los stats salen de **arma + armadura + 5 puntos libres**.
 
-Hay 4 armas en ciclo. Quien gana el cruce de armas hace **+25 %** de daño:
+### 2.3 Armas
 
-**Lanza > Espada > Hacha > Tridente > Lanza** (los cruces no adyacentes, Lanza–Hacha y Espada–Tridente, son neutrales)
+| Arma | Fuerza | Velocidad | Defensa | Estilo |
+|---|---|---|---|---|
+| **Espada** | 10 | 10 | 0 | equilibrada |
+| **Lanza** | 7 | 14 | 0 | rápida → favorece Atacar |
+| **Hacha** | 15 | 6 | 0 | bruta → favorece el Ataque fuerte |
+| **Tridente** | 8 | 8 | 4 | táctica → favorece Defender |
 
-Cada arma potencia además una acción:
+Las armas **solo dan stats**: no hay ciclo de ventajas entre armas ni bonus especiales.
 
-| Arma | Especialidad |
-|---|---|
-| **Espada** | Atacar hace **+20 %** de daño (rápida, versátil) |
-| **Lanza** | Al cortar un Ataque fuerte con Atacar, hace **1,5 × D** en vez de 1 × D (alcance) |
-| **Hacha** | Ataque fuerte hace **+25 %** de daño (rompe guardias) |
-| **Tridente** | El contraataque de Defender hace el **doble** (atrapa y castiga) |
+### 2.4 Armaduras
 
-### 2.3 Armaduras
-
-Protección a cambio de velocidad:
-
-| Armadura | Daño recibido | Velocidad |
+| Armadura | Defensa | Velocidad |
 |---|---|---|
-| **Ligera** | sin reducción | **+3** |
-| **Media** | **−15 %** | 0 |
-| **Pesada** | **−30 %** | **−3** |
+| **Ligera** | 3 | +4 |
+| **Media** | 8 | 0 |
+| **Pesada** | 14 | −4 |
 
-La velocidad de la armadura se suma a la stat Velocidad al comparar quién es más rápido.
+La Velocidad de la armadura se suma a la del arma (Velocidad efectiva) y cuenta para todo: el daño de Atacar y los choques iguales.
 
-## 3. El combate
+### 2.5 Puntos libres
 
-### 3.1 Acciones
+- **5 puntos** para repartir como se quiera entre Fuerza, Velocidad y Defensa, **sin límite por stat**.
+- **+3 puntos** extra al pasar a la ronda 2 y **+3** más al llegar a la final, que se asignan tras ver los combates (ver [torneo.md](torneo.md)). Arma y armadura **no se pueden cambiar**.
 
-| Acción | Idea |
-|---|---|
-| **Atacar** | Golpe rápido y fiable |
-| **Ataque fuerte** | Golpe lento y potente |
-| **Defender** | Bloquear y contraatacar |
+Ejemplos (Fuerza / Velocidad / Defensa, sin puntos libres):
 
-Ciclo: **Atacar > Fuerte > Defender > Atacar**.
+| Combinación | Stats | Perfil |
+|---|---|---|
+| Lanza + Ligera | 7 / 18 / 3 | relámpago |
+| Hacha + Pesada | 15 / 2 / 14 | tanque |
+| Espada + Media | 10 / 10 / 8 | equilibrado |
+| Tridente + Pesada | 8 / 4 / 18 | muro |
+
+## 3. Las acciones
+
+### 3.1 Daño de cada acción
+
+| Acción | Daño base | Idea |
+|---|---|---|
+| **Atacar** | `A = 4 + 0,8 · Velocidad` | golpe rápido y fiable |
+| **Ataque fuerte** | `F = 4 + 1,2 · Fuerza` | golpe lento y potente |
+| **Defender** (contraataque) | `C = 2 + 0,6 · Defensa` | bloquear y castigar |
+
+*(fórmulas ajustables)*
 
 ### 3.2 Matriz de choques
 
-`D` = daño base del que golpea (según su Fuerza). Fila = mi acción, columna = acción del rival.
+Ciclo: **Atacar > Fuerte > Defender > Atacar**. Fila = mi acción, columna = acción del rival.
 
 | Yo \ Rival | Atacar | Fuerte | Defender |
 |---|---|---|---|
-| **Atacar** | ambos reciben 1 × D | el rival recibe 1 × D *(le corto la carga)* | yo recibo 0,5 × D *(me bloquea y contraataca)* |
-| **Fuerte** | yo recibo 1 × D *(me cortan)* | ambos reciben 1,8 × D | el rival recibe 1,5 × D *(rompo su guardia)* |
-| **Defender** | el rival recibe 0,5 × D *(contraataco)* | yo recibo 1,5 × D *(me rompen la guardia)* | nadie recibe daño |
+| **Atacar** | ambos reciben el Atacar del otro | el rival recibe mi `A` *(le corto la carga)*; yo nada | yo recibo su `C` *(me bloquea y contraataca)*; él nada |
+| **Fuerte** | yo recibo su `A` *(me cortan)*; él nada | ambos reciben el Fuerte del otro | el rival recibe mi `F` × 1,25 *(rompo su guardia)*; yo nada |
+| **Defender** | el rival recibe mi `C`; yo nada | yo recibo su `F` × 1,25 | nadie recibe daño |
 
-### 3.3 Cálculo del daño de un golpe
+**Choque igual** (Atacar–Atacar o Fuerte–Fuerte): el de más Velocidad efectiva golpea primero y hace **+25 %**. Con la misma Velocidad, sin bonus.
+
+### 3.3 Ventajas e inconvenientes
+
+| Acción | Ventajas | Inconvenientes |
+|---|---|---|
+| **Atacar** | fiable; gana al Fuerte; escala con Velocidad; se puede encadenar | poco daño; pierde contra Defender; repetirlo cansa |
+| **Fuerte** | mucho daño; escala con Fuerza; rompe la guardia de Defender | pierde contra Atacar; en espejo ambos reciben mucho; no se puede repetir |
+| **Defender** | bloquea Atacar y contraataca; escala con Defensa; nunca recibe daño de un Atacar | recibe el Fuerte × 1,25; contra Defender no pasa nada; máx. 2 turnos seguidos |
+
+### 3.4 Fatiga (antispam)
+
+Repetir la misma acción en turnos seguidos pierde eficacia. Se reinicia al cambiar de acción.
+
+| Acción | 1.ª vez | 2.ª seguida | 3.ª seguida o más |
+|---|---|---|---|
+| Atacar | 100 % | 80 % | 60 % |
+| Fuerte | 100 % | **prohibido** | — |
+| Defender | 100 % | 80 % | **prohibido** |
+
+El % se aplica al daño que hace la acción. En Defender se aplica también a lo que bloquea: al 80 % deja pasar un 20 % del Atacar del rival.
+
+### 3.5 Furia
+
+Con menos del **25 % de vida**, el gladiador hace **+20 %** de daño *(ajustable)*. Da remontadas.
+
+### 3.6 Cálculo de un golpe
 
 ```
-daño = D del atacante
-     × multiplicador de la matriz
-     × bonus de arma (cruce +25 % y/o especialidad)
-     × +25 % si gana en velocidad en un choque igual
-     × (1 − reducción de la armadura del que recibe)
+daño = daño base de la acción (A, F o C, según la matriz)
+     × multiplicador de la matriz (1 o 1,25)
+     × 1,25 si gana en Velocidad un choque igual
+     × fatiga (1 / 0,8 / 0,6)
+     × 1,2 si está en furia
+     × (1 − 0,02 · Defensa del que recibe)
      × azar entre 0,85 y 1,15  (±15 %)
 ```
 
-### 3.4 Fin del combate
+## 4. Fin del combate
 
-- Gana quien deja la vida del rival a **0**. Si los dos llegan a 0 en el mismo turno, gana quien conserve más vida antes del golpe final y, si persiste el empate, el más rápido.
-- Límite de **40 turnos** *(ajustable)*: si se alcanza, gana quien tenga más **% de vida** restante.
+- **KO**: gana quien deja al rival a 0. Si los dos llegan a 0 en el mismo turno → **empate**.
+- **Límite de 40 turnos**: gana quien tenga **más vida**; con la misma vida → **empate**.
+- Puntos por resultado y desempates: ver [torneo.md](torneo.md).
 
-## 4. El modelo
+## 5. El modelo
 
-Un único modelo por equipo **predice y decide**: recibe la situación del turno y devuelve directamente la acción del gladiador.
+Un único modelo por gladiador **predice y decide**: recibe la situación del turno y devuelve la acción. No hay sorteo: se ejecuta **la acción más probable**.
 
-### 4.1 Entradas (lo que ve en cada turno)
+### 5.1 Entradas (lo que ve en cada turno)
 
-- Stats, arma y armadura propias y del rival
-- Vida actual propia y del rival (en %)
+- Fuerza, Velocidad y Defensa propias y del rival
+- Arma y armadura propias y del rival
+- % de vida propia y del rival
 - Número de turno
-- **Las 3 últimas acciones del rival** en este combate
+- **Las 3 últimas acciones del rival** (valor `ninguna` en los primeros turnos)
+- **Mis 2 últimas acciones** (para que aprenda la fatiga)
+- ¿El rival es el león? (sí / no)
 
-### 4.2 Salida
+### 5.2 Salida
 
-La acción a realizar: **Atacar**, **Fuerte** o **Defender** (clasificación en 3 clases).
+**Atacar**, **Fuerte** o **Defender**, con una probabilidad para cada una. El coliseo la muestra (p. ej. «Atacar 70 %»).
 
-### 4.3 Etiqueta para entrenar
+Si la más probable está **prohibida por fatiga**, hace la siguiente más probable.
 
-En el dataset histórico, la etiqueta de cada turno es **la acción que habría ganado ese turno**, es decir, la que contrarresta lo que hizo realmente el rival:
+### 5.3 Etiqueta para entrenar
 
-| El rival hizo | Etiqueta (acción ganadora) |
+La etiqueta de cada turno del dataset histórico es **la acción que habría ganado ese turno**, es decir, la que contrarresta lo que hizo realmente el rival:
+
+| El rival hizo | Etiqueta |
 |---|---|
 | Atacar | Defender |
 | Fuerte | Atacar |
 | Defender | Fuerte |
 
-Para acertar esta etiqueta, el modelo tiene que aprender a anticipar al rival a partir de su equipo, su vida y sus últimas acciones.
+Para acertar, el modelo tiene que anticipar al rival a partir de sus stats, su equipo, su vida y sus últimas acciones.
 
-### 4.4 En el coliseo
+## 6. El león
 
-Se muestra la probabilidad que el modelo da a cada acción (p. ej. «Atacar 70 %»), para que se vea que el gladiador «piensa».
+Rival que aparece cuando sobra un gladiador en las rondas 1 y 2 (detalle en [torneo.md](torneo.md)).
 
-## 5. Torneo
+| | León |
+|---|---|
+| Vida | 300 (1,5× la de un gladiador) |
+| Stats | Fuerza 12 · Velocidad 10 · Defensa 6, sin arma ni armadura *(ajustable)* |
+| Daño | +30 % |
+| Comportamiento | Ciclo fijo **Atacar → Atacar → Fuerte** y vuelta a empezar, con un 15 % de ruido |
 
-- Combates **secuenciales** (uno detrás de otro en el proyector).
-- Emparejamientos **por sorteo**, **eliminación directa**, sin repesca.
-- Funciona con cualquier número de equipos: si no es potencia de 2, el sorteo da **pase directo** a los equipos necesarios en la primera ronda.
-- El ganador de la final gana el hackathon.
-
-Con 10 equipos: 9 combates × ~1 min ≈ **10 minutos** de torneo.
-
-## 6. Pendiente (otras issues)
-
-- Cómo se comportan los gladiadores del dataset histórico y cuál es la trampa de los datos sucios → #7 y #8.
-- Comprobar por simulación que ninguna combinación de stats, arma y armadura gana siempre y que los combates duran 25–40 turnos → #7 y #16.
-- Si existen bonificaciones por buena limpieza o calidad del modelo → #22.
+Es poderoso pero se le puede ganar: defender sus Atacar (contraataque) y atacar cuando prepara el Fuerte (le cortas la carga). Habrá combates contra leones en el dataset histórico para que el modelo pueda aprender su patrón.

@@ -2,6 +2,7 @@
 
 > Resuelve la issue #1 «Determinar la lógica del juego». El formato del torneo está en [torneo.md](torneo.md).
 > Los valores marcados con *(ajustable)* son iniciales: se afinarán simulando combates (#7, #16) para que duren lo previsto y ninguna combinación gane siempre.
+> Los detalles que aquí no se concretan (redondeo, empates, orden del azar…) están en [motor.md §3](motor.md#decisiones-de-implementación).
 
 ## 1. Resumen
 

@@ -9,10 +9,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:integracion": "vitest run --config vitest.integracion.config.mts"
   },
   "dependencies": {
     "@coliseo/motor": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -1,0 +1,97 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { clientePublico, clienteSecreto, vaciarBaseDeDatos } from "./ayudas";
+
+/** Código de Postgres para «permiso denegado». */
+const PERMISO_DENEGADO = "42501";
+
+const TABLAS_PRIVADAS = ["equipos", "modelos"];
+
+describe("permisos de la base de datos (docs/web.md §4)", () => {
+  const publico = clientePublico();
+  const secreto = clienteSecreto();
+
+  beforeAll(async () => {
+    await vaciarBaseDeDatos();
+    const { error } = await secreto
+      .from("equipos")
+      .insert({ nombre: "Lobos", codigo_hash: "hash-de-prueba" });
+    expect(error).toBeNull();
+  });
+
+  describe.each(TABLAS_PRIVADAS)("tabla %s", (tabla) => {
+    it("la clave pública no puede leerla", async () => {
+      const { data, error } = await publico.from(tabla).select("*");
+      expect(error?.code).toBe(PERMISO_DENEGADO);
+      expect(data).toBeNull();
+    });
+
+    it("la clave pública no puede escribir en ella", async () => {
+      const { error } = await publico.from(tabla).delete().not("id", "is", null);
+      expect(error?.code).toBe(PERMISO_DENEGADO);
+    });
+
+    it("la clave secreta sí puede leerla", async () => {
+      const { error } = await secreto.from(tabla).select("*");
+      expect(error).toBeNull();
+    });
+  });
+
+  it("la clave secreta ve el equipo creado", async () => {
+    const { data, error } = await secreto.from("equipos").select("nombre");
+    expect(error).toBeNull();
+    expect(data).toEqual([{ nombre: "Lobos" }]);
+  });
+
+  describe("torneo_estado: lo único que ve el proyector", () => {
+    it("tiene una sola fila y empieza en la fase de preparación", async () => {
+      const { data, error } = await secreto.from("torneo_estado").select("fase, ronda, subronda");
+      expect(error).toBeNull();
+      expect(data).toEqual([{ fase: "preparacion", ronda: null, subronda: null }]);
+    });
+
+    it("la clave pública puede leerla", async () => {
+      const { data, error } = await publico.from("torneo_estado").select("fase");
+      expect(error).toBeNull();
+      expect(data).toEqual([{ fase: "preparacion" }]);
+    });
+
+    it("la clave pública no puede cambiarla", async () => {
+      const { error } = await publico.from("torneo_estado").update({ fase: "premios" }).eq("id", true);
+      expect(error?.code).toBe(PERMISO_DENEGADO);
+      const { data } = await secreto.from("torneo_estado").select("fase");
+      expect(data).toEqual([{ fase: "preparacion" }]);
+    });
+
+    it("no admite una segunda fila ni una fase inventada", async () => {
+      const otra = await secreto.from("torneo_estado").insert({ id: false, fase: "preparacion" });
+      expect(otra.error).not.toBeNull();
+      const rara = await secreto.from("torneo_estado").update({ fase: "merienda" }).eq("id", true);
+      expect(rara.error).not.toBeNull();
+    });
+  });
+
+  describe("almacén privado (test oculto)", () => {
+    it("existe y no es público", async () => {
+      const { data, error } = await secreto.storage.getBucket("privado");
+      expect(error).toBeNull();
+      expect(data?.public).toBe(false);
+    });
+
+    it("la clave pública no puede descargar ni listar nada", async () => {
+      const subida = await secreto.storage
+        .from("privado")
+        .upload("prueba-permisos.txt", "secreto", { upsert: true, contentType: "text/plain" });
+      expect(subida.error).toBeNull();
+
+      const descarga = await publico.storage.from("privado").download("prueba-permisos.txt");
+      expect(descarga.error).not.toBeNull();
+      expect(descarga.data).toBeNull();
+      const lista = await publico.storage.from("privado").list();
+      expect(lista.data ?? []).toEqual([]);
+
+      const mia = await secreto.storage.from("privado").download("prueba-permisos.txt");
+      expect(await mia.data?.text()).toBe("secreto");
+      await secreto.storage.from("privado").remove(["prueba-permisos.txt"]);
+    });
+  });
+});

@@ -174,3 +174,64 @@ describe("Combate", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
+
+describe("Combate: la escena dibujada", () => {
+  const ASPECTO = {
+    a: { tipo: "gladiador", arma: "hacha", armadura: "pesada", color1: "#112233", color2: "#445566", grito: "¡Auuu!" },
+    b: { tipo: "leon" },
+  } as const;
+  const dibujo = (nombre: string) => screen.getByRole("group", { name: nombre }).querySelector("svg.personaje")!;
+  const clases = (nombre: string) => [...dibujo(nombre).classList];
+
+  it("dibuja a cada uno con su aspecto: el gladiador con sus colores, mirando al rival, y el león", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} aspecto={ASPECTO} msPorTurno={MS} />);
+
+    expect(clases("Lobo")).toContain("gladiador");
+    expect(dibujo("Lobo").getAttribute("style")).toContain("--color1: #112233");
+    expect(clases("Lobo")).not.toContain("personaje--izquierda");
+    expect(clases("Hiena")).toContain("leon");
+    expect(clases("Hiena")).toContain("personaje--izquierda");
+  });
+
+  it("sin aspecto dibuja dos gladiadores cualesquiera", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
+    expect(clases("Lobo")).toContain("gladiador");
+    expect(clases("Hiena")).toContain("gladiador");
+  });
+
+  it("el grito de guerra sale en un bocadillo solo antes de empezar", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} aspecto={ASPECTO} msPorTurno={MS} />);
+    expect(luchador("Lobo").getByText("¡Auuu!")).toBeDefined();
+
+    avanzar(MS);
+    expect(screen.queryByText("¡Auuu!")).toBeNull();
+  });
+
+  it("cada turno el dibujo hace lo que dice el registro: la acción, el golpe recibido, la furia y la fatiga", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
+    expect(clases("Lobo")).not.toContain("personaje--atacar");
+
+    avanzar(MS);
+    expect(clases("Lobo")).toContain("personaje--atacar");
+    expect(clases("Lobo")).not.toContain("personaje--golpeado");
+    expect(clases("Hiena")).toContain("personaje--fuerte");
+    expect(clases("Hiena")).toContain("personaje--golpeado");
+
+    avanzar(MS);
+    expect(clases("Lobo")).toContain("personaje--cansado");
+    expect(clases("Hiena")).toContain("personaje--furia");
+
+    avanzar(MS);
+    expect(clases("Hiena")).toContain("personaje--ko");
+  });
+
+  it("al acabar, quien gana lo celebra", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS * 2);
+    expect(screen.getByRole("group", { name: "Lobo" }).classList.contains("luchador-gana")).toBe(false);
+
+    avanzar(MS);
+    expect(screen.getByRole("group", { name: "Lobo" }).classList.contains("luchador-gana")).toBe(true);
+    expect(screen.getByRole("group", { name: "Hiena" }).classList.contains("luchador-gana")).toBe(false);
+  });
+});

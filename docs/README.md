@@ -61,6 +61,7 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Tema | Decisión |
 |---|---|
 | Suciedad | Solo 4 problemas con una historia sencilla y una sola forma de arreglarlos (duplicados, texto desigual, vacíos, imposibles). Fuera: la variante `hacha.`, el texto desigual en `accion_rival` y el `turno` 0 ([dataset.md §5](dataset.md#5-suciedad)) |
+| Trampa de la hacha | El 13 % de los combates está duplicado (antes el 4 %): con las armas nuevas hacía falta más para que la hacha saliera primera en los datos sucios, con 5,7 puntos de ventaja ([dataset.md §5](dataset.md#la-trampa)) |
 | Datos desbalanceados | No es suciedad: se explica en el notebook como «el listón a superar» (decir siempre la acción más común) |
 
 ### Armas (10/12/2026)

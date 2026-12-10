@@ -15,8 +15,12 @@ import type { Fila, FilaLimpia } from "./columnas";
 /** Cuánta suciedad meter. Valores (ajustables) con la validación de dataset.md §8. */
 export const SUCIEDAD = {
   duplicados: {
-    /** Parte de los combates que se copian enteros. */
-    proporcionCombates: 0.04,
+    /**
+     * Parte de los combates que se copian enteros. Con las armas del 10/12 hace falta el 13 %
+     * para que la hacha salga primera con unos 5 puntos de ventaja (con el 4 % quedaba segunda).
+     * Si cambian las reglas, lo avisa el test de la trampa de `publico.test.ts`.
+     */
+    proporcionCombates: 0.13,
     /** Parte de esas copias que son combates ganados con hacha (la trampa). */
     sesgoHacha: 0.85,
     /** Cuántas veces se copia cada combate elegido. */

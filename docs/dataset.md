@@ -24,7 +24,7 @@ Un CSV de combates históricos que:
 | Elemento | Valor |
 |---|---|
 | Combates | ~1.000: ~900 entre gladiadores + ~100 contra el león |
-| Filas | ~60.000 (cada turno genera 2 filas en combates entre gladiadores y 1 en combates contra el león) |
+| Filas | ~50.000 limpias y ~56.000 en el CSV publicado, por los duplicados (cada turno genera 2 filas en combates entre gladiadores y 1 en combates contra el león) |
 | Turnos por combate | los que dure según el motor (objetivo 25–40) |
 | Armas y armaduras | sorteadas de forma uniforme |
 | Puntos libres | 5 repartidos al azar, de uno en uno; algunos gladiadores con +3 o +6 extra (los que «pasaron de ronda»): 70 % sin extra, 20 % +3, 10 % +6 *(ajustable)* |
@@ -57,7 +57,7 @@ Los alumnos **nunca han limpiado un dataset ni saben para qué se hace**. Por es
 
 | Problema | La historia para clase | Dónde | Cuánto | Cómo se arregla en el notebook |
 |---|---|---|---|---|
-| **Combates duplicados** | «Un escriba apuntó dos veces algunos combates» | todas las filas de un combate, repetidas justo después del original | ~4 % de los combates (**sesgado**, ver la trampa) | `drop_duplicates()` |
+| **Combates duplicados** | «Un escriba apuntó dos veces algunos combates» | todas las filas de un combate, repetidas justo después del original | ~13 % de los combates (**sesgado**, ver la trampa) | `drop_duplicates()` |
 | **Texto desigual** | «Unos escribían `hacha`, otros `HACHA ` o `Hacha`: el ordenador cree que son armas distintas» | `mi_arma`, `rival_arma`, `mi_armadura`, `rival_armadura` | ~15 % de los valores: `Hacha`, ` hacha`, `HACHA `, `HACHA` (solo mayúsculas y espacios) | `.str.strip().str.lower()` |
 | **Valores vacíos** | «El escriba se olvidó de apuntar» | `mi_vida_pct`, `rival_vida_pct`, `rival_velocidad` | ~3 % cada una | rellenar con la mediana («el valor típico») |
 | **Valores vacíos** | «Sin saber qué hizo el rival, no podemos aprender de ese turno» | `accion_rival` | ~1 % | eliminar esas filas |
@@ -80,6 +80,17 @@ Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y ent
 - El 15 % de los duplicados **no** son de hacha: no basta con ver «todos los repetidos son de hacha».
 - La ventaja de la hacha con datos sucios es **visible pero moderada** (unos 3–10 puntos sobre la segunda arma *(ajustable)*): parece una conclusión razonable, no un error evidente.
 - Tras limpiar, la hacha **no** se hunde a la última: simplemente deja de ser la mejor.
+
+**Valores del 10/12** (armas nuevas, [logica-del-juego.md §2.3](logica-del-juego.md#23-armas)). Con el 4 % de combates duplicados de antes, la hacha quedaba segunda (46,2 % frente al 48,0 % de la lanza) y la trampa no engañaba. Con el **13 %** (130 combates, 111 ganados con hacha):
+
+| Arma | Sucio (texto arreglado) | Limpio |
+|---|---|---|
+| Hacha | **52,1 %** | 43,4 % |
+| Lanza | 46,4 % | **48,2 %** |
+| Tridente | 42,5 % | 45,0 % |
+| Espada | 38,0 % | 40,8 % |
+
+La ventaja de la hacha en sucio es de 5,7 puntos; con otras semillas de suciedad queda entre 4,3 y 5,7. El test `publico.test.ts` comprueba este criterio, y los de equilibrio y duración, en cada ejecución de la CI: si un cambio de reglas rompe la trampa, hay que volver a ajustar `SUCIEDAD.duplicados` en `packages/dataset/src/embrutar.ts`.
 - Los alumnos arreglan el texto **antes** que los duplicados, para que la primera gráfica salga limpia y convenza. Las copias siguen siendo idénticas después de arreglar el texto (lo comprueba un test).
 
 ## 6. Requisitos de las filas
@@ -110,7 +121,7 @@ Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y ent
 5. **Duración**: mediana entre 25 y 40 turnos.
 6. **León**: un buen modelo le gana al menos el 40 % de las veces; uno al azar, menos del 20 %.
 
-Cómo se mide cada uno en `validar`:
+Los criterios 3, 4 y 5 están también como tests (`packages/dataset/test/publico.test.ts`). Cómo se mide cada uno en `validar`:
 
 - **3**: contando **filas**, como la gráfica del notebook (`mi_arma` y `resultado_combate`). «Sucio» es el CSV publicado con el texto ya arreglado (`strip` + `lower`) y todavía con los duplicados.
 - **4**: contando **combates** (cada gladiador una vez por combate), sin los combates contra el león.

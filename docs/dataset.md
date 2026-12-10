@@ -106,9 +106,12 @@ La ventaja de la hacha en sucio es de 5,7 puntos; con otras semillas de suciedad
 
 | Archivo | Contenido | Dónde va |
 |---|---|---|
-| `combates_coliseo.csv` | Dataset **sucio** para los alumnos | Público: `apps/web/public/datos/combates_coliseo.csv` (la web lo sirve en `/datos/combates_coliseo.csv`) |
+| `combates_coliseo.csv` | Dataset **sucio** para los alumnos (56.304 filas, 8,3 MB) | Público y **subido al repo**: `apps/web/public/datos/combates_coliseo.csv` (la web lo sirve en `/datos/combates_coliseo.csv`). Un test comprueba que es idéntico al que da el generador: si cambian las reglas o la suciedad, hay que volver a generarlo y subirlo |
 | `combates_limpio.csv` | El mismo dataset sin ensuciar (referencia y tests) | `packages/dataset/salida/` (fuera de la web) |
 | `test_oculto.csv` | ~200 combates limpios con **otra semilla secreta**, para evaluar los modelos recibidos | **Nunca en el repo.** Se sube al Storage privado de Supabase (ver [despliegue.md](despliegue.md)) |
+
+Mientras la web no esté desplegada, el notebook puede leer el CSV público desde GitHub:
+`https://raw.githubusercontent.com/marcasanova/coliseo-workshop/develop/apps/web/public/datos/combates_coliseo.csv`
 
 ## 8. Validación (criterios para dar el dataset por bueno)
 

@@ -51,6 +51,7 @@ Cómo están hechos los del navegador (`apps/web/e2e`, `pnpm test:e2e`):
 - Playwright con Chromium contra la web compilada (`next build` + `next start` en el puerto 3210) y la Supabase local. Usan una contraseña de admin y un `SESSION_SECRET` de prueba, no los de `.env.local`.
 - **Borran los datos locales** (cada test empieza reiniciando el taller) y se niegan a correr si la URL de Supabase no es local.
 - Van de uno en uno, porque comparten la base de datos.
+- `datos.spec.ts` comprueba que la web publica el CSV de combates sin pedir sesión.
 - El recorrido del admin crea 7 equipos y llega a los premios pulsando solo el botón principal del panel: pasa por las tres rondas, las dos fases de puntos extra y los combates contra el león de la ronda 1. Los desempates se lanzan si salen (los combates son al azar); el caso de un empate concreto está en los tests de integración.
 - El de la arena comprueba que el cambio llega por Realtime: tiene que verse antes de lo que tarda el sondeo de respaldo.
 

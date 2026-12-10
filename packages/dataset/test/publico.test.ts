@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { aCsv } from "../src/csv";
 import { DATASET, generarPublico } from "../src/publico";
 import { criterioDuracion, criterioEquilibrio, criterioTrampa } from "../src/validar";
 
@@ -33,5 +36,15 @@ describe("generarPublico", () => {
       const { ok, detalle } = criterioDuracion(primera.combates.map((c) => c.turnos));
       expect(ok, detalle).toBe(true);
     });
+  });
+
+  // El CSV que descargan los alumnos está subido al repo, dentro de la web. Si cambian las
+  // reglas, la suciedad o las semillas hay que volver a generarlo: `pnpm --filter dataset generar`.
+  it("el CSV publicado en la web es exactamente el que da el generador", () => {
+    const publicado = fileURLToPath(new URL("../../../apps/web/public/datos/combates_coliseo.csv", import.meta.url));
+    expect(existsSync(publicado), "Falta el CSV: ejecuta «pnpm --filter dataset generar».").toBe(true);
+    // Se compara con `===` para que un fallo no imprima los 8 MB del archivo.
+    const igual = readFileSync(publicado, "utf8") === aCsv(primera.sucias);
+    expect(igual, "El CSV publicado está viejo: ejecuta «pnpm --filter dataset generar» y súbelo.").toBe(true);
   });
 });

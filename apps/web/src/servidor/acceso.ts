@@ -2,6 +2,7 @@
  * Entrada de los equipos a la web (docs/web.md §3): con el código se abre una sesión
  * en una cookie firmada, y las rutas de equipo sacan de ella de qué equipo se trata.
  */
+import { verificarContrasena } from "./admin";
 import { esProduccion, secretoDeSesion } from "./entorno";
 import {
   comprobarCodigo,
@@ -11,6 +12,7 @@ import {
 } from "./equipos";
 import { faseActual } from "./estado";
 import { permite, type Accion, type Fase } from "./fases";
+import { crearLimiteDeIntentos } from "./limite-intentos";
 import { cuerpoDe, direccionDe, respuesta } from "./respuestas";
 import { cookieDeCierre, cookieDeSesion, firmarSesion, sesionDePeticion } from "./sesion";
 
@@ -61,6 +63,53 @@ export async function equipoDeSesion(peticion: Request): Promise<Equipo | Respon
     return respuesta(401, { mensaje }, cierre());
   }
   return equipo;
+}
+
+/**
+ * Contraseñas de admin incorrectas por dirección IP. Más estricto que el de los códigos:
+ * aquí solo entran los profes.
+ */
+const limiteDeAdmin = crearLimiteDeIntentos({ maximo: 10, ventanaMs: 5 * 60 * 1000 });
+
+/** `POST /api/admin/sesion`: entra con la contraseña de admin. */
+export async function entrarAdmin(peticion: Request): Promise<Response> {
+  const { contrasena } = await cuerpoDe(peticion);
+  if (typeof contrasena !== "string" || !contrasena) {
+    return respuesta(400, { mensaje: "❌ Escribe la contraseña de admin." });
+  }
+
+  const direccion = direccionDe(peticion);
+  const ahora = Date.now();
+  if (limiteDeAdmin.bloqueado(direccion, ahora)) {
+    return respuesta(429, {
+      mensaje: "⏳ Demasiados intentos. Espera unos minutos y vuelve a probar.",
+    });
+  }
+  if (!process.env.ADMIN_PASSWORD_HASH) {
+    console.error("Falta ADMIN_PASSWORD_HASH: nadie puede entrar como admin. Mira apps/web/.env.example.");
+  }
+  if (!verificarContrasena(contrasena, process.env.ADMIN_PASSWORD_HASH)) {
+    limiteDeAdmin.apuntarFallo(direccion, ahora);
+    return respuesta(401, { mensaje: "❌ Contraseña incorrecta." });
+  }
+
+  const valor = firmarSesion({ tipo: "admin" }, secretoDeSesion(), ahora);
+  return respuesta(
+    200,
+    { mensaje: "✅ Hola, admin." },
+    { "Set-Cookie": cookieDeSesion(valor, { segura: esProduccion() }) },
+  );
+}
+
+/**
+ * Comprueba que la petición trae una sesión de admin. Si no, devuelve la respuesta 401.
+ * Todas las rutas de admin y la de la arena empiezan por aquí.
+ */
+export function sinSesionDeAdmin(peticion: Request): Response | null {
+  const sesion = sesionDePeticion(peticion, secretoDeSesion(), Date.now());
+  return sesion?.tipo === "admin"
+    ? null
+    : respuesta(401, { mensaje: "🔒 Entra con la contraseña de admin." });
 }
 
 /** Por qué no se puede hacer algo en esta fase, dicho para el alumno. */

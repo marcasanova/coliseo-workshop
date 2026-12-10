@@ -66,6 +66,13 @@ export async function equipoPorId(id: string): Promise<Equipo | null> {
   return data;
 }
 
+/** Ya hay un equipo con ese nombre. */
+export class NombreRepetido extends Error {
+  constructor(nombre: string) {
+    super(`Ya hay un equipo que se llama «${nombre}».`);
+  }
+}
+
 /**
  * Crea un equipo con un código nuevo. El código solo se conoce en este momento:
  * en la base de datos se guarda su hash.
@@ -81,8 +88,34 @@ export async function crearEquipo(nombre: string): Promise<Equipo & { codigo: st
     if (!error) {
       return { ...data, codigo };
     }
-    // Si ha coincidido el código con el de otro equipo, se prueba con otro.
-    if (error.code !== REPETIDO || !error.message.includes("codigo_hash")) {
+    if (error.code !== REPETIDO) {
+      throw new Error(error.message);
+    }
+    // Si lo repetido es el código (coincide con el de otro equipo), se prueba con otro.
+    if (!error.message.includes("codigo_hash")) {
+      throw new NombreRepetido(nombre.trim());
+    }
+  }
+  throw new Error("No se ha podido generar un código de equipo libre.");
+}
+
+/**
+ * Da un código nuevo a un equipo; el anterior deja de valer. Sirve cuando un equipo lo
+ * pierde, porque el código no se puede volver a ver. `null` si el equipo no existe.
+ */
+export async function cambiarCodigo(equipoId: string): Promise<(Equipo & { codigo: string }) | null> {
+  for (let intento = 0; intento < 5; intento++) {
+    const codigo = generarCodigo();
+    const { data, error } = await db()
+      .from("equipos")
+      .update({ codigo_hash: hashDeCodigo(codigo, secretoDeSesion()) })
+      .eq("id", equipoId)
+      .select("id, nombre")
+      .maybeSingle();
+    if (!error) {
+      return data ? { ...data, codigo } : null;
+    }
+    if (error.code !== REPETIDO) {
       throw new Error(error.message);
     }
   }

@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { hashDeContrasena } from "@/servidor/admin";
 
 // Las claves de la Supabase local están en .env.local (en la CI llegan como variables de entorno).
 if (existsSync(".env.local")) {
@@ -19,6 +20,8 @@ for (const variable of [
 
 // Secreto fijo para los tests: no es el de ningún entorno real.
 process.env.SESSION_SECRET = "secreto-solo-para-los-tests-de-integracion-0123456789";
+// Contraseña de admin de los tests (la misma que CONTRASENA_ADMIN en ayudas.ts).
+process.env.ADMIN_PASSWORD_HASH = hashDeContrasena("contraseña-de-prueba");
 
 const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
 if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {

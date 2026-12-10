@@ -92,6 +92,15 @@ export function cookieDeEquipo(equipoId: string): string {
   return `${NOMBRE_COOKIE}=${valor}`;
 }
 
+/** Contraseña de admin de los tests (su hash se configura en preparar.ts). */
+export const CONTRASENA_ADMIN = "contraseña-de-prueba";
+
+/** Cabecera `Cookie` del admin. */
+export function cookieDeAdmin(): string {
+  const valor = firmarSesion({ tipo: "admin" }, process.env.SESSION_SECRET ?? "", Date.now());
+  return `${NOMBRE_COOKIE}=${valor}`;
+}
+
 /** Petición como las de las páginas de la web: con la cookie de sesión. */
 export function peticionWeb(
   ruta: string,

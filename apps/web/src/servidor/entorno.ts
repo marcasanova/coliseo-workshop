@@ -31,6 +31,23 @@ export function rutaDelTestOculto(): string {
   return process.env.TEST_OCULTO_RUTA || "test_oculto.csv";
 }
 
+/**
+ * Enlace de Colab al notebook del taller (`NOTEBOOK_URL`). `null` si no está puesto o no
+ * es una dirección web: el panel lo dice en vez de enseñar un botón roto.
+ */
+export function urlDelNotebook(): string | null {
+  const valor = process.env.NOTEBOOK_URL?.trim();
+  if (!valor) {
+    return null;
+  }
+  try {
+    const url = new URL(valor);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** En producción las cookies llevan `Secure`. */
 export function esProduccion(): boolean {
   return process.env.NODE_ENV === "production";

@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Secretos: nunca en el repo
+.env*
+!.env.example
+
+# Dataset: salidas generadas y test oculto
+salida/
+test_oculto.csv
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+
+# Sistema y editores
+.DS_Store
+*.tsbuildinfo

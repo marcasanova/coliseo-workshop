@@ -28,7 +28,7 @@ Un taller de ~90 min (16/12/2026) en el que equipos de alumnos de 1.º:
 ┌─────────────────────────┐   Realtime (estado torneo)      │  simula combates y evalúa    │
 │  Proyector (/arena)     │ ◀────────────────────────────── │  modelos                     │
 └─────────────────────────┘                                 └───────────────┬──────────────┘
-                                                                            │ service key
+                                                                            │ clave secreta
                                                                             ▼
                                                             ┌──────────────────────────────┐
                                                             │  Supabase (Postgres +        │

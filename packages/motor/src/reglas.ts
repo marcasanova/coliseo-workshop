@@ -82,6 +82,17 @@ export const LEON = {
   ruido: 0.15,
 };
 
+// Bots de sparring: con qué luchan (docs/motor.md §5). (ajustable)
+// El fácil y el medio llevan equipos equilibrados; el difícil, la combinación más rápida.
+export const SPARRING: Record<
+  "facil" | "medio" | "dificil",
+  { arma: Arma; armadura: Armadura; puntos: Stats }
+> = {
+  facil: { arma: "espada", armadura: "media", puntos: { fuerza: 2, velocidad: 2, defensa: 1 } },
+  medio: { arma: "tridente", armadura: "media", puntos: { fuerza: 2, velocidad: 2, defensa: 1 } },
+  dificil: { arma: "lanza", armadura: "ligera", puntos: { fuerza: 1, velocidad: 3, defensa: 1 } },
+};
+
 // Torneo (docs/torneo.md)
 export const TORNEO = {
   /** Subrondas de cada ronda: 1, 2 y 3 (la final). */

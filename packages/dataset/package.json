@@ -2,7 +2,7 @@
   "name": "dataset",
   "version": "0.0.0",
   "private": true,
-  "description": "Generador del CSV de combates y validaciones (Jordi)",
+  "description": "Generador del CSV de combates y validaciones",
   "type": "module",
   "scripts": {
     "test": "vitest run",

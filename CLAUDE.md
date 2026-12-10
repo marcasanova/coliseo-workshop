@@ -24,8 +24,10 @@ Los documentos de `docs/` mandan. Léelos antes de cambiar nada y actualízalos 
 
 ## Reparto
 
-- **Marc**: `packages/motor`, `apps/web`, `supabase/` (motor, web, API, torneo, visuales).
-- **Jordi**: `packages/dataset`, `notebook/` (dataset y notebook).
+- **Marc**: todo el repo: `packages/motor`, `apps/web`, `supabase/` y `packages/dataset` (motor, web, API, torneo, visuales y dataset: trampa, CSV público y test oculto).
+- **Jordi**: el notebook de Colab (`notebook/`), con todo su Python.
+
+Desde el 10/12 el dataset lo genera Marc. El notebook **lee el CSV ya generado** (`apps/web/public/datos/combates_coliseo.csv`, publicado en `/datos/combates_coliseo.csv`) y no lo regenera. Si el notebook necesita un cambio en los datos, se pide a Marc; no se toca `packages/dataset` desde el lado del notebook.
 
 ## Convenciones
 

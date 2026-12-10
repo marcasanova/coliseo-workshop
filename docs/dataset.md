@@ -1,6 +1,6 @@
 # Dataset — Coliseo
 
-> Responsable: **Jordi**. Issues #7 y #8. Columnas y formato: [contratos.md §1](contratos.md#1-el-csv-del-dataset). Reglas que simula: [logica-del-juego.md](logica-del-juego.md).
+> Responsable: **Marc** desde el 10/12 (el generador lo escribió Jordi). Issues #7 y #8. Columnas y formato: [contratos.md §1](contratos.md#1-el-csv-del-dataset). Reglas que simula: [logica-del-juego.md](logica-del-juego.md).
 
 ## 1. Objetivo
 

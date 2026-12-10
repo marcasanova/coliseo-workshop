@@ -13,7 +13,7 @@
 |---|---|---|---|
 | [arquitectura.md](arquitectura.md) | ambos | Componentes, flujo de punta a punta, stack, estructura del repo, reparto y calendario | #14 |
 | [contratos.md](contratos.md) | ambos | CSV, entradas del modelo, formato JSON del modelo y API del notebook | #12, #15 |
-| [dataset.md](dataset.md) | Jordi | Generación, personalidades, suciedad, trampa y validación | #7, #8 |
+| [dataset.md](dataset.md) | Marc | Generación, personalidades, suciedad, trampa y validación | #7, #8 |
 | [notebook.md](notebook.md) | Jordi | Principios pedagógicos, código de ayuda, secciones y reparto | #9–#13 |
 | [motor.md](motor.md) | Marc | Paquete `@coliseo/motor`: simulación, evaluador, bots y torneo | #16 |
 | [web.md](web.md) | Marc | Páginas, API, seguridad, fases, admin y modelo de datos | #15, #17, #18, #20–#22 |

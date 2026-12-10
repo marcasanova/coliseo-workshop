@@ -2,6 +2,8 @@ import { COLUMNAS, type ModeloJson } from "@coliseo/motor";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { crearEquipo } from "@/servidor/equipos";
 import type { Fase } from "@/servidor/fases";
+import { recibirModelo } from "@/servidor/notebook";
+import { firmarSesion, NOMBRE_COOKIE } from "@/servidor/sesion";
 import { olvidarTestOculto } from "@/servidor/test-oculto";
 
 const opciones = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -82,6 +84,45 @@ export function peticionDeNotebook(
     headers: cabeceras,
     body,
   });
+}
+
+/** Cabecera `Cookie` de un equipo que ya ha entrado en la web. */
+export function cookieDeEquipo(equipoId: string): string {
+  const valor = firmarSesion({ tipo: "equipo", equipoId }, process.env.SESSION_SECRET ?? "", Date.now());
+  return `${NOMBRE_COOKIE}=${valor}`;
+}
+
+/** Petición como las de las páginas de la web: con la cookie de sesión. */
+export function peticionWeb(
+  ruta: string,
+  opcionesDePeticion: {
+    metodo?: string;
+    cuerpo?: unknown;
+    texto?: string;
+    cookie?: string;
+    ip?: string;
+  } = {},
+): Request {
+  const { metodo = "GET", cuerpo, texto, cookie, ip = ipNueva() } = opcionesDePeticion;
+  const cabeceras: Record<string, string> = { "x-forwarded-for": ip };
+  if (cookie) cabeceras.cookie = cookie;
+  const body = texto ?? (cuerpo === undefined ? undefined : JSON.stringify(cuerpo));
+  if (body !== undefined) cabeceras["Content-Type"] = "application/json";
+  return new Request(`http://localhost:3100${ruta}`, { method: metodo, headers: cabeceras, body });
+}
+
+/** Envía un modelo como lo haría el notebook y devuelve lo que responde la API. */
+export async function enviarModeloDePrueba(
+  codigo: string,
+  cambios: Partial<ModeloJson> = {},
+): Promise<{ id: string; numero: number; nombre: string }> {
+  const respuesta = await recibirModelo(
+    peticionDeNotebook("/api/v1/modelos", { codigo, cuerpo: modeloDePrueba(cambios) }),
+  );
+  if (respuesta.status !== 201) {
+    throw new Error(`No se ha podido enviar el modelo de prueba: ${await respuesta.text()}`);
+  }
+  return respuesta.json();
 }
 
 /**

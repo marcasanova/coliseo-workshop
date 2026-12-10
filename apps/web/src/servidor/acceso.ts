@@ -10,21 +10,15 @@ import {
   type Equipo,
 } from "./equipos";
 import { faseActual } from "./estado";
-import { permite } from "./fases";
-import { direccionDe, respuesta } from "./respuestas";
+import { permite, type Accion, type Fase } from "./fases";
+import { cuerpoDe, direccionDe, respuesta } from "./respuestas";
 import { cookieDeCierre, cookieDeSesion, firmarSesion, sesionDePeticion } from "./sesion";
 
 const cierre = () => ({ "Set-Cookie": cookieDeCierre({ segura: esProduccion() }) });
 
 /** `POST /api/sesion`: entra con el código de equipo. */
 export async function entrar(peticion: Request): Promise<Response> {
-  let codigo: unknown;
-  try {
-    const cuerpo: unknown = await peticion.json();
-    codigo = typeof cuerpo === "object" && cuerpo !== null ? (cuerpo as { codigo?: unknown }).codigo : undefined;
-  } catch {
-    codigo = undefined;
-  }
+  const { codigo } = await cuerpoDe(peticion);
   if (typeof codigo !== "string" || !codigo.trim()) {
     return respuesta(400, { mensaje: "❌ Escribe el código de tu equipo." });
   }
@@ -69,22 +63,32 @@ export async function equipoDeSesion(peticion: Request): Promise<Equipo | Respon
   return equipo;
 }
 
-/** `GET /api/equipo`: quién soy, en qué fase estamos y qué se puede hacer ahora. */
-export async function verEquipo(peticion: Request): Promise<Response> {
+/** Por qué no se puede hacer algo en esta fase, dicho para el alumno. */
+function mensajeDeBloqueo(fase: Fase, accion: Accion): string {
+  if (fase === "preparacion") {
+    return "⛔ Todavía no se puede: espera a que empiece el entrenamiento.";
+  }
+  if (accion === "sparring") {
+    return "⛔ El mercado está cerrado: ya no hay sparring.";
+  }
+  if (accion === "bonus") {
+    return "⛔ Ahora no se pueden repartir puntos extra.";
+  }
+  return "⛔ El mercado está cerrado: ya no se puede cambiar el gladiador.";
+}
+
+/**
+ * Como `equipoDeSesion`, y además comprueba que la fase del taller permite la acción:
+ * si no, devuelve la respuesta 403.
+ */
+export async function equipoQuePuede(peticion: Request, accion: Accion): Promise<Equipo | Response> {
   const equipo = await equipoDeSesion(peticion);
   if (equipo instanceof Response) {
     return equipo;
   }
   const fase = await faseActual();
-  return respuesta(200, {
-    equipo: { id: equipo.id, nombre: equipo.nombre },
-    fase,
-    permisos: {
-      enviar_modelo: permite(fase, "enviar_modelo"),
-      forja: permite(fase, "forja"),
-      sparring: permite(fase, "sparring"),
-      bonus: permite(fase, "bonus"),
-    },
-    mensaje: `✅ Equipo ${equipo.nombre}.`,
-  });
+  if (!permite(fase, accion)) {
+    return respuesta(403, { mensaje: mensajeDeBloqueo(fase, accion) });
+  }
+  return equipo;
 }

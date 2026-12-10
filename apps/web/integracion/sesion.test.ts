@@ -111,6 +111,9 @@ describe("sesión de equipo", () => {
         equipo: { id: lobos.id, nombre: "Lobos" },
         fase: "entrenamiento",
         permisos: { enviar_modelo: true, forja: true, sparring: true, bonus: false },
+        forja: null,
+        modeloActivoId: null,
+        medallas: { facil: false, medio: false, dificil: false, leon: false },
         mensaje: "✅ Equipo Lobos.",
       });
     });

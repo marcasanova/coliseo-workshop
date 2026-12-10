@@ -30,7 +30,7 @@
 | `ADMIN_PASSWORD_HASH` | Hash de la contraseña del panel de admin y de la arena. Se genera con `pnpm --filter web hash-admin`, que pide la contraseña (mínimo 10 caracteres) sin enseñarla y escribe la línea para copiar. Sin esta variable no entra nadie como admin | **no** |
 | `NOTEBOOK_URL` | Enlace de Colab al notebook del Drive | sí |
 | `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado. Opcional: por defecto `test_oculto.csv` | **no** |
-| `SEMILLA_TEST_OCULTO` | Solo para generar el test oculto (no en Hostinger) | **no** |
+| `SEMILLA_SECRETA` | Solo para generar el test oculto, en la terminal de quien lo genera (no en Hostinger ni en `.env.local`). Un número entero que guarda Marc fuera del repo | **no** |
 
 Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. Nunca en el repo.
 
@@ -38,7 +38,7 @@ Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. 
 
 - Proyecto nuevo en la región UE.
 - `supabase db push` para aplicar `supabase/migrations/` (tablas, RLS y publicación Realtime de `torneo_estado`).
-- Bucket privado `privado` con `test_oculto.csv`.
+- Bucket privado `privado` con `test_oculto.csv` (cómo se sube: ver «El test oculto», más abajo).
 - Las claves son las nuevas de Supabase: **publishable** y **secret**. Las antiguas `anon` y `service_role` no se usan.
 - En proyectos nuevos las tablas no son accesibles por la API hasta que una migración les da permiso con `grant`. `supabase/config.jsonc` lo replica en local (`auto_expose_new_tables: false`).
 
@@ -61,6 +61,26 @@ pnpm dev                     # web en http://localhost:3100
 - `pnpm supabase stop` para el stack sin borrar los datos.
 - Studio local: `http://127.0.0.1:54323`.
 - El stack local no arranca correo, Edge Functions ni el servidor de logs: no se usan.
+
+### El test oculto
+
+Son 200 combates limpios que los equipos no ven. El servidor pone nota con ellos a cada modelo que llega. No da ningún premio: es una comprobación nuestra y una ayuda para que el equipo elija modelo.
+
+```bash
+# 1. Generarlo. La semilla es un número entero que solo conoce Marc: no va en el repo.
+SEMILLA_SECRETA=… pnpm --filter dataset generar:oculto   # → packages/dataset/salida/test_oculto.csv (git lo ignora)
+
+# 2. Subirlo a la Supabase local (usa apps/web/.env.local)
+pnpm --filter web subir-test-oculto
+
+# 2b. Subirlo a producción, con las claves en un archivo que git ignora (apps/web/.env.produccion.local)
+pnpm --filter web subir-test-oculto --env .env.produccion.local --produccion
+```
+
+- El comando revisa el archivo antes de subirlo: si está vacío o sucio (por ejemplo, si es el CSV público), no lo sube y dice en qué línea está el problema. Sin `--produccion` solo sube a la Supabase local.
+- En producción también se puede subir a mano: panel de Supabase → **Storage** → bucket `privado` → `test_oculto.csv`.
+- **Después de subirlo o cambiarlo, pulsar «Recalcular las notas» en el panel de admin.** El servidor guarda el test oculto en memoria y no se entera solo del cambio; además, los modelos que llegaron antes no tienen nota.
+- Los tests de integración y los e2e borran el test oculto de la Supabase local.
 
 ## 5. Notebook en Drive
 

@@ -423,7 +423,7 @@ export function PanelDeAdmin() {
         <Modelos
           modelos={modelos.datos.modelos}
           ocupado={enCurso}
-          alRecalcular={() => void hacer("/api/admin/modelos/notas", { metodo: "POST" })}
+          alRecalcular={() => void hacer("/api/admin/modelos/notas", { metodo: "POST" }, null)}
         />
       )}
 

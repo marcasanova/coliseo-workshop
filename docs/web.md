@@ -5,7 +5,7 @@
 ## 1. Stack
 
 - **Next.js** (App Router) + **TypeScript** en `apps/web`.
-- **Supabase**: Postgres (datos), Realtime (aviso al proyector) y Storage privado (test oculto). Cliente de servidor con la **service key**; el navegador solo usa la clave anónima para Realtime.
+- **Supabase**: Postgres (datos), Realtime (aviso al proyector) y Storage privado (test oculto). Cliente de servidor con la **clave secreta**; el navegador solo usa la clave pública para Realtime.
 - `@coliseo/motor` para validar modelos, simular combates y calcular el torneo.
 - Visuales de la arena: **por decidir**. Se diseñarán con ayuda de herramientas de IA. Requisito fijo: una arena a pantalla completa con todos los duelos de la subronda a la vez.
 
@@ -68,7 +68,7 @@ Definida en [contratos.md §4](contratos.md#4-api-para-el-notebook): `GET /api/v
 - Sesión: cookie `httpOnly`, `secure` y `sameSite=lax`, firmada con `SESSION_SECRET`. Contiene `equipo_id` o el rol admin.
 - Códigos de equipo: se guardan como hash. Límite de intentos por IP en `POST /api/sesion` y en la API del notebook.
 - Contraseña de admin: hash en la variable de entorno `ADMIN_PASSWORD_HASH`.
-- Supabase: **RLS activado en todas las tablas** y sin políticas para `anon`, salvo `SELECT` en `torneo_estado` (lo que escucha el proyector). Toda la lectura y escritura pasa por la API con la service key, que nunca llega al navegador.
+- Supabase: **RLS activado en todas las tablas** y sin políticas para `anon`, salvo `SELECT` en `torneo_estado` (lo que escucha el proyector). Toda la lectura y escritura pasa por la API con la clave secreta, que nunca llega al navegador. Cada migración da los permisos (`grant`) de forma explícita: a `service_role` en todas las tablas y a `anon` solo `select` en `torneo_estado`.
 - Validación de todo lo que entra (modelos con `validarModelo`, forja, bonus) en el servidor.
 
 ## 5. Fases

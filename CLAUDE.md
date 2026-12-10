@@ -29,7 +29,8 @@ Los documentos de `docs/` mandan. Léelos antes de cambiar nada y actualízalos 
 
 ## Convenciones
 
-- Monorepo **pnpm**; Node 22; TypeScript `strict`; Python 3.12 (versión de Colab).
+- Monorepo **pnpm** 12; Node 22 (`nvm use`); TypeScript `strict`; Python 3.12 (versión de Colab).
+- Desde la raíz: `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm dev` (web en el puerto 3100) y `pnpm supabase start` (Supabase local con Docker). Detalle en `docs/despliegue.md §4`.
 - **TDD**: test que falla → código → refactor. Unitarios, integración y e2e (`docs/calidad.md`).
 - Las reglas del juego solo existen en `packages/motor/src/reglas.ts`. Nunca se reimplementan en otro sitio.
 - Textos de interfaz, mensajes de error, notebook y commits **en castellano**.

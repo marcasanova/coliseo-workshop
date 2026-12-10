@@ -17,15 +17,15 @@
 - Node 22 LTS. Comando de build: `pnpm install --frozen-lockfile && pnpm --filter web build`. Arranque: `pnpm --filter web start`.
 - Si el monorepo da problemas en Hostinger, usar `output: "standalone"` de Next.js y desplegar solo la carpeta generada.
 - Dominio: subdominio del taller (p. ej. `coliseo.<vuestro-dominio>`) con **HTTPS** (certificado de Hostinger).
-- **Hacer el primer despliegue pronto (12/12)** con una página mínima, para descubrir problemas del hosting con tiempo.
+- El despliegue se hace cuando todo funciona en local, **como muy tarde el 14/12**, para que el ensayo del 15/12 sea en producción. Riesgo asumido: los problemas del hosting se descubren tarde.
 
 ## 3. Variables de entorno
 
 | Variable | Uso | ¿Pública? |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto | sí |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Solo para Realtime en `/arena` | sí |
-| `SUPABASE_SERVICE_ROLE_KEY` | Acceso a datos desde el servidor | **no** |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (`sb_publishable_...`). Solo para Realtime en `/arena` | sí |
+| `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_...`). Acceso a datos desde el servidor | **no** |
 | `SESSION_SECRET` | Firmar las cookies de sesión | **no** |
 | `ADMIN_PASSWORD_HASH` | Contraseña del panel de admin | **no** |
 | `NOTEBOOK_URL` | Enlace de Colab al notebook del Drive | sí |
@@ -39,7 +39,26 @@ Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. 
 - Proyecto nuevo en la región UE.
 - `supabase db push` para aplicar `supabase/migrations/` (tablas, RLS y publicación Realtime de `torneo_estado`).
 - Bucket privado `privado` con `test_oculto.csv`.
-- En local: `supabase start` (Docker) para desarrollo y tests de integración.
+- Las claves son las nuevas de Supabase: **publishable** y **secret**. Las antiguas `anon` y `service_role` no se usan.
+- En proyectos nuevos las tablas no son accesibles por la API hasta que una migración les da permiso con `grant`. `supabase/config.jsonc` lo replica en local (`auto_expose_new_tables: false`).
+
+### En local
+
+Hace falta Docker arrancado. La CLI de Supabase es una dependencia del repo (versión fijada), no se instala aparte.
+
+```bash
+nvm use                      # Node 22 (.nvmrc)
+npm install -g pnpm@12.28.0  # solo la primera vez
+pnpm install
+pnpm supabase start          # la primera vez descarga ~5,5 GB de imágenes
+pnpm supabase status         # URL y claves para apps/web/.env.local (ver .env.example)
+pnpm dev                     # web en http://localhost:3100
+```
+
+- `pnpm supabase db reset` borra la base local y aplica todas las migraciones.
+- `pnpm supabase stop` para el stack sin borrar los datos.
+- Studio local: `http://127.0.0.1:54323`.
+- El stack local no arranca correo, Edge Functions ni el servidor de logs: no se usan.
 
 ## 5. Notebook en Drive
 

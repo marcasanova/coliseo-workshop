@@ -9,3 +9,4 @@ export * from "./nota";
 export * from "./reglas";
 export * from "./stats";
 export * from "./tipos";
+export * from "./torneo";

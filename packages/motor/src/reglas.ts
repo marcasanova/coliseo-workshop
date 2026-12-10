@@ -82,6 +82,19 @@ export const LEON = {
   ruido: 0.15,
 };
 
+// Torneo (docs/torneo.md)
+export const TORNEO = {
+  /** Subrondas de cada ronda: 1, 2 y 3 (la final). */
+  subrondas: { 1: 5, 2: 3, 3: 3 },
+  puntos: { victoria: 3, empate: 1, derrota: 0 },
+  /** Gladiadores que juegan la final. */
+  finalistas: 3,
+  /** Con este número de equipos o menos se salta la ronda 2. */
+  sinRonda2Hasta: 6,
+  /** Los desempates se juegan con esta fracción de la vida. */
+  vidaEnDesempate: 0.5,
+};
+
 // Personalidades de los gladiadores históricos y de los bots (docs/dataset.md §4). (ajustable)
 export const PERSONALIDAD = {
   /** Probabilidad de que una decisión se sustituya por una acción al azar. */

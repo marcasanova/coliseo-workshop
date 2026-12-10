@@ -14,7 +14,8 @@ Un CSV de combates históricos que:
 
 - Script en **`packages/dataset`** (Node + TypeScript) que **importa `@coliseo/motor`**: los combates se simulan con las mismas reglas que la arena. Nunca se reimplementan reglas en el generador.
 - Comandos previstos:
-  - `pnpm --filter dataset generar` → genera los archivos de §7.
+  - `pnpm --filter dataset generar` → genera `combates_limpio.csv` y `combates_coliseo.csv` (§7).
+  - `SEMILLA_SECRETA=… pnpm --filter dataset generar:oculto` → genera `test_oculto.csv` en `packages/dataset/salida/` (ignorado por git).
   - `pnpm --filter dataset validar` → comprueba los criterios de §8.
 - **Semilla fija** para el CSV público (reproducible). El test oculto usa **otra semilla secreta** (variable de entorno, nunca en el repo).
 
@@ -26,8 +27,8 @@ Un CSV de combates históricos que:
 | Filas | ~60.000 (cada turno genera 2 filas en combates entre gladiadores y 1 en combates contra el león) |
 | Turnos por combate | los que dure según el motor (objetivo 25–40) |
 | Armas y armaduras | sorteadas de forma uniforme |
-| Puntos libres | 5 repartidos al azar; algunos gladiadores con +3 o +6 extra (los que «pasaron de ronda») |
-| `arena`, `fecha`, `gladiador` | ruido: valores aleatorios sin relación con el resultado |
+| Puntos libres | 5 repartidos al azar, de uno en uno; algunos gladiadores con +3 o +6 extra (los que «pasaron de ronda»): 70 % sin extra, 20 % +3, 10 % +6 *(ajustable)* |
+| `arena`, `fecha`, `gladiador` | ruido: valores aleatorios sin relación con el resultado. `fecha` es un día de 2025; `gladiador`, un nombre romano. Los dos gladiadores de un combate nunca se llaman igual (si coinciden, el segundo es «II») |
 
 ## 4. Gladiadores históricos: personalidades
 
@@ -86,6 +87,9 @@ Lección para los alumnos: **si no limpias, eliges mal el arma en la forja y ent
 - Cada fila se construye con la vista del turno de [contratos.md §1](contratos.md#1-el-csv-del-dataset): vida al **empezar** el turno, últimas acciones **antes** de este turno.
 - `mi_accion` y `accion_rival` son las acciones **de este turno**.
 - `resultado_combate` es el resultado final del combate para el gladiador de la fila.
+- Las filas salen de **la vista que el motor enseña a cada decisor**: se apunta tal cual, no se recalcula. Así el CSV tiene lo mismo que recibirá el modelo en la arena (lo comprueba un test con `construirEntradas`).
+- En un combate entre gladiadores, cada turno da dos filas: primero la de A y después la de B.
+- `mi_vida_pct` y `rival_vida_pct` van con **un decimal**. La vida de un gladiador (sobre 200) ya sale así, pero la del león (sobre 300) daría valores como `33.333333333333336`.
 
 ## 7. Archivos que produce
 

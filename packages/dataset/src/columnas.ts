@@ -35,6 +35,9 @@ export interface FilaLimpia {
   resultado_combate: Resultado;
 }
 
+/** Valores de la columna `arena` (ruido). */
+export const ARENAS = ["Capua", "Pompeya", "Roma", "Cartago"] as const;
+
 /** Una celda del CSV publicado: puede venir sucia o vacía (null). */
 export type Celda = string | number | null;
 

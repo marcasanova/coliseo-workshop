@@ -5,6 +5,7 @@ packages:
 # pnpm no ejecuta scripts de instalación salvo los que se autorizan aquí.
 allowBuilds:
   supabase: true
+  esbuild: false
   sharp: false
   unrs-resolver: false
 

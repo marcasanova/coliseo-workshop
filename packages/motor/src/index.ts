@@ -3,6 +3,7 @@ export * from "./choque";
 export * from "./combate";
 export * from "./decisores";
 export * from "./entradas";
+export * from "./evaluador";
 export * from "./fatiga";
 export * from "./reglas";
 export * from "./stats";

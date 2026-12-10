@@ -51,6 +51,38 @@ function oneHot(valores: readonly string[], valor: string): number[] {
   return valores.map((posible) => (posible === valor ? 1 : 0));
 }
 
+/**
+ * Una fila limpia del dataset (docs/contratos.md §1): nombre de columna → valor,
+ * como texto (recién leída del CSV) o como número.
+ */
+export type FilaDataset = Record<string, string | number>;
+
+/**
+ * Convierte una fila limpia del dataset en el vector que recibe el modelo.
+ * Hace lo mismo que `preparar_entradas(df)` del notebook, fila a fila.
+ * Lanza un error si la fila no está limpia (valores vacíos, texto sin normalizar…).
+ */
+export function entradasDeFila(fila: FilaDataset): number[] {
+  const numeros = NUMERICAS.map((columna) => {
+    const valor = fila[columna];
+    const numero = typeof valor === "string" && valor.trim() !== "" ? Number(valor) : valor;
+    if (typeof numero !== "number" || !Number.isFinite(numero)) {
+      throw new Error(`La fila no tiene un número válido en «${columna}».`);
+    }
+    return numero;
+  });
+
+  const unos = GRUPOS.flatMap(([columna, valores]) => {
+    const valor = fila[columna];
+    if (typeof valor !== "string" || !valores.includes(valor)) {
+      throw new Error(`La fila no tiene un valor válido en «${columna}».`);
+    }
+    return oneHot(valores, valor);
+  });
+
+  return [...numeros, ...unos];
+}
+
 /** Convierte lo que ve un gladiador en un turno en el vector que recibe su modelo. */
 export function construirEntradas(vista: VistaTurno): number[] {
   const { turno, yo, rival } = vista;

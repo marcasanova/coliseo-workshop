@@ -5,6 +5,7 @@ export * from "./decisores";
 export * from "./entradas";
 export * from "./evaluador";
 export * from "./fatiga";
+export * from "./nota";
 export * from "./reglas";
 export * from "./stats";
 export * from "./tipos";

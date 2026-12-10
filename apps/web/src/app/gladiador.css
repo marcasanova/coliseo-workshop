@@ -1,0 +1,380 @@
+/*
+ * Personajes de la arena (interfaz/gladiador.tsx): gladiadores y león en SVG, estilo cómic.
+ * Contorno de tinta grueso y colores planos. Los colores del equipo llegan en el `style`
+ * del svg (--color1, --color2); el resto sale de la paleta de abajo.
+ *
+ * Cada pose y cada estado es una clase en el <svg> que solo cambia variables; los grupos que
+ * se mueven tienen su punto de giro en el origen local, así que basta con rotate/translate.
+ */
+
+.personaje {
+  /* Paleta */
+  --tinta: #1a1410;
+  --piel: #f6c9a0;
+  --metal: #b9c0c9;
+  --metal-oscuro: #8a929c;
+  --cuero: #a8672f;
+  --cuero-oscuro: #7a4a22;
+  --madera: #c88a4a;
+  --blanco: #fffaf0;
+  --rojo: #dd3a2a;
+  --amarillo: #f5c542;
+
+  /* Colores del equipo (los pone el componente) y sus sombras planas */
+  --color1: var(--rojo);
+  --color2: var(--amarillo);
+  --color1-oscuro: color-mix(in srgb, var(--color1) 72%, var(--tinta));
+  --color2-oscuro: color-mix(in srgb, var(--color2) 78%, var(--tinta));
+  --piel-cara: var(--piel);
+  --barba: color-mix(in srgb, var(--piel) 82%, var(--tinta));
+  --pelaje: var(--madera);
+  --pelaje-cara: var(--pelaje);
+  --pelaje-oscuro: color-mix(in srgb, var(--madera) 78%, var(--tinta));
+  --sombra-suelo: color-mix(in srgb, var(--tinta) 22%, transparent);
+  --sudor: color-mix(in srgb, var(--blanco) 45%, var(--metal));
+
+  /* Pose de reposo: el resto de poses solo cambian estas variables */
+  --arriba-x: 0px;
+  --arriba-y: 0px;
+  --arriba-giro: 0deg;
+  --cabeza-giro: 0deg;
+  --pierna-delante: 0deg;
+  --pierna-atras: 0deg;
+  --brazo-arma: 0deg;
+  --arma: 22deg;
+  --arma-desliza: 0px;
+  --brazo-escudo: 0deg;
+  --red-escala: 1;
+  --red-giro: 0deg;
+  --figura-x: 0px;
+  --figura-y: 0px;
+  --figura-giro: 0deg;
+  --figura-volteo: 1;
+  --sombra-x: 0px;
+  --sombra-ancho: 1;
+  --respiro: 1.5px;
+
+  display: block;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* Rellenos y trazos de color */
+.personaje .f-tinta { fill: var(--tinta); }
+.personaje .f-piel { fill: var(--piel); }
+.personaje .f-cara { fill: var(--piel-cara); }
+.personaje .f-barba { fill: var(--barba); }
+.personaje .f-metal { fill: var(--metal); }
+.personaje .f-metal-osc { fill: var(--metal-oscuro); }
+.personaje .f-cuero { fill: var(--cuero); }
+.personaje .f-cuero-osc { fill: var(--cuero-oscuro); }
+.personaje .f-madera { fill: var(--madera); }
+.personaje .f-blanco { fill: var(--blanco); }
+.personaje .f-rojo { fill: var(--rojo); }
+.personaje .f-amarillo { fill: var(--amarillo); }
+.personaje .f-c1 { fill: var(--color1); }
+.personaje .f-c1-osc { fill: var(--color1-oscuro); }
+.personaje .f-c2 { fill: var(--color2); }
+.personaje .f-c2-osc { fill: var(--color2-oscuro); }
+.personaje .f-pelaje { fill: var(--pelaje); }
+.personaje .f-pelaje-cara { fill: var(--pelaje-cara); }
+.personaje .f-pelaje-osc { fill: var(--pelaje-oscuro); }
+.personaje .f-sombra { fill: var(--sombra-suelo); }
+.personaje .f-sudor { fill: var(--sudor); }
+.personaje .t-piel { stroke: var(--piel); }
+.personaje .t-metal { stroke: var(--metal); }
+.personaje .t-cuero { stroke: var(--cuero); }
+.personaje .t-cuero-osc { stroke: var(--cuero-oscuro); }
+.personaje .t-madera { stroke: var(--madera); }
+.personaje .t-c2 { stroke: var(--color2); }
+.personaje .t-pelaje { stroke: var(--pelaje); }
+.personaje .t-pelaje-osc { stroke: var(--pelaje-oscuro); }
+
+.personaje .sin-borde { stroke: none; }
+.personaje .fino { stroke-width: 3; }
+.personaje .ceja { stroke-width: 5.5; }
+.personaje .ceja--gruesa { stroke-width: 7; }
+.personaje .red { stroke-width: 2.5; }
+.personaje .zarpazo { stroke-width: 6; }
+
+/* ------------------------------------------------------------------ */
+/* Movimiento                                                          */
+/* ------------------------------------------------------------------ */
+
+.personaje .mueve,
+.personaje .personaje__espejo,
+.personaje .personaje__golpe,
+.personaje .personaje__respira {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.personaje .mueve {
+  transition: transform 250ms cubic-bezier(0.3, 1.35, 0.55, 1);
+}
+
+.personaje--izquierda .personaje__espejo { transform: scaleX(-1); }
+.personaje .personaje__figura {
+  transform: translate(var(--figura-x), var(--figura-y)) rotate(var(--figura-giro)) scaleY(var(--figura-volteo));
+}
+.personaje .personaje__sombra { transform: translateX(var(--sombra-x)) scaleX(var(--sombra-ancho)); }
+.personaje .personaje__arriba {
+  transform: translate(var(--arriba-x), var(--arriba-y)) rotate(var(--arriba-giro));
+}
+.personaje .personaje__cabeza { transform: rotate(var(--cabeza-giro)); }
+.personaje .personaje__pierna-delante { transform: rotate(var(--pierna-delante)); }
+.personaje .personaje__pierna-atras { transform: rotate(var(--pierna-atras)); }
+/* Los pies giran al revés que la pierna para quedarse planos en el suelo. */
+.personaje .personaje__pierna-delante .personaje__pie { transform: rotate(calc(-1 * var(--pierna-delante))); }
+.personaje .personaje__pierna-atras .personaje__pie { transform: rotate(calc(-1 * var(--pierna-atras))); }
+
+/* Gladiador */
+.gladiador .gladiador__brazo-arma { transform: rotate(var(--brazo-arma)); }
+.gladiador .gladiador__arma { transform: rotate(var(--arma)) translateY(var(--arma-desliza)); }
+.gladiador .gladiador__brazo-escudo { transform: rotate(var(--brazo-escudo)); }
+/* El escudo y la red giran al revés que el brazo para no torcerse. */
+.gladiador .gladiador__escudo { transform: rotate(calc(-1 * var(--brazo-escudo))); }
+.gladiador .gladiador__red {
+  transform: rotate(calc(var(--red-giro) - var(--brazo-escudo))) scale(var(--red-escala));
+}
+
+.gladiador--lanza,
+.gladiador--tridente { --arma: 6deg; }
+.gladiador--hacha { --arma: 16deg; }
+
+/*
+ * Ángulo final del arma = --arriba-giro + --brazo-arma + --arma
+ * (0 = hacia arriba, 90 = hacia delante).
+ */
+
+/* Atacar: estocada hacia delante */
+.gladiador.personaje--atacar {
+  --arriba-x: 8px;
+  --arriba-y: 4px;
+  --arriba-giro: 6deg;
+  --pierna-delante: -20deg;
+  --pierna-atras: 14deg;
+  --brazo-arma: -50deg;
+  --arma: 134deg;
+  --brazo-escudo: -15deg;
+}
+.gladiador--hacha.personaje--atacar { --arma: 92deg; }
+.gladiador--lanza.personaje--atacar { --arma-desliza: 76px; }
+.gladiador--tridente.personaje--atacar { --arma-desliza: 70px; }
+
+/* Fuerte: arma levantada por detrás de la cabeza, cuerpo echado atrás */
+.gladiador.personaje--fuerte {
+  --arriba-x: -6px;
+  --arriba-giro: -14deg;
+  --cabeza-giro: -6deg;
+  --pierna-delante: -14deg;
+  --brazo-arma: -200deg;
+  --arma: 164deg;
+  --brazo-escudo: 22deg;
+}
+.gladiador--hacha.personaje--fuerte { --arma: 180deg; }
+.gladiador--lanza.personaje--fuerte { --arma: -86deg; --arma-desliza: 20px; }
+.gladiador--tridente.personaje--fuerte { --arma: -86deg; --red-escala: 0.85; }
+
+/* Defender: agachado detrás del escudo */
+.gladiador.personaje--defender {
+  --arriba-x: 2px;
+  --arriba-y: 22px;
+  --arriba-giro: 5deg;
+  --cabeza-giro: 4deg;
+  --brazo-arma: -25deg;
+  --arma: 2deg;
+  --brazo-escudo: -80deg;
+  --red-escala: 1.1;
+}
+.gladiador--lanza.personaje--defender { --arma-desliza: -34px; }
+.gladiador--tridente.personaje--defender { --arma: 50deg; }
+
+/* KO: tumbado boca arriba */
+svg.gladiador.personaje--ko.personaje {
+  --arriba-x: 0px;
+  --arriba-y: 0px;
+  --arriba-giro: 0deg;
+  --cabeza-giro: 0deg;
+  --pierna-delante: 0deg;
+  --pierna-atras: 0deg;
+  --brazo-arma: 30deg;
+  --arma: -30deg;
+  --arma-desliza: 0px;
+  --brazo-escudo: 0deg;
+  --red-escala: 0.5;
+  --red-giro: 90deg;
+  --figura-x: 160px;
+  --figura-y: -70px;
+  --figura-giro: -90deg;
+  --sombra-x: 30px;
+  --sombra-ancho: 1.8;
+}
+
+/* León */
+.leon {
+  --torso-x: 0px;
+  --torso-y: 0px;
+  --torso-giro: 0deg;
+  --pata: 0deg;
+  --pata-lejos: 0deg;
+  --trasera-y: 0px;
+  --trasera: 0deg;
+  --cola: 0deg;
+  --cabeza-x: 0px;
+  --cabeza-y: 0px;
+  --cabeza-volteo: 1;
+}
+.leon .leon__torso { transform: translate(var(--torso-x), var(--torso-y)) rotate(var(--torso-giro)); }
+.leon .leon__cabeza {
+  transform: translate(var(--cabeza-x), var(--cabeza-y)) rotate(var(--cabeza-giro)) scaleY(var(--cabeza-volteo));
+}
+.leon .leon__pata { transform: rotate(var(--pata)); }
+.leon .leon__pata-lejos { transform: rotate(var(--pata-lejos)); }
+.leon .leon__trasera { transform: translateY(var(--trasera-y)) rotate(var(--trasera)); }
+.leon .leon__cola { transform: rotate(var(--cola)); }
+.leon .leon__zarpazo { opacity: 0; }
+
+/* Atacar: zarpazo */
+.leon.personaje--atacar {
+  --torso-x: 16px;
+  --torso-giro: 4deg;
+  --pata: -78deg;
+  --cabeza-giro: -6deg;
+}
+.leon.personaje--atacar .leon__zarpazo { opacity: 1; }
+
+/* Fuerte: se levanta sobre las patas traseras rugiendo */
+.leon.personaje--fuerte {
+  --torso-giro: -32deg;
+  --pata: -98deg;
+  --pata-lejos: -78deg;
+  --cabeza-giro: -14deg;
+  --cola: 35deg;
+}
+
+/* Defender: agazapado */
+.leon.personaje--defender {
+  --torso-x: -6px;
+  --torso-y: 12px;
+  --torso-giro: 6deg;
+  --pata: -57deg;
+  --pata-lejos: -48deg;
+  --cabeza-giro: 14deg;
+}
+
+/* KO: boca arriba con las patas al aire; la cabeza, del derecho, caída sobre el suelo */
+svg.leon.personaje--ko.personaje {
+  --torso-x: 0px;
+  --torso-y: 0px;
+  --torso-giro: 0deg;
+  --pata: -35deg;
+  --pata-lejos: 10deg;
+  --trasera-y: 0px;
+  --trasera: 45deg;
+  --cola: -150deg;
+  --cabeza-x: 10px;
+  /* Dentro de la figura volteada, +y sube en pantalla. */
+  --cabeza-y: 18px;
+  --cabeza-giro: 8deg;
+  --cabeza-volteo: -1;
+  --figura-y: -137px;
+  --figura-volteo: -1;
+  --sombra-ancho: 1.2;
+}
+svg.leon.personaje--ko.personaje .leon__zarpazo { opacity: 0; }
+
+/* Estados que cambian colores */
+.personaje--furia {
+  --piel-cara: color-mix(in srgb, var(--piel) 62%, var(--rojo));
+  --pelaje-cara: color-mix(in srgb, var(--madera) 60%, var(--rojo));
+}
+
+/* ------------------------------------------------------------------ */
+/* Animaciones                                                         */
+/* ------------------------------------------------------------------ */
+
+.personaje .personaje__respira { animation: personaje-respirar 2.6s ease-in-out infinite; }
+.personaje--cansado { --respiro: 3px; }
+.personaje--cansado .personaje__respira { animation-duration: 0.9s; }
+.personaje--ko .personaje__respira { animation: none; }
+
+.personaje--golpeado .personaje__golpe { animation: personaje-sacudida 450ms ease-out; }
+
+.leon .leon__cola { animation: leon-cola 2.2s ease-in-out infinite; }
+.leon.personaje--ko .leon__cola { animation: none; }
+
+.personaje .efecto-impacto {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: personaje-impacto 300ms ease-out;
+}
+
+.personaje .efecto-humo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: personaje-humo 1.1s ease-out infinite;
+}
+
+.personaje .efecto-sudor { animation: personaje-sudor 0.9s ease-in infinite; }
+
+.personaje .efecto-estrella { animation: personaje-orbita 1.2s linear infinite; }
+.personaje .efecto-estrella--1 { transform: translate(-30px, 0); }
+.personaje .efecto-estrella--2 { transform: translate(12px, 9px); animation-delay: -0.4s; }
+.personaje .efecto-estrella--3 { transform: translate(16px, -8px); animation-delay: -0.8s; }
+
+.leon.personaje--atacar .leon__zarpazo { animation: leon-zarpazo 250ms ease-out; }
+
+@keyframes personaje-respirar {
+  50% { transform: translateY(var(--respiro)); }
+}
+
+@keyframes personaje-sacudida {
+  15% { transform: translateX(-9px) rotate(-3deg); }
+  30% { transform: translateX(8px) rotate(2deg); }
+  50% { transform: translateX(-5px) rotate(-1deg); }
+  70% { transform: translateX(3px); }
+}
+
+@keyframes personaje-impacto {
+  from { transform: scale(0.3); }
+  60% { transform: scale(1.15); }
+}
+
+@keyframes personaje-humo {
+  from { transform: translateY(0) scale(0.6); opacity: 1; }
+  to { transform: translateY(-22px) scale(1.25); opacity: 0; }
+}
+
+@keyframes personaje-sudor {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(3px, 14px); opacity: 0; }
+}
+
+@keyframes personaje-orbita {
+  0% { transform: translate(-30px, 0) scale(1); }
+  25% { transform: translate(0, 10px) scale(1.15); }
+  50% { transform: translate(30px, 0) scale(1); }
+  75% { transform: translate(0, -10px) scale(0.75); }
+  100% { transform: translate(-30px, 0) scale(1); }
+}
+
+@keyframes leon-cola {
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes leon-zarpazo {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .personaje,
+  .personaje * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

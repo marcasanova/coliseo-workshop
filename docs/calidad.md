@@ -43,7 +43,7 @@
 
 ## 3. Integración continua (GitHub Actions)
 
-En cada push y pull request a `main`:
+En cada push a `develop` y a `main`:
 
 1. `lint` + `typecheck` (ESLint, `tsc`).
 2. Tests unitarios de TS (Vitest) y de Python (pytest).
@@ -51,12 +51,15 @@ En cada push y pull request a `main`:
 4. E2E con Playwright contra `next build` + `next start`.
 5. Notebook de solución con nbclient.
 
-`main` debe estar siempre en verde. Trabajo en ramas cortas con pull request.
+### Ramas
+
+- Todo el trabajo se hace en `develop`. Nunca se hace commit directo en `main`.
+- `main` recibe **un merge por fase terminada** (`git merge --no-ff develop`), solo después de ejecutar lint, typecheck y todos los tests con resultado en verde. Así `main` está siempre en verde.
 
 ## 4. Convenciones
 
 - TypeScript en modo `strict`. Sin `any` salvo justificado.
 - Textos de interfaz y mensajes de error **en castellano**.
-- Commits pequeños y descriptivos, en castellano.
+- Commits pequeños, en castellano, con un mensaje simple, claro y directo: una línea que diga qué cambia.
 - Ninguna regla del juego fuera de `packages/motor/src/reglas.ts`.
 - Ningún secreto en el repo (`.env*` en `.gitignore`; `test_oculto.csv` nunca se sube).

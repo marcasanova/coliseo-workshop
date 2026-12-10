@@ -35,4 +35,5 @@ Los documentos de `docs/` mandan. Léelos antes de cambiar nada y actualízalos 
 - Textos de interfaz, mensajes de error, notebook y commits **en castellano**.
 - El notebook se genera con `notebook/construir.py`; no edites el `.ipynb` a mano.
 - Ningún secreto en el repo; `test_oculto.csv` nunca se sube.
-- Ramas cortas con pull request; `main` siempre en verde.
+- Todo el trabajo va en la rama `develop`. `main` solo recibe un merge por fase terminada, con lint, typecheck y todos los tests en verde. Nunca se hace commit directo en `main`.
+- Mensajes de commit simples, claros y directos: una línea que diga qué cambia.

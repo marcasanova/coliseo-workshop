@@ -93,12 +93,16 @@ describe("embrutar", () => {
     });
 
     it("solo usa mayúsculas y espacios: strip() + lower() lo arregla todo", () => {
-      const sinDup = quitarDuplicados(SUCIAS);
-      sinDup.forEach((f, i) => {
+      // Se apuntan los problemas y se comprueba una vez al final: un expect por celda es muy lento.
+      const problemas: string[] = [];
+      quitarDuplicados(SUCIAS).forEach((f, i) => {
         for (const col of COLUMNAS_TEXTO_SUCIO) {
-          if (f[col] !== null) expect(normalizarTexto(f[col])).toBe(LIMPIAS[i]![col]);
+          if (f[col] !== null && normalizarTexto(f[col]) !== LIMPIAS[i]![col]) {
+            problemas.push(`fila ${i}: ${col} = «${f[col]}»`);
+          }
         }
       });
+      expect(problemas.length, problemas.slice(0, 10).join("\n")).toBe(0);
     });
 
     it("también funciona en el orden del notebook: primero el texto y después los duplicados", () => {
@@ -115,9 +119,14 @@ describe("embrutar", () => {
       const intactas = COLUMNAS_CSV.filter(
         (c) => typeof LIMPIAS[0]![c] === "string" && !COLUMNAS_TEXTO_SUCIO.includes(c) && c !== "accion_rival",
       );
+      const problemas: string[] = [];
       sinDup.forEach((f, i) => {
-        for (const col of intactas) expect(f[col]).toBe(LIMPIAS[i]![col]);
+        for (const col of intactas) {
+          if (f[col] !== LIMPIAS[i]![col]) problemas.push(`fila ${i}: ${col} = «${f[col]}»`);
+        }
       });
+      expect(intactas.length).toBeGreaterThan(5);
+      expect(problemas.length, problemas.slice(0, 10).join("\n")).toBe(0);
     });
   });
 

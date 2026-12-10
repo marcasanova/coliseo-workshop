@@ -55,30 +55,46 @@ describe("generarDataset", () => {
   });
 
   it("todas las filas cumplen el contrato: columnas, valores y rangos de contratos.md §1", () => {
+    // Con miles de filas, un expect por valor hace el test muy lento (en la CI pasaba de 5 s).
+    // Se apuntan los problemas y se comprueba una sola vez al final.
     const acciones = [...ACCIONES];
     const accionesONinguna = [...ACCIONES, "ninguna"];
-    for (const f of filas) {
-      expect(Object.keys(f).sort()).toEqual([...COLUMNAS_CSV].sort());
-      expect(ARENAS).toContain(f.arena);
-      expect(f.fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(Number.isNaN(Date.parse(f.fecha))).toBe(false);
-      expect(f.gladiador.length).toBeGreaterThan(0);
-      expect(NOMBRES_ARMAS).toContain(f.mi_arma);
-      expect(NOMBRES_ARMADURAS).toContain(f.mi_armadura);
-      expect([...NOMBRES_ARMAS, "ninguna"]).toContain(f.rival_arma);
-      expect([...NOMBRES_ARMADURAS, "ninguna"]).toContain(f.rival_armadura);
-      for (const col of ["rival_ult_1", "rival_ult_2", "rival_ult_3", "mi_ult_1", "mi_ult_2"] as const) {
-        expect(accionesONinguna).toContain(f[col]);
+    const permitidos: [keyof FilaLimpia, readonly unknown[]][] = [
+      ["arena", ARENAS],
+      ["mi_arma", NOMBRES_ARMAS],
+      ["mi_armadura", NOMBRES_ARMADURAS],
+      ["rival_arma", [...NOMBRES_ARMAS, "ninguna"]],
+      ["rival_armadura", [...NOMBRES_ARMADURAS, "ninguna"]],
+      ["rival_ult_1", accionesONinguna],
+      ["rival_ult_2", accionesONinguna],
+      ["rival_ult_3", accionesONinguna],
+      ["mi_ult_1", accionesONinguna],
+      ["mi_ult_2", accionesONinguna],
+      ["mi_accion", acciones],
+      ["accion_rival", acciones],
+      ["resultado_combate", ["victoria", "derrota", "empate"]],
+      ["rival_es_leon", [0, 1]],
+    ];
+    const columnas = [...COLUMNAS_CSV].sort().join(",");
+    const rangos = Object.entries(RANGOS) as [keyof FilaLimpia, [number, number]][];
+
+    const problemas: string[] = [];
+    filas.forEach((f, i) => {
+      if (Object.keys(f).sort().join(",") !== columnas) problemas.push(`fila ${i}: columnas distintas`);
+      for (const [col, valores] of permitidos) {
+        if (!valores.includes(f[col])) problemas.push(`fila ${i}: ${col} = ${f[col]}`);
       }
-      expect(acciones).toContain(f.mi_accion);
-      expect(acciones).toContain(f.accion_rival);
-      expect(["victoria", "derrota", "empate"]).toContain(f.resultado_combate);
-      for (const [col, [min, max]] of Object.entries(RANGOS) as [keyof FilaLimpia, [number, number]][]) {
-        const valor = f[col] as number;
-        expect(valor, `${col} = ${valor}`).toBeGreaterThanOrEqual(min);
-        expect(valor, `${col} = ${valor}`).toBeLessThanOrEqual(max);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.fecha) || Number.isNaN(Date.parse(f.fecha))) {
+        problemas.push(`fila ${i}: fecha = ${f.fecha}`);
       }
-    }
+      if (f.gladiador.length === 0) problemas.push(`fila ${i}: gladiador vacío`);
+      for (const [col, [min, max]] of rangos) {
+        const valor = f[col];
+        if (typeof valor !== "number" || valor < min || valor > max) problemas.push(`fila ${i}: ${col} = ${valor}`);
+      }
+    });
+    expect(filas.length).toBeGreaterThan(1000);
+    expect(problemas.length, problemas.slice(0, 10).join("\n")).toBe(0);
   });
 
   it("guarda la personalidad oculta de cada combate (para validar, no para el CSV)", () => {

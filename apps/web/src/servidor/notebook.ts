@@ -4,7 +4,7 @@
  * cual al alumno.
  */
 import { MAX_BYTES_MODELO, NOMBRE_ALGORITMO, validarModelo } from "@coliseo/motor";
-import { equipoPorCodigo, limiteDeCodigos, type Equipo } from "./equipos";
+import { comprobarCodigo, MENSAJE_DEMASIADOS_INTENTOS, type Equipo } from "./equipos";
 import { faseActual } from "./estado";
 import { permite } from "./fases";
 import { direccionDe, respuesta } from "./respuestas";
@@ -19,19 +19,13 @@ const MAX_LETRAS_NOMBRE = 60;
  * 429 si desde esa dirección ha habido demasiados códigos incorrectos, 401 si el código no existe.
  */
 async function identificar(peticion: Request, mensaje401: string): Promise<Equipo | Response> {
-  const direccion = direccionDe(peticion);
-  const ahora = Date.now();
-  if (limiteDeCodigos.bloqueado(direccion, ahora)) {
-    return respuesta(429, {
-      mensaje: "⏳ Demasiados intentos con códigos incorrectos. Espera unos minutos y vuelve a probar.",
-    });
+  const resultado = await comprobarCodigo(peticion.headers.get(CABECERA_CODIGO), direccionDe(peticion));
+  if (resultado.ok) {
+    return resultado.equipo;
   }
-  const equipo = await equipoPorCodigo(peticion.headers.get(CABECERA_CODIGO));
-  if (!equipo) {
-    limiteDeCodigos.apuntarFallo(direccion, ahora);
-    return respuesta(401, { mensaje: mensaje401 });
-  }
-  return equipo;
+  return resultado.motivo === "bloqueado"
+    ? respuesta(429, { mensaje: MENSAJE_DEMASIADOS_INTENTOS })
+    : respuesta(401, { mensaje: mensaje401 });
 }
 
 /** `GET /api/v1/equipo`: comprueba el código de equipo al empezar el notebook. */

@@ -32,6 +32,34 @@ export async function equipoPorCodigo(codigoEscrito: string | null | undefined):
   return data;
 }
 
+export type ResultadoDeCodigo =
+  | { ok: true; equipo: Equipo }
+  | { ok: false; motivo: "bloqueado" | "no_existe" };
+
+/**
+ * Busca el equipo de un código contando los fallos de cada dirección: si desde una
+ * dirección llegan demasiados códigos incorrectos, deja de comprobarlos un rato.
+ */
+export async function comprobarCodigo(
+  codigoEscrito: string | null | undefined,
+  direccion: string,
+  ahora: number = Date.now(),
+): Promise<ResultadoDeCodigo> {
+  if (limiteDeCodigos.bloqueado(direccion, ahora)) {
+    return { ok: false, motivo: "bloqueado" };
+  }
+  const equipo = await equipoPorCodigo(codigoEscrito);
+  if (!equipo) {
+    limiteDeCodigos.apuntarFallo(direccion, ahora);
+    return { ok: false, motivo: "no_existe" };
+  }
+  return { ok: true, equipo };
+}
+
+/** Mensaje cuando una dirección ha fallado demasiados códigos. */
+export const MENSAJE_DEMASIADOS_INTENTOS =
+  "⏳ Demasiados intentos con códigos incorrectos. Espera unos minutos y vuelve a probar.";
+
 export async function equipoPorId(id: string): Promise<Equipo | null> {
   const { data, error } = await db().from("equipos").select("id, nombre").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);

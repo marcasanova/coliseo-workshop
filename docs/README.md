@@ -1,11 +1,28 @@
 # Documentación — Coliseo
 
-| Documento | Contenido | Issue |
+## Diseño del juego
+
+| Documento | Contenido | Issues |
 |---|---|---|
 | [logica-del-juego.md](logica-del-juego.md) | Gladiador, stats, armas, armaduras, acciones, daño, fatiga, furia, fin del combate, modelo y león | #1 |
 | [torneo.md](torneo.md) | Rondas, subrondas, león, puntuación, desempates, puntos extra, tiempos y visualización | #19 |
 
-## Registro de decisiones (10/12/2026)
+## Técnica
+
+| Documento | Para | Contenido | Issues |
+|---|---|---|---|
+| [arquitectura.md](arquitectura.md) | ambos | Componentes, flujo de punta a punta, stack, estructura del repo, reparto y calendario | #14 |
+| [contratos.md](contratos.md) | ambos | CSV, entradas del modelo, formato JSON del modelo y API del notebook | #12, #15 |
+| [dataset.md](dataset.md) | Jordi | Generación, personalidades, suciedad, trampa y validación | #7, #8 |
+| [notebook.md](notebook.md) | Jordi | Principios pedagógicos, código de ayuda, secciones y reparto | #9–#13 |
+| [motor.md](motor.md) | Marc | Paquete `@coliseo/motor`: simulación, evaluador, bots y torneo | #16 |
+| [web.md](web.md) | Marc | Páginas, API, seguridad, fases, admin y modelo de datos | #15, #17, #18, #20–#22 |
+| [calidad.md](calidad.md) | ambos | TDD, tests unitarios, de integración y e2e, CI | todas |
+| [despliegue.md](despliegue.md) | ambos | Hostinger, Supabase, variables, notebook en Drive y lista previa | #23 |
+
+## Registro de decisiones
+
+### Juego (10/12/2026)
 
 Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 
@@ -19,3 +36,22 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Puntos extra de stats por la nota de limpieza | **No se usan**; los puntos extra vienen de pasar de ronda |
 | Reparto de 30 puntos entre Fuerza, Velocidad y Vitalidad | **Sustituido**: stats según arma + armadura + 5 puntos libres; vida igual para todos; sin Vitalidad |
 | Ciclo de ventajas entre armas y especialidades | **Quitados**: las armas solo dan stats |
+
+### Técnica (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Stack | Next.js full-stack (TypeScript) + Supabase + Hostinger (Node.js); sin VPS |
+| Motor | Un único paquete TS (`@coliseo/motor`) usado por la web, la API y el generador del dataset |
+| Combates | Los simula el servidor; el navegador solo los anima |
+| Dataset | 1 fila = 1 turno visto por un gladiador; ~1.000 combates; personalidades + ruido; suciedad clásica con la trampa de la hacha |
+| Etiqueta | La calculan los alumnos a partir de `accion_rival` |
+| Algoritmos | Árbol de decisión, Random Forest y Gradient Boosting, con límites de tamaño |
+| Notebook | Muy guiado, con todo el código de ayuda dentro; enlace de Colab a un Drive del taller |
+| Mini-combate | Sin mini-combate en el notebook: se prueba en el sparring de la web |
+| Biblioteca de modelos | Cada envío se guarda; el equipo elige su modelo activo |
+| Acceso | Código por equipo + contraseña de admin; cada equipo solo ve sus recursos |
+| Proyector | Supabase Realtime |
+| Visuales de la arena | Pendiente (se diseñarán con herramientas de IA) |
+| Tests | TDD con unitarios, integración y e2e; CI en GitHub Actions |
+| Plan B | No hay: el plan A se asegura con tests y ensayo |

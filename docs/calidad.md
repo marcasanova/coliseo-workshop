@@ -1,0 +1,62 @@
+# Calidad y tests — Coliseo
+
+> Aplica a todo el repo. Desarrollo con **TDD**: primero el test que falla, luego el código mínimo que lo pasa, luego refactorizar.
+
+## 1. Pirámide de tests
+
+| Nivel | Qué cubre | Herramienta | Dónde |
+|---|---|---|---|
+| **Unitarios** | Reglas del motor, evaluador, torneo, validaciones, componentes de UI | Vitest (+ Testing Library para React) | `packages/motor`, `apps/web` |
+| **Unitarios (Python)** | Código de ayuda del notebook: `preparar_entradas`, `entrenar`, `exportar_modelo`, `comprobar` | pytest | `notebook/tests` |
+| **Integración** | Route handlers contra una Supabase local; generador del dataset con el motor; paridad Python ↔ TS | Vitest + Supabase CLI (Docker), pytest | `apps/web`, `packages/dataset`, `notebook` |
+| **End-to-end** | Recorridos completos en el navegador y ejecución del notebook contra la API | Playwright, nbclient | `apps/web/e2e`, `notebook/tests` |
+
+## 2. Qué se prueba como mínimo
+
+### Motor (`packages/motor`)
+- Cada regla de [logica-del-juego.md](logica-del-juego.md): stats por arma/armadura/puntos, daño por acción, las 9 casillas de la matriz, bonus de velocidad en choques iguales, Defensa, fatiga (80/60 %, Fuerte prohibido, Defender máx. 2), furia, azar dentro de ±15 %, KO, doble KO, límite de turnos y empate.
+- Acción prohibida → siguiente más probable.
+- León: ciclo y stats.
+- **Vectores dorados**: registros completos de combates con semilla fija guardados en fixtures; cualquier cambio de reglas los rompe a propósito.
+- Torneo: emparejamientos con N par e impar, león solo en las rondas 1 y 2, triangular, cortes, desempates, reglas para pocos equipos.
+
+### Paridad del modelo (la frontera entre Jordi y Marc)
+1. `notebook/tests` entrena un árbol, un bosque y un boosting pequeños, los exporta con `exportar_modelo` y guarda en `packages/motor/test/fixtures/` el JSON + 50 entradas + las probabilidades de `predict_proba`.
+2. Los tests del motor cargan esos fixtures y comprueban que `predecir()` da las mismas probabilidades (tolerancia 1e-9).
+3. Además, para las mismas filas del CSV, `preparar_entradas()` (Python) y `construirEntradas()` (TS) producen el mismo vector.
+
+### Dataset (`packages/dataset`)
+- Las filas cumplen el contrato una vez limpias.
+- Los criterios de validación de [dataset.md §8](dataset.md#8-validación-criterios-para-dar-el-dataset-por-bueno) se ejecutan como test.
+
+### Web y API (`apps/web`)
+- Cada ruta: caso correcto, errores (400/401/403/404/413/422) y mensajes en castellano.
+- **Aislamiento**: el equipo A no puede leer, renombrar, activar ni usar en el sparring un modelo del equipo B (siempre `404`).
+- Fases: cada acción bloqueada fuera de su fase.
+- Lanzar subronda: resultados guardados y reproducibles con la semilla.
+
+### End-to-end
+- **Equipo**: entrar con el código → ver el panel → enviar un modelo (vía API) → aparece en la biblioteca → activarlo → forjar → sparring con animación → medalla.
+- **Admin**: crear equipos → avanzar fases → cerrar el mercado → lanzar las subrondas de las 3 rondas con bonus y desempates → podio.
+- **Arena**: recibe por Realtime la subronda y anima todos los duelos.
+- **Notebook**: `Coliseo_solucion.ipynb` se ejecuta con nbclient apuntando a la API local y su modelo aparece en la biblioteca del equipo de prueba.
+
+## 3. Integración continua (GitHub Actions)
+
+En cada push y pull request a `main`:
+
+1. `lint` + `typecheck` (ESLint, `tsc`).
+2. Tests unitarios de TS (Vitest) y de Python (pytest).
+3. Integración con Supabase local (`supabase start`).
+4. E2E con Playwright contra `next build` + `next start`.
+5. Notebook de solución con nbclient.
+
+`main` debe estar siempre en verde. Trabajo en ramas cortas con pull request.
+
+## 4. Convenciones
+
+- TypeScript en modo `strict`. Sin `any` salvo justificado.
+- Textos de interfaz y mensajes de error **en castellano**.
+- Commits pequeños y descriptivos, en castellano.
+- Ninguna regla del juego fuera de `packages/motor/src/reglas.ts`.
+- Ningún secreto en el repo (`.env*` en `.gitignore`; `test_oculto.csv` nunca se sube).

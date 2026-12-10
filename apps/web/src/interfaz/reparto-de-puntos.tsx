@@ -24,7 +24,7 @@ export function RepartoDePuntos({ puntos, total, alCambiar, desactivado = false 
   const quedan = total - repartidos(puntos);
 
   return (
-    <div>
+    <div className="reparto">
       {STATS.map((stat) => (
         <p key={stat}>
           <button

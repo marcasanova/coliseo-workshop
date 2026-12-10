@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { NOMBRE_FASE } from "@/servidor/fases";
 import { leerCodigo } from "./codigo-guardado";
 import { pasosDelPanel, type Paso } from "./pasos";
+import { aspectoDe, Personaje } from "./personaje";
 import { NOMBRE_BOT } from "./textos";
 import type { DatosDeEquipo } from "./tipos";
 import { useDatos } from "./use-datos";
@@ -75,13 +76,19 @@ export function Panel({ notebookUrl }: { notebookUrl: string | null }) {
   const { datos, error, cargando } = useDatos<DatosDeEquipo>("/api/equipo", { cadaMs: CADA_MS, entrada: "/" });
 
   if (cargando) {
-    return <p>Cargando…</p>;
+    return (
+      <main>
+        <p>Cargando…</p>
+      </main>
+    );
   }
   if (!datos) {
     return (
-      <p role="alert" className="aviso aviso-error">
-        {error}
-      </p>
+      <main>
+        <p role="alert" className="aviso aviso-error">
+          {error}
+        </p>
+      </main>
     );
   }
 
@@ -97,25 +104,30 @@ export function Panel({ notebookUrl }: { notebookUrl: string | null }) {
   return (
     <main>
       <h1>Equipo {datos.equipo.nombre}</h1>
-      <p>
-        Fase del taller: <strong>{NOMBRE_FASE[datos.fase]}</strong>
-      </p>
       {error && (
         <p role="alert" className="aviso aviso-error">
           {error}
         </p>
       )}
-      {datos.forja && <p>Tu gladiador: {datos.forja.nombre}</p>}
-      {ganadas.length > 0 && (
-        <p>
-          Medallas:{" "}
-          {ganadas.map((bot) => (
-            <span key={bot} className="medalla">
-              🏅 {NOMBRE_BOT[bot]}
-            </span>
-          ))}
-        </p>
-      )}
+      <div className="carnet">
+        {datos.forja && <Personaje aspecto={aspectoDe(datos.forja)} />}
+        <div className="carnet-datos">
+          <p>
+            Fase del taller: <strong>{NOMBRE_FASE[datos.fase]}</strong>
+          </p>
+          {datos.forja && <p>Tu gladiador: {datos.forja.nombre}</p>}
+          {ganadas.length > 0 && (
+            <p>
+              Medallas:{" "}
+              {ganadas.map((bot) => (
+                <span key={bot} className="medalla">
+                  🏅 {NOMBRE_BOT[bot]}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      </div>
       <ol className="pasos">
         {pasos.map((paso) => (
           <PasoDelPanel key={paso.numero} paso={paso} notebookUrl={notebookUrl} />

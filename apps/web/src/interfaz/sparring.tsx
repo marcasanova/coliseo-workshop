@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { pedir } from "./api";
 import { Combate } from "./combate";
+import { aspectoDe, aspectoDeBot, Personaje, ROJO, type Aspecto } from "./personaje";
 import { NOMBRE_BOT } from "./textos";
 import type { DatosDeBiblioteca, DatosDeEquipo, DatosDeSparring, Medallas } from "./tipos";
 import { Aviso, type TextoDeAviso } from "./use-accion";
@@ -18,11 +19,17 @@ interface EnLaArena {
   terminado: boolean;
 }
 
+/** El gladiador del equipo en el sparring (el servidor manda su arma, su armadura y sus colores). */
+function aspectoDeLuchador(gladiador: DatosDeSparring["gladiador"]): Aspecto {
+  const { arma, armadura } = gladiador;
+  return arma && armadura ? aspectoDe({ ...gladiador, arma, armadura }) : ROJO;
+}
+
 function ListaDeMedallas({ medallas }: { medallas: Medallas }) {
   return (
-    <ul aria-label="Medallas">
+    <ul aria-label="Medallas" className="medallas">
       {BOTS.map((bot) => (
-        <li key={bot}>
+        <li key={bot} className={medallas[bot] ? "ganada" : undefined}>
           {medallas[bot] ? "🏅" : "⬜"} {NOMBRE_BOT[bot]}
         </li>
       ))}
@@ -106,20 +113,20 @@ export function Sparring() {
                     ))}
                   </select>
                 </p>
-                <p>
+                <div className="rivales">
                   {BOTS.map((bot) => (
-                    <span key={bot}>
-                      <button
-                        type="button"
-                        disabled={luchando || viendo}
-                        onClick={() => luchar(bot)}
-                        aria-label={`Luchar contra: ${NOMBRE_BOT[bot]}`}
-                      >
-                        {NOMBRE_BOT[bot]}
-                      </button>{" "}
-                    </span>
+                    <button
+                      key={bot}
+                      type="button"
+                      disabled={luchando || viendo}
+                      onClick={() => luchar(bot)}
+                      aria-label={`Luchar contra: ${NOMBRE_BOT[bot]}`}
+                    >
+                      <Personaje aspecto={aspectoDeBot(bot)} mirando="izquierda" />
+                      {NOMBRE_BOT[bot]}
+                    </button>
                   ))}
-                </p>
+                </div>
               </section>
             )
           ) : datos.fase === "preparacion" ? (
@@ -140,6 +147,7 @@ export function Sparring() {
                 key={combate.datos.id}
                 registro={combate.datos.registro}
                 nombres={{ a: combate.datos.gladiador.nombre, b: combate.datos.rival.nombre }}
+                aspecto={{ a: aspectoDeLuchador(combate.datos.gladiador), b: aspectoDeBot(combate.datos.bot) }}
                 alTerminar={alTerminar}
               />
               {combate.terminado && (

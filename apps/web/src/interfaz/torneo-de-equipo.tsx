@@ -32,7 +32,7 @@ function RepartoDePuntosExtra({ base, guardados, total, alGuardar }: PropsDeRepa
   }
 
   return (
-    <form onSubmit={guardar} style={{ display: "block" }}>
+    <form onSubmit={guardar} className="en-columna">
       <RepartoDePuntos puntos={puntos} total={total} alCambiar={setPuntos} />
       <p aria-label="Stats con los puntos extra">
         {STATS.map((stat) => `${NOMBRE_STAT[stat]} ${base[stat] + puntos[stat]}`).join(" · ")}

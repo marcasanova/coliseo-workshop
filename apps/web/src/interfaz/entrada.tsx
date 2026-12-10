@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { pedir } from "./api";
 import { guardarCodigo } from "./codigo-guardado";
 import { irA } from "./navegar";
+import { AZUL, Personaje, ROJO } from "./personaje";
 
 /** Página de entrada de los equipos: el código que les han dado los profes. */
 export function Entrada() {
@@ -29,8 +30,12 @@ export function Entrada() {
   }
 
   return (
-    <main>
+    <main className="entrada">
       <h1>Coliseo</h1>
+      <div className="entrada-duelo" aria-hidden="true">
+        <Personaje aspecto={ROJO} pose="atacar" />
+        <Personaje aspecto={AZUL} pose="defender" mirando="izquierda" />
+      </div>
       <p>Escribe el código que os han dado los profes para entrar con vuestro equipo.</p>
       <form onSubmit={entrar}>
         <label htmlFor="codigo">Código de equipo</label>

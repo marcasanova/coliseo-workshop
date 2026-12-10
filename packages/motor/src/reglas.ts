@@ -81,3 +81,15 @@ export const LEON = {
   ciclo: ["atacar", "atacar", "fuerte"] satisfies readonly Accion[],
   ruido: 0.15,
 };
+
+// Personalidades de los gladiadores históricos y de los bots (docs/dataset.md §4). (ajustable)
+export const PERSONALIDAD = {
+  /** Probabilidad de que una decisión se sustituya por una acción al azar. */
+  ruido: 0.25,
+  /** Agresivo: usa el Fuerte cuando el rival tiene menos de este % de vida. */
+  agresivoRemataCon: 30,
+  /** Bruto: con menos de este % de vida, Fuerte siempre que puede. */
+  brutoPocaVida: 30,
+  /** Prudente: defiende con menos de este % de vida. */
+  prudenteSeCubreCon: 50,
+};

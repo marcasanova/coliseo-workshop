@@ -1,4 +1,13 @@
-import type { Accion, Azar, Decisor, Gladiador, Probabilidades } from "../src/index";
+import {
+  elegirAccion,
+  type Accion,
+  type Azar,
+  type Decisor,
+  type Gladiador,
+  type LadoVista,
+  type Probabilidades,
+  type VistaTurno,
+} from "../src/index";
 
 /**
  * Azar de prueba que devuelve siempre el mismo valor y cuenta las llamadas.
@@ -50,6 +59,30 @@ export function gladiador(cambios: Partial<Gladiador> = {}): Gladiador {
     decisor: siempre("atacar"),
     ...cambios,
   };
+}
+
+/** Vista de prueba: dos gladiadores Espada + Media con toda la vida, en el turno 1. */
+export function vista(
+  cambios: { turno?: number; yo?: Partial<LadoVista>; rival?: Partial<LadoVista> } = {},
+): VistaTurno {
+  const lado: LadoVista = {
+    arma: "espada",
+    armadura: "media",
+    stats: { fuerza: 10, velocidad: 10, defensa: 8 },
+    vidaPct: 100,
+    esLeon: false,
+    ultimas: [],
+  };
+  return {
+    turno: cambios.turno ?? 1,
+    yo: { ...lado, ...cambios.yo },
+    rival: { ...lado, ...cambios.rival },
+  };
+}
+
+/** La acción que quiere hacer un decisor: la de mayor probabilidad. */
+export function accionDe(probabilidades: Probabilidades): Accion {
+  return elegirAccion(probabilidades, []);
 }
 
 /** León de prueba con el decisor que se le pase. */

@@ -2,6 +2,7 @@ import { COLUMNAS, type ModeloJson } from "@coliseo/motor";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { crearEquipo } from "@/servidor/equipos";
 import type { Fase } from "@/servidor/fases";
+import { guardarForja } from "@/servidor/forja";
 import { recibirModelo } from "@/servidor/notebook";
 import { firmarSesion, NOMBRE_COOKIE } from "@/servidor/sesion";
 import { olvidarTestOculto } from "@/servidor/test-oculto";
@@ -132,6 +133,57 @@ export async function enviarModeloDePrueba(
     throw new Error(`No se ha podido enviar el modelo de prueba: ${await respuesta.text()}`);
   }
   return respuesta.json();
+}
+
+export const FORJA_DE_PRUEBA = {
+  nombre: "Máximo",
+  color1: "#b91c1c",
+  color2: "#facc15",
+  grito: "¡Por Roma!",
+  arma: "hacha",
+  armadura: "ligera",
+  puntos: { fuerza: 2, velocidad: 3, defensa: 0 },
+};
+
+/** Guarda la forja de un equipo como lo haría su página (hace falta la fase de entrenamiento). */
+export async function forjarDePrueba(
+  equipoId: string,
+  cambios: Partial<typeof FORJA_DE_PRUEBA> = {},
+): Promise<void> {
+  const respuesta = await guardarForja(
+    peticionWeb("/api/equipo/forja", {
+      metodo: "PUT",
+      cuerpo: { ...FORJA_DE_PRUEBA, ...cambios },
+      cookie: cookieDeEquipo(equipoId),
+    }),
+  );
+  if (respuesta.status !== 200) {
+    throw new Error(`No se ha podido forjar el gladiador de prueba: ${await respuesta.text()}`);
+  }
+}
+
+const ARMAS_DE_PRUEBA = ["espada", "lanza", "hacha", "tridente"];
+const ARMADURAS_DE_PRUEBA = ["ligera", "media", "pesada"];
+
+/**
+ * Crea equipos («Equipo 1», «Equipo 2»…) con un modelo enviado y el gladiador forjado
+ * («Gladiador 1»…, cada uno con un arma y una armadura), y deja el taller en entrenamiento.
+ */
+export async function equiposListos(cuantos: number) {
+  const equipos: Awaited<ReturnType<typeof crearEquipoDePrueba>>[] = [];
+  for (let i = 0; i < cuantos; i++) {
+    equipos.push(await crearEquipoDePrueba(`Equipo ${i + 1}`));
+  }
+  await ponerFase("entrenamiento");
+  for (const [i, equipo] of equipos.entries()) {
+    await enviarModeloDePrueba(equipo.codigo);
+    await forjarDePrueba(equipo.id, {
+      nombre: `Gladiador ${i + 1}`,
+      arma: ARMAS_DE_PRUEBA[i % ARMAS_DE_PRUEBA.length],
+      armadura: ARMADURAS_DE_PRUEBA[i % ARMADURAS_DE_PRUEBA.length],
+    });
+  }
+  return equipos;
 }
 
 /**

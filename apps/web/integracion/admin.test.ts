@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POST as regenerarCodigo } from "@/app/api/admin/equipos/[id]/codigo/route";
 import { DELETE as borrarEquipo } from "@/app/api/admin/equipos/[id]/route";
 import { GET as listarEquipos, POST as crearEquipo } from "@/app/api/admin/equipos/route";
+import { POST as recalcularNotas } from "@/app/api/admin/modelos/notas/route";
 import { GET as listarModelos } from "@/app/api/admin/modelos/route";
 import { POST as entrarAdmin } from "@/app/api/admin/sesion/route";
 import { POST as entrar } from "@/app/api/sesion/route";
@@ -358,6 +359,99 @@ describe("API de admin", () => {
         activo: true,
       });
       expect(cuerpo.mensaje).toBe("📚 Hay 3 modelos.");
+    });
+  });
+
+  describe("POST /api/admin/modelos/notas", () => {
+    const recalcular = (cookie?: string) =>
+      recalcularNotas(peticionWeb("/api/admin/modelos/notas", { metodo: "POST", cookie }));
+
+    const notas = async () => {
+      const { data, error } = await db.from("modelos").select("nombre, nota_test_oculto").order("nombre");
+      if (error) throw new Error(error.message);
+      return data.map((modelo) => [modelo.nombre, modelo.nota_test_oculto]);
+    };
+
+    /** Sube un archivo al almacén como se haría a mano desde Supabase: el servidor no se entera. */
+    const subirSinAvisar = async (csv: string) => {
+      const { error } = await db.storage
+        .from("privado")
+        .upload("test_oculto.csv", csv, { upsert: true, contentType: "text/csv" });
+      if (error) throw new Error(error.message);
+    };
+
+    it("401: sin sesión de admin", async () => {
+      const respuesta = await recalcular();
+      expect(respuesta.status).toBe(401);
+      expect(await respuesta.json()).toEqual(SIN_ADMIN);
+    });
+
+    it("409: si no hay test oculto en el almacén, lo dice y no toca las notas", async () => {
+      const lobos = await crearEquipoDePrueba("Lobos");
+      await ponerFase("entrenamiento");
+      await enviarModeloDePrueba(lobos.codigo, { nombre: "sin-nota" });
+
+      const respuesta = await recalcular(admin);
+      expect(respuesta.status).toBe(409);
+      expect(await respuesta.json()).toEqual({
+        mensaje: "❌ Todavía no hay test oculto en el almacén. Súbelo y vuelve a pulsar el botón.",
+      });
+      expect(await notas()).toEqual([["sin-nota", null]]);
+    });
+
+    it("200: pone nota a los modelos que llegaron antes de subir el test oculto", async () => {
+      const lobos = await crearEquipoDePrueba("Lobos");
+      const aguilas = await crearEquipoDePrueba("Águilas");
+      await ponerFase("entrenamiento");
+      await enviarModeloDePrueba(lobos.codigo, { nombre: "bueno" });
+      await enviarModeloDePrueba(aguilas.codigo, {
+        nombre: "malo",
+        arboles: [{ feature: [-1], umbral: [0], izq: [-1], der: [-1], valor: [[1, 0, 0]] }],
+      });
+      expect(await notas()).toEqual([["bueno", null], ["malo", null]]);
+
+      await subirSinAvisar(csvDeTestOculto());
+      const respuesta = await recalcular(admin);
+
+      expect(respuesta.status).toBe(200);
+      expect(await respuesta.json()).toEqual({
+        modelos: 2,
+        filas: 4,
+        mensaje: "✅ Notas recalculadas: 2 modelos, con un test oculto de 4 filas.",
+      });
+      expect(await notas()).toEqual([["bueno", 0.75], ["malo", 0]]);
+    });
+
+    it("200: si se cambia el test oculto, las notas pasan a ser las del nuevo", async () => {
+      const lobos = await crearEquipoDePrueba("Lobos");
+      await ponerFase("entrenamiento");
+      await subirTestOculto(csvDeTestOculto());
+      await enviarModeloDePrueba(lobos.codigo, { nombre: "bueno" });
+      expect(await notas()).toEqual([["bueno", 0.75]]);
+
+      // Solo las dos primeras filas: un acierto y un fallo.
+      const [cabecera, primera, segunda] = csvDeTestOculto().split("\n");
+      await subirSinAvisar(`${cabecera}\n${primera}\n${segunda}\n`);
+      const respuesta = await recalcular(admin);
+
+      expect(respuesta.status).toBe(200);
+      expect(await respuesta.json()).toEqual({
+        modelos: 1,
+        filas: 2,
+        mensaje: "✅ Notas recalculadas: 1 modelo, con un test oculto de 2 filas.",
+      });
+      expect(await notas()).toEqual([["bueno", 0.5]]);
+    });
+
+    it("200: sin modelos no hay nada que recalcular, pero dice que el test oculto está", async () => {
+      await subirSinAvisar(csvDeTestOculto());
+      const respuesta = await recalcular(admin);
+      expect(respuesta.status).toBe(200);
+      expect(await respuesta.json()).toEqual({
+        modelos: 0,
+        filas: 4,
+        mensaje: "✅ El test oculto está en su sitio (4 filas). Todavía no hay modelos.",
+      });
     });
   });
 });

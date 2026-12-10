@@ -378,6 +378,50 @@ describe("PanelDeAdmin: los modelos", () => {
       ["Hienas", "#1", "modelo-m3", "Random Forest", "50 %", "—", "✅"],
     ]);
   });
+
+  it("recalcular las notas: lo pide sin preguntar, enseña lo que responde la API y recarga la lista", async () => {
+    const api = servidor(enEntrenamiento(), {
+      "POST /api/admin/modelos/notas": [
+        200,
+        { modelos: 3, filas: 10448, mensaje: "✅ Notas recalculadas: 3 modelos, con un test oculto de 10448 filas." },
+      ],
+    });
+    render(<PanelDeAdmin />);
+    const boton = await screen.findByRole("button", { name: "Recalcular las notas" });
+    const pedidasAntes = api.llamadas.filter((llamada) => llamada.ruta === "/api/admin/modelos").length;
+
+    await userEvent.click(boton);
+
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/modelos/notas", cuerpo: undefined }]);
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "✅ Notas recalculadas: 3 modelos, con un test oculto de 10448 filas.",
+    );
+    expect(api.llamadas.filter((llamada) => llamada.ruta === "/api/admin/modelos").length).toBeGreaterThan(pedidasAntes);
+  });
+
+  it("si no hay test oculto, enseña el error", async () => {
+    servidor(enEntrenamiento(), {
+      "POST /api/admin/modelos/notas": [
+        409,
+        { mensaje: "❌ Todavía no hay test oculto en el almacén. Súbelo y vuelve a pulsar el botón." },
+      ],
+    });
+    render(<PanelDeAdmin />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Recalcular las notas" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "❌ Todavía no hay test oculto en el almacén. Súbelo y vuelve a pulsar el botón.",
+    );
+  });
+
+  it("el botón está aunque no haya modelos, para comprobar que el test oculto está subido", async () => {
+    servidor(enEntrenamiento(), { "GET /api/admin/modelos": [200, { modelos: [], mensaje: "📚 Hay 0 modelos." }] });
+    render(<PanelDeAdmin />);
+
+    expect(await screen.findByText("Todavía no ha llegado ningún modelo.")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Recalcular las notas" })).toBeDefined();
+  });
 });
 
 describe("PanelDeAdmin: reiniciar", () => {

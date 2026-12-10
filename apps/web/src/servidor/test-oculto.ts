@@ -27,6 +27,16 @@ async function filasDelTestOculto(): Promise<FilaDataset[] | null> {
 }
 
 /**
+ * Vuelve a descargar el test oculto: el servidor lo guarda en memoria y no se entera solo
+ * de que se ha subido otro. Devuelve cuántas filas tiene, o `null` si no hay ninguno.
+ */
+export async function recargarTestOculto(): Promise<number | null> {
+  olvidarTestOculto();
+  const test = await filasDelTestOculto();
+  return test && test.length > 0 ? test.length : null;
+}
+
+/**
  * Acierto del modelo en el test oculto, de 0 a 1.
  * `null` si no hay test oculto o no se puede evaluar: un modelo válido se guarda igualmente.
  */

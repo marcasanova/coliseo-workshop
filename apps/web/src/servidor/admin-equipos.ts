@@ -1,13 +1,14 @@
 /**
  * Panel de admin: equipos y modelos (docs/web.md §6).
  */
-import { NOMBRE_ALGORITMO, type Algoritmo } from "@coliseo/motor";
+import { NOMBRE_ALGORITMO, type Algoritmo, type ModeloJson } from "@coliseo/motor";
 import { sinSesionDeAdmin } from "./acceso";
 import { cambiarCodigo, crearEquipo, NombreRepetido } from "./equipos";
 import { faseActual } from "./estado";
 import { rondaDeFase } from "./fases";
 import { cuerpoDe, esUuid, respuesta } from "./respuestas";
 import { db } from "./supabase";
+import { notaEnTestOculto, recargarTestOculto } from "./test-oculto";
 
 const MAX_LETRAS_NOMBRE = 40;
 
@@ -187,5 +188,49 @@ export async function listarModelos(peticion: Request): Promise<Response> {
   return respuesta(200, {
     modelos: lista,
     mensaje: lista.length === 1 ? "📚 Hay 1 modelo." : `📚 Hay ${lista.length} modelos.`,
+  });
+}
+
+/**
+ * `POST /api/admin/modelos/notas`: vuelve a descargar el test oculto y pone nota a todos
+ * los modelos. Hace falta después de subir el test oculto (los modelos que llegaron antes
+ * no tienen nota) o de cambiarlo por otro (el servidor seguía usando el anterior).
+ */
+export async function recalcularNotas(peticion: Request): Promise<Response> {
+  const sinAdmin = sinSesionDeAdmin(peticion);
+  if (sinAdmin) return sinAdmin;
+
+  const filas = await recargarTestOculto();
+  if (filas === null) {
+    return respuesta(409, {
+      mensaje: "❌ Todavía no hay test oculto en el almacén. Súbelo y vuelve a pulsar el botón.",
+    });
+  }
+
+  const ids = await db().from("modelos").select("id").order("creado_en").overrideTypes<{ id: string }[]>();
+  if (ids.error) throw new Error(ids.error.message);
+
+  // De uno en uno: cada JSON puede pesar hasta 2 MB y no hace falta tenerlos todos en memoria.
+  let modelos = 0;
+  for (const { id } of ids.data) {
+    const modelo = await db().from("modelos").select("json").eq("id", id).maybeSingle<{ json: ModeloJson }>();
+    if (modelo.error) throw new Error(modelo.error.message);
+    if (!modelo.data) continue; // Lo han borrado mientras tanto.
+    const { error } = await db()
+      .from("modelos")
+      .update({ nota_test_oculto: await notaEnTestOculto(modelo.data.json) })
+      .eq("id", id);
+    if (error) throw new Error(error.message);
+    modelos++;
+  }
+
+  const cuantasFilas = `${filas} ${filas === 1 ? "fila" : "filas"}`;
+  return respuesta(200, {
+    modelos,
+    filas,
+    mensaje:
+      modelos === 0
+        ? `✅ El test oculto está en su sitio (${cuantasFilas}). Todavía no hay modelos.`
+        : `✅ Notas recalculadas: ${modelos} ${modelos === 1 ? "modelo" : "modelos"}, con un test oculto de ${cuantasFilas}.`,
   });
 }

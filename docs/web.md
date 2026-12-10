@@ -103,6 +103,7 @@ Cómo se han concretado algunos detalles:
 | `DELETE /api/admin/equipos/:id` | Borra el equipo con sus modelos, su forja y su sparring. `404` si no existe; `409` con el torneo empezado |
 | `POST /api/admin/equipos/:id/codigo` | Da un código nuevo al equipo (el anterior deja de valer). Para cuando un equipo pierde el suyo |
 | `GET /api/admin/modelos` | Todos los modelos de todos los equipos con su nota en el test oculto, de mejor a peor (los que no tienen nota, al final). Sin el JSON |
+| `POST /api/admin/modelos/notas` | Vuelve a descargar el test oculto y pone nota a todos los modelos: `{ modelos, filas, mensaje }`. `409` si no hay test oculto en el almacén |
 | `PUT /api/admin/fase` | `{ fase }` → cambia de fase (§5). `409` si no es la siguiente ni la anterior, o si falta algo para pasar |
 | `GET /api/admin/torneo` | Cómo va el torneo (abajo) |
 | `POST /api/admin/torneo/subronda` | Cuerpo: `{ subronda }`, el número de la subronda que se lanza (el que da `siguiente`). Sortea, simula todos los combates y los guarda. `201` con `{ ronda, subronda, totalSubrondas, combates }`. `400` sin número. `409` fuera de una ronda, si la ronda ya ha jugado todas, si esa subronda ya se ha jugado (doble clic) o si todavía no toca |
@@ -178,7 +179,7 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 
 - **Equipos**: crear, borrar, ver y exportar a PDF o imprimir los códigos; estado de cada equipo (modelos enviados, modelo activo, forja completa).
 - **Fases**: botón para avanzar o retroceder, con confirmación.
-- **Modelos**: ver todos los modelos con su nota del test oculto. Es solo una comprobación nuestra: el único premio es para el ganador del torneo.
+- **Modelos**: ver todos los modelos con su nota del test oculto. Es solo una comprobación nuestra: el único premio es para el ganador del torneo. El botón «Recalcular las notas» se pulsa después de subir o cambiar el test oculto.
 - **Torneo**: lanzar subronda, ver resultados, lanzar desempates, pasar a la siguiente ronda.
 - **Reiniciar** entre el ensayo y el taller.
 
@@ -230,7 +231,8 @@ Durante una subronda hay dos botones para los profes: «Saltar los combates» (v
 **Recepción de un modelo:** API → código válido y fase `entrenamiento` → tamaño ≤ 2 MB → `validarModelo` → nota del test oculto (descarga `test_oculto.csv` del Storage privado y lo guarda en caché en memoria) → insertar con el siguiente `numero` → `201`.
 
 - El `numero` lo asigna la función SQL `insertar_modelo`, que bloquea la fila del equipo: dos envíos a la vez no repiten número.
-- Si todavía no hay test oculto en el Storage (o no se puede leer), el modelo se guarda igual con `nota_test_oculto` vacía.
+- Si todavía no hay test oculto en el Storage (o no se puede leer), el modelo se guarda igual con `nota_test_oculto` vacía. «Recalcular las notas» se la pone después.
+- El servidor guarda el test oculto en memoria desde la primera descarga: si se cambia el archivo del Storage, no se entera hasta que se pulsa «Recalcular las notas» (o se reinicia).
 - El nombre se recorta a 60 caracteres; si viene vacío se genera `#3 · Random Forest · 10:42` (hora de Madrid).
 
 **Subronda del torneo:** admin pulsa «Lanzar subronda N» → comprobar que la N es la que toca → leer los gladiadores congelados de la ronda → `emparejar` (en la final, `calendarioTriangular`) → `simularCombate` para cada pareja con semillas nuevas → guardar en `torneo_combates` → actualizar `torneo_estado` → Realtime avisa a `/arena` → la arena pide `GET /api/arena/subronda` y anima todos los duelos a la vez.

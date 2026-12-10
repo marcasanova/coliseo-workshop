@@ -273,7 +273,15 @@ function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }
 
 // Los modelos ---------------------------------------------------------------------------------
 
-function Modelos({ modelos }: { modelos: readonly ModeloDeAdmin[] }) {
+function Modelos({
+  modelos,
+  ocupado,
+  alRecalcular,
+}: {
+  modelos: readonly ModeloDeAdmin[];
+  ocupado: boolean;
+  alRecalcular: () => void;
+}) {
   return (
     <section>
       <h2>Modelos</h2>
@@ -307,6 +315,15 @@ function Modelos({ modelos }: { modelos: readonly ModeloDeAdmin[] }) {
           </tbody>
         </table>
       )}
+      <p>
+        <button type="button" disabled={ocupado} onClick={alRecalcular}>
+          Recalcular las notas
+        </button>
+      </p>
+      <p className="flojo">
+        La nota es el acierto del modelo en el test oculto: combates que los equipos no han visto. Pulsa el botón
+        después de subir o cambiar el test oculto: los modelos que llegaron antes no tienen nota.
+      </p>
     </section>
   );
 }
@@ -402,7 +419,13 @@ export function PanelDeAdmin() {
           alBorrar={(equipo) => void borrar(equipo)}
         />
       )}
-      {modelos.datos && <Modelos modelos={modelos.datos.modelos} />}
+      {modelos.datos && (
+        <Modelos
+          modelos={modelos.datos.modelos}
+          ocupado={enCurso}
+          alRecalcular={() => void hacer("/api/admin/modelos/notas", { metodo: "POST" })}
+        />
+      )}
 
       <section>
         <h2>Reiniciar</h2>

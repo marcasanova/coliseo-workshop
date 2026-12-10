@@ -2,7 +2,7 @@
  * Funciones puras del torneo (docs/torneo.md): qué rondas se juegan, quién combate
  * contra quién, cómo se puntúa y quién pasa. Los combates los lanza la API.
  */
-import type { Azar } from "./azar";
+import { crearAzar, type Azar } from "./azar";
 import { PUNTOS_EXTRA_POR_RONDA, PUNTOS_LIBRES, TORNEO } from "./reglas";
 import type { ResultadoCombate } from "./tipos";
 
@@ -224,6 +224,105 @@ export function gruposEmpatados(clasificacion: readonly FilaClasificacion[]): st
     grupos.set(fila.puntos, [...(grupos.get(fila.puntos) ?? []), fila.id]);
   }
   return [...grupos.values()].filter((grupo) => grupo.length > 1);
+}
+
+/** Un combate de desempate ya jugado, con lo necesario para romper un empate que no se resuelve. */
+export interface CombateDeDesempate extends ResultadoDuelo {
+  /** Vida con la que acaba cada uno. */
+  vidaA: number;
+  vidaB: number;
+  semilla: number;
+}
+
+/**
+ * Orden de una ronda con sus desempates.
+ *
+ * `plazas` son los que pasan a la ronda siguiente: solo necesita desempate un empate a
+ * puntos que cae justo en ese corte. Con `"todas"` (la final) importan todos los puestos.
+ *
+ * `tandas` son las tandas de desempate ya jugadas, en orden. En cada tanda, cada grupo
+ * de empatados juega todos contra todos (`todosContraTodos`) a media vida. Si un grupo
+ * sigue empatado, vuelve a jugar en la tanda siguiente, hasta `TORNEO.maxDesempates`;
+ * a partir de ahí decide la vida con la que acabaron la última tanda y, si no, un
+ * sorteo fijado por la semilla de sus combates (el mismo resultado cada vez que se calcula).
+ *
+ * Devuelve el orden completo y los grupos que tienen que jugar ahora un desempate.
+ * Mientras haya `pendientes`, el orden entre ellos es provisional.
+ */
+export function ordenDeRonda(
+  ids: readonly string[],
+  resultados: readonly ResultadoDuelo[],
+  tandas: ReadonlyArray<readonly CombateDeDesempate[]>,
+  opciones: { plazas: number | "todas" },
+): { orden: string[]; pendientes: string[][] } {
+  sinRepetidos(ids);
+  const { plazas } = opciones;
+  const pendientes: string[][] = [];
+
+  /** Si el orden dentro de un grupo que ocupa los puestos desde `inicio` cambia algo. */
+  const importa = (inicio: number, cuantos: number): boolean =>
+    plazas === "todas" || (inicio < plazas && plazas < inicio + cuantos);
+
+  /** Ordena un grupo que ha agotado las tandas: por vida en la última y, si no, por sorteo. */
+  function sinMasTandas(grupo: readonly string[], ultima: readonly CombateDeDesempate[]): string[] {
+    const vida = new Map<string, number>();
+    for (const combate of ultima) {
+      vida.set(combate.a, (vida.get(combate.a) ?? 0) + combate.vidaA);
+      if (combate.b !== null) vida.set(combate.b, (vida.get(combate.b) ?? 0) + combate.vidaB);
+    }
+    const azar = crearAzar(ultima[0]?.semilla ?? 0);
+    const sorteo = new Map<string, number>([...grupo].sort().map((id) => [id, azar.siguiente()]));
+    return [...grupo].sort(
+      (x, y) =>
+        (vida.get(y) ?? 0) - (vida.get(x) ?? 0) || (sorteo.get(x) ?? 0) - (sorteo.get(y) ?? 0),
+    );
+  }
+
+  /**
+   * Ordena `grupo` con los combates que ha jugado entre sí. `nivel` es cuántas tandas de
+   * desempate lleva jugadas (0 = los combates de la ronda) y `ultimaTanda`, la última de ellas.
+   */
+  function ordenar(
+    grupo: readonly string[],
+    combates: readonly ResultadoDuelo[],
+    ultimaTanda: readonly CombateDeDesempate[],
+    nivel: number,
+    inicio: number,
+  ): string[] {
+    const orden: string[] = [];
+    const clasificacion = clasificar(grupo, combates);
+
+    for (let i = 0; i < clasificacion.length; ) {
+      const puntos = clasificacion[i]?.puntos;
+      const empatados = clasificacion.filter((fila) => fila.puntos === puntos).map((fila) => fila.id);
+      const puesto = inicio + i;
+      i += empatados.length;
+
+      if (empatados.length === 1 || !importa(puesto, empatados.length)) {
+        orden.push(...empatados);
+        continue;
+      }
+      if (nivel >= TORNEO.maxDesempates) {
+        orden.push(...sinMasTandas(empatados, ultimaTanda));
+        continue;
+      }
+
+      const entreEllos = (tandas[nivel] ?? []).filter(
+        (combate) => empatados.includes(combate.a) && combate.b !== null && empatados.includes(combate.b),
+      );
+      if (entreEllos.length > 0) {
+        // Ya han jugado el desempate de este nivel: se ordenan con él.
+        orden.push(...ordenar(empatados, entreEllos, entreEllos, nivel + 1, puesto));
+        continue;
+      }
+
+      pendientes.push(empatados);
+      orden.push(...empatados);
+    }
+    return orden;
+  }
+
+  return { orden: ordenar(ids, resultados, [], 0, 0), pendientes };
 }
 
 /**

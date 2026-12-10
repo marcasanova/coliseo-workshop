@@ -22,6 +22,34 @@ function esEnteroNoNegativo(valor: unknown): valor is number {
 }
 
 /**
+ * Comprueba un reparto de puntos que llega de fuera: tres enteros de 0 en adelante que
+ * suman exactamente `total`. Sirve para la forja y para los puntos extra entre rondas.
+ */
+export function validarPuntos(
+  entrada: unknown,
+  total: number,
+): { ok: true; puntos: Puntos } | { ok: false; mensaje: string } {
+  const { fuerza, velocidad, defensa } = (
+    typeof entrada === "object" && entrada !== null ? entrada : {}
+  ) as Record<string, unknown>;
+  if (!esEnteroNoNegativo(fuerza) || !esEnteroNoNegativo(velocidad) || !esEnteroNoNegativo(defensa)) {
+    return {
+      ok: false,
+      mensaje:
+        "❌ Los puntos de Fuerza, Velocidad y Defensa tienen que ser números enteros, de 0 en adelante.",
+    };
+  }
+  const repartidos = fuerza + velocidad + defensa;
+  if (repartidos !== total) {
+    return {
+      ok: false,
+      mensaje: `❌ Tienes que repartir exactamente ${total} puntos (has repartido ${repartidos}).`,
+    };
+  }
+  return { ok: true, puntos: { fuerza, velocidad, defensa } };
+}
+
+/**
  * Comprueba el equipamiento que llega de fuera: arma y armadura que existen y los puntos
  * repartidos exactos. `puntosTotales` son 5 al forjar, y 8 u 11 tras pasar de ronda.
  * No lanza nunca; el mensaje se puede enseñar al alumno.
@@ -41,30 +69,12 @@ export function validarEquipamiento(
     return { ok: false, mensaje: `❌ Elige una armadura: ${enumerar(NOMBRES_ARMADURAS)}.` };
   }
 
-  const { fuerza, velocidad, defensa } = (
-    typeof puntos === "object" && puntos !== null ? puntos : {}
-  ) as Record<string, unknown>;
-  if (!esEnteroNoNegativo(fuerza) || !esEnteroNoNegativo(velocidad) || !esEnteroNoNegativo(defensa)) {
-    return {
-      ok: false,
-      mensaje:
-        "❌ Los puntos de Fuerza, Velocidad y Defensa tienen que ser números enteros, de 0 en adelante.",
-    };
+  const reparto = validarPuntos(puntos, puntosTotales);
+  if (!reparto.ok) {
+    return reparto;
   }
-  const repartidos = fuerza + velocidad + defensa;
-  if (repartidos !== puntosTotales) {
-    return {
-      ok: false,
-      mensaje: `❌ Tienes que repartir exactamente ${puntosTotales} puntos (has repartido ${repartidos}).`,
-    };
-  }
-
   return {
     ok: true,
-    equipamiento: {
-      arma: arma as Arma,
-      armadura: armadura as Armadura,
-      puntos: { fuerza, velocidad, defensa },
-    },
+    equipamiento: { arma: arma as Arma, armadura: armadura as Armadura, puntos: reparto.puntos },
   };
 }

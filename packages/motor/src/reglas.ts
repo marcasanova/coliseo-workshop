@@ -104,6 +104,11 @@ export const TORNEO = {
   sinRonda2Hasta: 6,
   /** Los desempates se juegan con esta fracción de la vida. */
   vidaEnDesempate: 0.5,
+  /**
+   * Tandas de desempate que se juegan como mucho por un mismo empate. Si después sigue
+   * habiendo empate, decide la vida con la que acabaron la última tanda y, si no, un sorteo.
+   */
+  maxDesempates: 3,
 };
 
 // Personalidades de los gladiadores históricos y de los bots (docs/dataset.md §4). (ajustable)

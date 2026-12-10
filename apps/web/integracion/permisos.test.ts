@@ -10,6 +10,10 @@ const TABLAS_PRIVADAS = [
   ["modelos", "id"],
   ["forjas", "equipo_id"],
   ["sparring", "id"],
+  ["gladiadores_congelados", "equipo_id"],
+  ["torneo_participantes", "equipo_id"],
+  ["torneo_bonus", "equipo_id"],
+  ["torneo_combates", "id"],
 ] as const;
 
 describe("permisos de la base de datos (docs/web.md §4)", () => {
@@ -73,6 +77,25 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
       expect(otra.error).not.toBeNull();
       const rara = await secreto.from("torneo_estado").update({ fase: "merienda" }).eq("id", true);
       expect(rara.error).not.toBeNull();
+    });
+  });
+
+  describe("funciones del servidor", () => {
+    it("la clave pública no puede cerrar el mercado, reiniciar ni guardar modelos", async () => {
+      const llamadas = [
+        publico.rpc("reiniciar_taller", { p_conservar_equipos: false }),
+        publico.rpc("cerrar_mercado", {
+          p_modelo_por_defecto: {},
+          p_nombre_modelo_por_defecto: "x",
+          p_forja_por_defecto: {},
+        }),
+      ];
+      for (const llamada of llamadas) {
+        const { error } = await llamada;
+        expect(error?.code).toBe(PERMISO_DENEGADO);
+      }
+      const { data } = await secreto.from("equipos").select("nombre");
+      expect(data).toEqual([{ nombre: "Lobos" }]);
     });
   });
 

@@ -10,7 +10,8 @@
     "test:watch": "vitest",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:integracion": "vitest run --config vitest.integracion.config.mts"
+    "test:integracion": "vitest run --config vitest.integracion.config.mts",
+    "hash-admin": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/hash-admin.mjs"
   },
   "dependencies": {
     "@coliseo/motor": "workspace:*",

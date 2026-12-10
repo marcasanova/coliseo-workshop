@@ -1,6 +1,7 @@
 "use client";
 
 /** Piezas del torneo que comparten la página del equipo, el panel de admin y la arena. */
+import { aspectoDe, Personaje } from "./personaje";
 import { NOMBRE_ARMA, NOMBRE_ARMADURA, NOMBRE_STAT, STATS } from "./textos";
 import type { CombateDelTorneo, GladiadorDelTorneo, RondaDelTorneo } from "./tipos";
 import { fraseDeCombate, medallaDePuesto } from "./torneo-textos";
@@ -121,23 +122,42 @@ export function Podio({
   );
 }
 
-/** Un gladiador del torneo: equipo, stats y el modelo con el que lucha. */
+/** Los tres primeros, subidos al cajón. Es un adorno: la clasificación entera va en el `Podio`. */
+export function Cajon({ ranking, gladiadores }: { ranking: readonly string[]; gladiadores: readonly GladiadorDelTorneo[] }) {
+  const busca = buscador(gladiadores);
+  return (
+    <div className="cajon" aria-hidden="true">
+      {ranking.slice(0, 3).map((equipoId, posicion) => {
+        const gladiador = busca.gladiador(equipoId);
+        return (
+          <div key={equipoId} className={`cajon-puesto cajon-${posicion + 1}`}>
+            <p className="cajon-nombre">{busca.nombre(equipoId)}</p>
+            {gladiador && <Personaje aspecto={aspectoDe(gladiador)} mirando={posicion === 2 ? "izquierda" : "derecha"} />}
+            <div className="cajon-escalon">{posicion + 1}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Un gladiador del torneo: su dibujo, stats y el modelo con el que lucha. */
 export function FichaDeGladiador({ gladiador }: { gladiador: GladiadorDelTorneo }) {
   const { modelo } = gladiador;
   return (
-    <div role="group" aria-label={gladiador.nombre}>
-      <h3>
-        <span className="muestra" style={{ background: gladiador.color1 }} />{" "}
-        <span className="muestra" style={{ background: gladiador.color2 }} /> {gladiador.nombre}
-      </h3>
-      <p>
-        {NOMBRE_ARMA[gladiador.arma]} y armadura {NOMBRE_ARMADURA[gladiador.armadura].toLowerCase()}.
-      </p>
-      <p>{STATS.map((stat) => `${NOMBRE_STAT[stat]} ${gladiador.stats[stat]}`).join(" · ")}</p>
-      <p>
-        Modelo: {modelo.numero === null ? "" : `#${modelo.numero} `}«{modelo.nombre}».
-      </p>
-      {gladiador.grito && <p>«{gladiador.grito}»</p>}
+    <div role="group" aria-label={gladiador.nombre} className="cromo">
+      <Personaje aspecto={aspectoDe(gladiador)} />
+      <div>
+        <h3>{gladiador.nombre}</h3>
+        <p>
+          {NOMBRE_ARMA[gladiador.arma]} y armadura {NOMBRE_ARMADURA[gladiador.armadura].toLowerCase()}.
+        </p>
+        <p>{STATS.map((stat) => `${NOMBRE_STAT[stat]} ${gladiador.stats[stat]}`).join(" · ")}</p>
+        <p>
+          Modelo: {modelo.numero === null ? "" : `#${modelo.numero} `}«{modelo.nombre}».
+        </p>
+        {gladiador.grito && <p className="cromo-grito">«{gladiador.grito}»</p>}
+      </div>
     </div>
   );
 }

@@ -4,9 +4,10 @@ import { useState } from "react";
 import { rondaDeFase } from "@/servidor/fases";
 import { claveDeCombates, tituloDeRonda } from "./arena-textos";
 import { Combate } from "./combate";
+import { AZUL, aspectoDe, LEON, Personaje, ROJO, type Aspecto } from "./personaje";
 import type { DatosDelTorneo, RondaDelTorneo } from "./tipos";
 import { fraseDelPlan } from "./torneo-textos";
-import { buscador, Clasificacion, FichaDeGladiador, Podio, ResultadosDeCombates } from "./torneo-vistas";
+import { buscador, Cajon, Clasificacion, FichaDeGladiador, Podio, ResultadosDeCombates } from "./torneo-vistas";
 import { useAvisosDelTorneo } from "./use-avisos-del-torneo";
 import { useDatos } from "./use-datos";
 
@@ -36,6 +37,10 @@ function RondaEnLaArena({ ronda, datos }: { ronda: RondaDelTorneo; datos: DatosD
   const clave = claveDeCombates(ronda);
   const combates = ronda.ultimo?.combates ?? [];
   const animables = combates.filter((combate) => combate.registro);
+  const aspecto = (equipoId: string | null): Aspecto => {
+    const gladiador = equipoId === null ? undefined : busca.gladiador(equipoId);
+    return equipoId === null ? LEON : gladiador ? aspectoDe(gladiador) : ROJO;
+  };
 
   // Lo visto solo vale para la tanda de la que es: una tanda nueva empieza sin nada visto.
   const actual = visto.clave === clave ? visto : { ...NADA_VISTO, clave };
@@ -56,12 +61,13 @@ function RondaEnLaArena({ ronda, datos }: { ronda: RondaDelTorneo; datos: DatosD
       {actual.saltado ? (
         <ResultadosDeCombates combates={combates} gladiadores={datos.gladiadores} />
       ) : (
-        <div className="arena-duelos">
+        <div className="arena-duelos" data-duelos={animables.length}>
           {animables.map((combate) => (
             <Combate
               key={`${clave}-${actual.vuelta}-${combate.id}`}
               registro={combate.registro!}
               nombres={{ a: busca.nombre(combate.a), b: combate.b === null ? "León" : busca.nombre(combate.b) }}
+              aspecto={{ a: aspecto(combate.a), b: aspecto(combate.b) }}
               controles={false}
               alTerminar={() =>
                 setVisto((anterior) => {
@@ -103,12 +109,18 @@ function PuntosExtraEnLaArena({ datos }: { datos: DatosDelTorneo & { puntosExtra
     <>
       <h1>Puntos extra</h1>
       <p>Los clasificados reparten {puntosExtra.porRepartir} puntos extra entre Fuerza, Velocidad y Defensa.</p>
-      <ul aria-label="Clasificados" className="podio">
-        {puntosExtra.clasificados.map((equipoId) => (
-          <li key={equipoId}>
-            {haRepartido(equipoId) ? "✅" : "⏳"} {busca.nombre(equipoId)} ({busca.equipo(equipoId)})
-          </li>
-        ))}
+      <ul aria-label="Clasificados" className="podio clasificados">
+        {puntosExtra.clasificados.map((equipoId) => {
+          const gladiador = busca.gladiador(equipoId);
+          return (
+            <li key={equipoId} className={haRepartido(equipoId) ? "listo" : undefined}>
+              {gladiador && <Personaje aspecto={aspectoDe(gladiador)} />}
+              <span>
+                {haRepartido(equipoId) ? "✅" : "⏳"} {busca.nombre(equipoId)} ({busca.equipo(equipoId)})
+              </span>
+            </li>
+          );
+        })}
       </ul>
       {datos.ronda && (
         <>
@@ -125,6 +137,7 @@ function Pantalla({ datos }: { datos: DatosDelTorneo }) {
     return (
       <>
         <h1>🏆 Premios</h1>
+        <Cajon ranking={datos.ranking} gladiadores={datos.gladiadores} />
         <Podio ranking={datos.ranking} gladiadores={datos.gladiadores} />
       </>
     );
@@ -140,7 +153,7 @@ function Pantalla({ datos }: { datos: DatosDelTorneo }) {
       <>
         <h1>Los gladiadores</h1>
         <p>{fraseDelPlan(datos.plan)}</p>
-        <div className="arena-duelos">
+        <div className="cromos">
           {datos.gladiadores.map((gladiador) => (
             <FichaDeGladiador key={gladiador.equipoId} gladiador={gladiador} />
           ))}
@@ -150,8 +163,15 @@ function Pantalla({ datos }: { datos: DatosDelTorneo }) {
   }
   return (
     <>
-      <h1>Coliseo</h1>
+      <div className="portada">
+        <h1>Coliseo</h1>
+      </div>
       <p>{datos.mensaje}</p>
+      <div className="portada-duelo" aria-hidden="true">
+        <Personaje aspecto={ROJO} />
+        <Personaje aspecto={LEON} mirando="izquierda" />
+        <Personaje aspecto={AZUL} mirando="izquierda" />
+      </div>
     </>
   );
 }

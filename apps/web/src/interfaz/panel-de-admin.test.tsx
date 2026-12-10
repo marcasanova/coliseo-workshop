@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apuntarCodigo, codigosApuntados } from "./codigos-de-admin";
@@ -275,6 +275,35 @@ describe("PanelDeAdmin: los equipos", () => {
     expect(codigosApuntados()).toEqual({ e9: "OSO-4321" });
     // Listo para escribir el siguiente.
     await waitFor(() => expect((nombre as HTMLInputElement).value).toBe(""));
+  });
+
+  it("si se escribe el nombre siguiente mientras la lista se recarga, no lo borra", async () => {
+    const api = servidor(enEntrenamiento(), {
+      "POST /api/admin/equipos": [201, { equipo: { id: "e9", nombre: "Osos", codigo: "OSO-4321" }, mensaje: "✅ Equipo «Osos» creado." }],
+    });
+    render(<PanelDeAdmin />);
+    const nombre = (await screen.findByLabelText("Nombre del equipo nuevo")) as HTMLInputElement;
+    await userEvent.type(nombre, "Osos");
+
+    // La lista de equipos tarda en volver a llegar después de crear el equipo.
+    let soltar = () => {};
+    const espera = new Promise<void>((resolver) => (soltar = resolver));
+    api.responder("GET /api/admin/equipos", async () => {
+      await espera;
+      return [200, { equipos: [] }];
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Crear equipo" }));
+    await screen.findByRole("status");
+
+    // Con el aviso ya a la vista, el profe escribe el equipo siguiente sin esperar.
+    await userEvent.clear(nombre);
+    await userEvent.type(nombre, "Linces");
+    await act(async () => {
+      soltar();
+      await new Promise((resolver) => setTimeout(resolver, 20));
+    });
+
+    expect(nombre.value).toBe("Linces");
   });
 
   it("si no se puede crear, enseña el error y deja el nombre para corregirlo", async () => {

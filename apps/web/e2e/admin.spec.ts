@@ -61,6 +61,7 @@ test.describe("Admin", () => {
 
     // Con el código de la hoja se entra como equipo.
     await page.getByRole("button", { name: "Salir" }).click();
+    await expect(page).toHaveURL("/admin/entrar");
     await page.goto("/");
     await page.getByLabel("Código de equipo").fill(codigo);
     await page.getByRole("button", { name: "Entrar" }).click();
@@ -86,7 +87,9 @@ test.describe("Admin", () => {
   test("lleva el taller entero con el botón único, de la preparación a los premios, y lo reinicia", async ({ page }) => {
     test.setTimeout(120_000);
     await entrar(page);
-    for (const nombre of ["Lobos", "Hienas", "Osos", "Linces"]) {
+    // Con 7 equipos se juegan las tres rondas, y en las dos primeras sobra uno: lucha contra el león.
+    const equipos = ["Lobos", "Hienas", "Osos", "Linces", "Zorros", "Tigres", "Halcones"];
+    for (const nombre of equipos) {
       await crearEquipo(page, nombre);
     }
     await expect(fase(page)).toHaveText("Preparación");
@@ -98,8 +101,7 @@ test.describe("Admin", () => {
     await page.getByRole("button", { name: "Cerrar el mercado" }).click();
     await expect(fase(page)).toHaveText("Mercado cerrado");
     await expect(avisoDe(page)).toContainText("Sin modelo propio (juegan con el modelo de reserva)");
-    await expect(filasDe(page, "Gladiadores")).toHaveCount(4);
-    await expect(page.getByRole("button", { name: "Crear equipo" })).toBeVisible();
+    await expect(filasDe(page, "Gladiadores")).toHaveCount(equipos.length);
 
     // A partir de aquí, el botón principal dice siempre lo que toca: se pulsa hasta el final.
     const boton = page.locator("button.boton-principal");
@@ -108,7 +110,7 @@ test.describe("Admin", () => {
     while (!(await fin.isVisible())) {
       const texto = await boton.innerText();
       pulsados.push(texto);
-      expect(pulsados.length, `Demasiados pasos: ${pulsados.join(" → ")}`).toBeLessThan(40);
+      expect(pulsados.length, `Demasiados pasos: ${pulsados.join(" → ")}`).toBeLessThan(60);
       await boton.click();
       // El paso ha terminado cuando el botón pasa a decir otra cosa (o ya no queda ninguno).
       await expect(boton.or(fin)).not.toHaveText(texto, { timeout: 15_000 });
@@ -116,11 +118,13 @@ test.describe("Admin", () => {
 
     expect(pulsados[0]).toBe("Empezar la Ronda 1");
     expect(pulsados).toContain("Lanzar la subronda 1");
-    expect(pulsados).toContain("Abrir los puntos extra");
+    expect(pulsados).toContain("Lanzar la subronda 5");
+    expect(pulsados.filter((paso) => paso === "Abrir los puntos extra")).toHaveLength(2);
+    expect(pulsados).toContain("Empezar la Ronda 2");
     expect(pulsados).toContain("Empezar la Final");
     expect(pulsados.at(-1)).toBe("Dar los premios");
     await expect(fase(page)).toHaveText("Premios");
-    await expect(page.getByRole("list", { name: "Clasificación final" }).getByRole("listitem")).toHaveCount(4);
+    await expect(page.getByRole("list", { name: "Clasificación final" }).getByRole("listitem")).toHaveCount(equipos.length);
     await expect(page.getByRole("list", { name: "Clasificación final" }).getByRole("listitem").first()).toContainText("🥇");
 
     // Y se deja todo como al principio.

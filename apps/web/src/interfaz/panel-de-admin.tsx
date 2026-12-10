@@ -192,8 +192,10 @@ function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }
 
   async function crear(evento: FormEvent) {
     evento.preventDefault();
-    if (await alCrear(nombre)) {
-      setNombre("");
+    const enviado = nombre;
+    if (await alCrear(enviado)) {
+      // Se vacía solo si sigue el nombre enviado: puede que ya estén escribiendo el siguiente.
+      setNombre((actual) => (actual === enviado ? "" : actual));
     }
   }
 

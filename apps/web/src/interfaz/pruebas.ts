@@ -14,6 +14,8 @@ import type {
 } from "./tipos";
 
 type Contestacion = [estado: number, cuerpo: unknown];
+/** Una respuesta fija, o una función que la calcula con el cuerpo recibido (y que puede tardar). */
+type Ruta = Contestacion | ((cuerpo: unknown) => Contestacion | Promise<Contestacion>);
 
 export interface Llamada {
   metodo: string;
@@ -23,12 +25,10 @@ export interface Llamada {
 
 /**
  * Sustituye `fetch` por un servidor que responde según «MÉTODO ruta». Cada ruta puede dar
- * una respuesta fija o una función que la calcula con el cuerpo recibido. Devuelve las
+ * una respuesta fija o una función que la calcula (y que puede hacerse esperar). Devuelve las
  * llamadas que se van haciendo, y `responder` para cambiar una respuesta a mitad del test.
  */
-export function servidorFalso(
-  rutas: Record<string, Contestacion | ((cuerpo: unknown) => Contestacion)>,
-) {
+export function servidorFalso(rutas: Record<string, Ruta>) {
   const llamadas: Llamada[] = [];
   const fetchFalso = vi.fn(async (ruta: string, opciones: RequestInit = {}) => {
     const metodo = opciones.method ?? "GET";
@@ -38,7 +38,7 @@ export function servidorFalso(
     if (!contestacion) {
       return Response.json({ mensaje: `❌ Ruta sin preparar en el test: ${metodo} ${ruta}` }, { status: 500 });
     }
-    const [estado, respuesta] = typeof contestacion === "function" ? contestacion(cuerpo) : contestacion;
+    const [estado, respuesta] = typeof contestacion === "function" ? await contestacion(cuerpo) : contestacion;
     return Response.json(respuesta, { status: estado });
   });
   vi.stubGlobal("fetch", fetchFalso);
@@ -47,7 +47,7 @@ export function servidorFalso(
     llamadas,
     /** Las llamadas que cambian algo (todas menos los GET). */
     cambios: () => llamadas.filter((llamada) => llamada.metodo !== "GET"),
-    responder(clave: string, contestacion: Contestacion) {
+    responder(clave: string, contestacion: Ruta) {
       rutas[clave] = contestacion;
     },
   };

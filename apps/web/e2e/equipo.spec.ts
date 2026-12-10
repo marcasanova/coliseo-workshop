@@ -57,6 +57,12 @@ test.describe("Equipo", () => {
     await page.getByRole("button", { name: "Guardar el nombre del modelo #1" }).click();
     await expect(avisoDe(page)).toHaveText("✅ El modelo #1 ahora se llama «el bueno».");
 
+    // Llega un segundo modelo y lo elige para luchar.
+    await enviarModelo(request, codigo, "el nuevo");
+    await page.getByRole("button", { name: "Usar el modelo #2" }).click({ timeout: 10_000 });
+    await expect(avisoDe(page)).toContainText("Tu gladiador luchará con el modelo #2 «el nuevo»");
+    await expect(page.getByRole("button", { name: "Usar el modelo #1" })).toBeVisible();
+
     // Forja: la vista previa cambia mientras se elige.
     await page.getByRole("navigation").getByRole("link", { name: "Forja" }).click();
     await page.getByLabel("Nombre del gladiador").fill("Lobo");
@@ -79,7 +85,7 @@ test.describe("Equipo", () => {
     await page.getByRole("button", { name: "Luchar contra: Bot fácil" }).click();
     const combate = page.getByRole("region", { name: /^Lobo contra / });
     await expect(combate).toBeVisible();
-    await expect(page.getByText("Lucha el modelo #1 «el bueno».")).toBeVisible();
+    await expect(page.getByText("Lucha el modelo #2 «el nuevo».")).toBeVisible();
     await expect(combate.getByText(/^Turno [1-9]\d* de \d+$/)).toBeVisible({ timeout: 5_000 });
     await expect(avisoDe(page)).toHaveCount(0);
 

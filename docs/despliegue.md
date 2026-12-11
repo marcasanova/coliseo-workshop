@@ -17,6 +17,7 @@
 - Se crea en **Sitios web → Web Apps**, conectada al repo de GitHub, rama `main`.
 - Ajustes de compilación: preajuste **Otro**, Node **22.x**, tiempo de ejecución **Node.js**, directorio raíz `/`, gestor de paquetes **pnpm**, comando de compilación `pnpm run build`, directorio de salida vacío y archivo de entrada **`server.js`**.
 - Hostinger no ejecuta un comando de arranque: lanza con Node el archivo de entrada. `server.js` (raíz del repo) arranca la web compilada de `apps/web` en el puerto de la variable `PORT`; sin ella, en el 3100. En local, `pnpm start` hace lo mismo.
+- La web se compila con **Webpack** (`next build --webpack`), no con Turbopack: los servidores de Hostinger tienen una glibc antigua, el compilador nativo de Next no carga y Turbopack no funciona sin él. Con Webpack, Next usa su compilador en WebAssembly. Para probarlo en local igual que allí: `NEXT_TEST_WASM=1 pnpm build`. `pnpm dev` sigue con Turbopack. Por lo mismo, la configuración es `next.config.mjs` y no `.ts`.
 - Las variables `NEXT_PUBLIC_…` se meten en el código del navegador **al compilar**: tienen que estar puestas antes del despliegue, y si cambian hay que redesplegar.
 - Si el monorepo da problemas en Hostinger, usar `output: "standalone"` de Next.js y desplegar solo la carpeta generada.
 - Dominio: subdominio del taller (p. ej. `coliseo.<vuestro-dominio>`) con **HTTPS** (certificado de Hostinger).

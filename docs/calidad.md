@@ -48,7 +48,7 @@
 
 Cómo están hechos los del navegador (`apps/web/e2e`, `pnpm test:e2e`):
 
-- Playwright con Chromium contra la web compilada (`next build` + `next start` en el puerto 3210) y la Supabase local. Usan una contraseña de admin y un `SESSION_SECRET` de prueba, no los de `.env.local`.
+- Playwright con Chromium contra la web compilada (`next build --webpack`, como en producción, + `next start` en el puerto 3210) y la Supabase local. Usan una contraseña de admin y un `SESSION_SECRET` de prueba, no los de `.env.local`.
 - **Borran los datos locales** (cada test empieza reiniciando el taller) y se niegan a correr si la URL de Supabase no es local.
 - Van de uno en uno, porque comparten la base de datos.
 - `datos.spec.ts` comprueba que la web publica el CSV de combates sin pedir sesión.

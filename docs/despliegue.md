@@ -37,7 +37,7 @@ Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. 
 ## 4. Supabase
 
 - Proyecto nuevo en la región UE.
-- `supabase db push` para aplicar `supabase/migrations/` (tablas, RLS y publicación Realtime de `torneo_estado`).
+- `pnpm supabase link <ref-del-proyecto>` y después `pnpm supabase db push --remote` para aplicar `supabase/migrations/` (tablas, RLS, publicación Realtime de `torneo_estado` y bucket `privado`). Sin `--remote`, esta versión de la CLI apunta a la base local. Con `--dry-run` enseña lo que aplicaría sin tocar nada.
 - Bucket privado `privado` con `test_oculto.csv` (cómo se sube: ver «El test oculto», más abajo).
 - Las claves son las nuevas de Supabase: **publishable** y **secret**. Las antiguas `anon` y `service_role` no se usan.
 - En proyectos nuevos las tablas no son accesibles por la API hasta que una migración les da permiso con `grant`. `supabase/config.jsonc` lo replica en local (`auto_expose_new_tables: false`).

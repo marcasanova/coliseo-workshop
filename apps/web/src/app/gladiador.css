@@ -166,19 +166,28 @@
 .gladiador--lanza.personaje--atacar { --arma-desliza: 76px; }
 .gladiador--tridente.personaje--atacar { --arma-desliza: 70px; }
 
-/* Fuerte: arma levantada por detrás de la cabeza, cuerpo echado atrás */
+/*
+ * Fuerte: golpe por arriba, en el instante en que el arma baja. El brazo, alzado y estirado
+ * delante; el arma, cayendo en diagonal; el cuerpo, volcado sobre la pierna de delante.
+ * Al venir del reposo (arma arriba), la transición dibuja el arco por encima de la cabeza.
+ */
 .gladiador.personaje--fuerte {
-  --arriba-x: -6px;
-  --arriba-giro: -14deg;
-  --cabeza-giro: -6deg;
-  --pierna-delante: -14deg;
-  --brazo-arma: -200deg;
-  --arma: 164deg;
-  --brazo-escudo: 22deg;
+  --arriba-x: 12px;
+  --arriba-y: 8px;
+  --arriba-giro: 14deg;
+  --cabeza-giro: 4deg;
+  --pierna-delante: -26deg;
+  --pierna-atras: 18deg;
+  --brazo-arma: -75deg;
+  --arma: 200deg;
+  --brazo-escudo: 30deg;
+  --red-escala: 0.85;
+  /* Cómo coge el arma al cargar el golpe, detrás de la cabeza (ver la animación de abajo). */
+  --arma-carga: 164deg;
 }
-.gladiador--hacha.personaje--fuerte { --arma: 180deg; }
-.gladiador--lanza.personaje--fuerte { --arma: -86deg; --arma-desliza: 20px; }
-.gladiador--tridente.personaje--fuerte { --arma: -86deg; --red-escala: 0.85; }
+.gladiador--hacha.personaje--fuerte { --arma: 190deg; --arma-carga: 180deg; }
+.gladiador--lanza.personaje--fuerte,
+.gladiador--tridente.personaje--fuerte { --arma: 186deg; --arma-desliza: 6px; --arma-carga: 274deg; }
 
 /* Defender: agachado detrás del escudo */
 .gladiador.personaje--defender {
@@ -192,24 +201,33 @@
   --red-escala: 1.1;
 }
 .gladiador--lanza.personaje--defender { --arma-desliza: -34px; }
-.gladiador--tridente.personaje--defender { --arma: 50deg; }
+/* El tridente cruzado delante hace de escudo; la red, recogida y colgando a un lado. */
+.gladiador--tridente.personaje--defender {
+  --brazo-arma: -34deg;
+  --arma: 44deg;
+  --arma-desliza: -26px;
+  --brazo-escudo: -30deg;
+  --red-escala: 0.7;
+  --red-giro: 12deg;
+}
 
 /* KO: tumbado boca arriba */
 svg.gladiador.personaje--ko.personaje {
   --arriba-x: 0px;
   --arriba-y: 0px;
   --arriba-giro: 0deg;
-  --cabeza-giro: 0deg;
-  --pierna-delante: 0deg;
-  --pierna-atras: 0deg;
+  --cabeza-giro: 10deg;
+  /* Las piernas, al aire y abiertas, como en los tebeos. */
+  --pierna-delante: -64deg;
+  --pierna-atras: -26deg;
   --brazo-arma: 30deg;
   --arma: -30deg;
   --arma-desliza: 0px;
-  --brazo-escudo: 0deg;
+  --brazo-escudo: -35deg;
   --red-escala: 0.5;
   --red-giro: 90deg;
   --figura-x: 160px;
-  --figura-y: -70px;
+  --figura-y: -46px;
   --figura-giro: -90deg;
   --sombra-x: 30px;
   --sombra-ancho: 1.8;
@@ -228,6 +246,10 @@ svg.gladiador.personaje--ko.personaje {
   --cabeza-x: 0px;
   --cabeza-y: 0px;
   --cabeza-volteo: 1;
+  /* Las zarpas giran sobre el extremo de la pata: muñecas y tobillos. */
+  --mano: 0deg;
+  --mano-lejos: 0deg;
+  --pie-leon: 0deg;
 }
 .leon .leon__torso { transform: translate(var(--torso-x), var(--torso-y)) rotate(var(--torso-giro)); }
 .leon .leon__cabeza {
@@ -237,6 +259,9 @@ svg.gladiador.personaje--ko.personaje {
 .leon .leon__pata-lejos { transform: rotate(var(--pata-lejos)); }
 .leon .leon__trasera { transform: translateY(var(--trasera-y)) rotate(var(--trasera)); }
 .leon .leon__cola { transform: rotate(var(--cola)); }
+.leon .leon__mano { transform: rotate(var(--mano)); }
+.leon .leon__mano-lejos { transform: rotate(var(--mano-lejos)); }
+.leon .leon__pie { transform: rotate(var(--pie-leon)); }
 .leon .leon__zarpazo { opacity: 0; }
 
 /* Atacar: zarpazo */
@@ -253,17 +278,21 @@ svg.gladiador.personaje--ko.personaje {
   --torso-giro: -32deg;
   --pata: -98deg;
   --pata-lejos: -78deg;
+  --mano: 64deg;
+  --mano-lejos: 54deg;
   --cabeza-giro: -14deg;
   --cola: 35deg;
 }
 
-/* Defender: agazapado */
+/* Defender: agazapado, con las manos planas en el suelo */
 .leon.personaje--defender {
   --torso-x: -6px;
   --torso-y: 12px;
   --torso-giro: 6deg;
   --pata: -57deg;
   --pata-lejos: -48deg;
+  --mano: 50deg;
+  --mano-lejos: 42deg;
   --cabeza-giro: 14deg;
 }
 
@@ -274,6 +303,9 @@ svg.leon.personaje--ko.personaje {
   --torso-giro: 0deg;
   --pata: -35deg;
   --pata-lejos: 10deg;
+  --mano: 58deg;
+  --mano-lejos: 48deg;
+  --pie-leon: 52deg;
   --trasera-y: 0px;
   --trasera: 45deg;
   --cola: -150deg;
@@ -328,6 +360,48 @@ svg.leon.personaje--ko.personaje .leon__zarpazo { opacity: 0; }
 .personaje .efecto-estrella--3 { transform: translate(16px, -8px); animation-delay: -0.8s; }
 
 .leon.personaje--atacar .leon__zarpazo { animation: leon-zarpazo 250ms ease-out; }
+
+/*
+ * El golpe fuerte del gladiador en dos tiempos, al compás del «mazazo» de la figura
+ * (globals.css): carga el arma detrás de la cabeza y la deja caer por encima hasta la pose
+ * final. Dos animaciones iguales para que se repita aunque golpee fuerte dos turnos seguidos.
+ * Las variables registradas se interpolan; sin @property, saltan y las suaviza la transición.
+ */
+@property --arriba-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --arriba-giro { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --cabeza-giro { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --brazo-arma { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --arma { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --brazo-escudo { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+
+.golpe-fuerte.golpe-par .gladiador { animation: gladiador-golpe-fuerte-par 640ms; }
+.golpe-fuerte.golpe-impar .gladiador { animation: gladiador-golpe-fuerte-impar 640ms; }
+
+@keyframes gladiador-golpe-fuerte-par {
+  0%,
+  30% {
+    --arriba-x: -6px;
+    --arriba-giro: -14deg;
+    --cabeza-giro: -6deg;
+    --brazo-arma: -200deg;
+    --arma: var(--arma-carga);
+    --brazo-escudo: 22deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+}
+
+@keyframes gladiador-golpe-fuerte-impar {
+  0%,
+  30% {
+    --arriba-x: -6px;
+    --arriba-giro: -14deg;
+    --cabeza-giro: -6deg;
+    --brazo-arma: -200deg;
+    --arma: var(--arma-carga);
+    --brazo-escudo: 22deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+}
 
 @keyframes personaje-respirar {
   50% { transform: translateY(var(--respiro)); }

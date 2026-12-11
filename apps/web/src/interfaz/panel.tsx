@@ -59,8 +59,9 @@ function Notebook({ url }: { url: string | null }) {
 
 function PasoDelPanel({ paso, notebookUrl }: { paso: Paso; notebookUrl: string | null }) {
   const marca = paso.hecho ? "✅" : paso.abierto ? "▶️" : "🔒";
+  const clase = ["paso", !paso.abierto && "paso-cerrado", paso.hecho && "paso-hecho"].filter(Boolean).join(" ");
   return (
-    <li className={paso.abierto ? "paso" : "paso paso-cerrado"}>
+    <li className={clase}>
       <h2>
         <span aria-hidden="true">{marca} </span>
         {paso.abierto && paso.enlace ? <Link href={paso.enlace}>{paso.titulo}</Link> : paso.titulo}

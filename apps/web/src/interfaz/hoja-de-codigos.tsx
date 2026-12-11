@@ -26,7 +26,7 @@ export function HojaDeCodigos() {
   const sinCodigo = equipos.filter((equipo) => !codigos[equipo.id]);
 
   return (
-    <main>
+    <main className="admin">
       <h1 className="no-imprimir">Hoja de códigos</h1>
       {cargando && <p>Cargando…</p>}
       {error && (

@@ -30,7 +30,7 @@ function ListaDeMedallas({ medallas }: { medallas: Medallas }) {
     <ul aria-label="Medallas" className="medallas">
       {BOTS.map((bot) => (
         <li key={bot} className={medallas[bot] ? "ganada" : undefined}>
-          {medallas[bot] ? "🏅" : "⬜"} {NOMBRE_BOT[bot]}
+          <span className="medalla-marca">{medallas[bot] ? "🏅" : "⬜"}</span> {NOMBRE_BOT[bot]}
         </li>
       ))}
     </ul>

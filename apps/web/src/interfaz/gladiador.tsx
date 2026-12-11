@@ -1096,7 +1096,9 @@ export function Leon(estado: EstadoDePersonaje): JSX.Element {
               className="f-pelaje-osc"
               d="M 108 222 C 110 210 134 208 140 222 C 144 236 136 250 136 274 L 116 274 C 116 256 106 240 108 222 Z"
             />
-            <Zarpa x={128} y={280} ancho={19} clase="f-pelaje-osc" />
+            <Pivote x={128} y={272} clase="mueve leon__pie">
+              <Zarpa x={128} y={280} ancho={19} clase="f-pelaje-osc" />
+            </Pivote>
           </Pivote>
           <TorsoDeLeon>
             <Pivote x={LEON_HOMBRO_LEJOS.x} y={LEON_HOMBRO_LEJOS.y} clase="mueve leon__pata-lejos">
@@ -1104,7 +1106,9 @@ export function Leon(estado: EstadoDePersonaje): JSX.Element {
                 className="f-pelaje-osc"
                 d="M 190 198 C 191 186 221 186 220 200 C 220 220 212 234 212 250 C 212 260 216 266 218 274 L 196 274 C 197 264 198 256 196 248 C 193 232 190 220 190 198 Z"
               />
-              <Zarpa x={210} y={280} ancho={19} clase="f-pelaje-osc" />
+              <Pivote x={207} y={272} clase="mueve leon__mano-lejos">
+                <Zarpa x={210} y={280} ancho={19} clase="f-pelaje-osc" />
+              </Pivote>
             </Pivote>
             <Forma
               d="M 62 204 C 58 176 82 160 114 162 C 138 164 154 158 176 152 C 204 146 222 168 220 198 C 218 224 204 240 184 243 C 164 246 150 236 132 238 C 112 240 96 247 82 238 C 68 230 64 218 62 204 Z"
@@ -1127,7 +1131,9 @@ export function Leon(estado: EstadoDePersonaje): JSX.Element {
               d="M 66 206 C 62 178 90 166 114 174 C 136 182 140 210 130 230 C 125 240 122 254 120 274 L 92 274 C 92 258 94 248 90 240 C 74 234 68 222 66 206 Z"
             />
             <path className="fino" d="M 80 194 C 90 182 108 182 118 192" />
-            <Zarpa x={104} y={280} ancho={23} clase="f-pelaje" />
+            <Pivote x={106} y={272} clase="mueve leon__pie">
+              <Zarpa x={104} y={280} ancho={23} clase="f-pelaje" />
+            </Pivote>
           </Pivote>
           <TorsoDeLeon>
             <Pivote x={LEON_HOMBRO.x} y={LEON_HOMBRO.y} clase="mueve leon__pata">
@@ -1135,7 +1141,9 @@ export function Leon(estado: EstadoDePersonaje): JSX.Element {
                 className="f-pelaje"
                 d="M 172 200 C 170 182 210 180 210 200 C 212 222 202 236 202 250 C 202 260 206 266 206 274 L 178 274 C 180 266 181 258 179 250 C 175 234 172 220 172 200 Z"
               />
-              <Zarpa x={196} y={280} ancho={23} clase="f-pelaje" garras />
+              <Pivote x={192} y={272} clase="mueve leon__mano">
+                <Zarpa x={196} y={280} ancho={23} clase="f-pelaje" garras />
+              </Pivote>
             </Pivote>
             <g className="leon__zarpazo">
               <path className="zarpazo" d="M 270 184 Q 288 212 274 246 M 284 190 Q 300 216 288 248 M 256 192 Q 272 216 262 242" />

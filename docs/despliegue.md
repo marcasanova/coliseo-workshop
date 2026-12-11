@@ -14,7 +14,7 @@
 
 ## 2. Hostinger (Node.js)
 
-- Node 22 LTS. Comando de build: `pnpm install --frozen-lockfile && pnpm --filter web build`. Arranque: `pnpm --filter web start`.
+- Node 22 LTS. Comando de build: `pnpm install --frozen-lockfile && pnpm --filter web build`. Arranque: `pnpm start` (desde la raíz) o `pnpm --filter web start`. Escucha en el puerto de la variable `PORT`; sin ella, en el 3100.
 - Si el monorepo da problemas en Hostinger, usar `output: "standalone"` de Next.js y desplegar solo la carpeta generada.
 - Dominio: subdominio del taller (p. ej. `coliseo.<vuestro-dominio>`) con **HTTPS** (certificado de Hostinger).
 - El despliegue se hace cuando todo funciona en local, **como muy tarde el 14/12**, para que el ensayo del 15/12 sea en producción. Riesgo asumido: los problemas del hosting se descubren tarde.

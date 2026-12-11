@@ -55,7 +55,7 @@ export function CabeceraDeEquipo({ nombre }: { nombre: string }) {
 /** Cabecera del panel de admin. */
 export function CabeceraDeAdmin() {
   return (
-    <header className="cabecera no-imprimir">
+    <header className="cabecera admin no-imprimir">
       <strong>Coliseo · Admin</strong>
       <nav aria-label="Páginas de admin">
         <Pagina href="/admin">Panel</Pagina>

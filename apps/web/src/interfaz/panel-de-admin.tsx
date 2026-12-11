@@ -29,7 +29,7 @@ function Taller({ torneo, ocupado, hacer }: { torneo: DatosDelTorneo; ocupado: b
   const anterior = faseAnterior(torneo.fase);
 
   return (
-    <section>
+    <section className="taller">
       <h2>Taller</h2>
       <p>
         Fase: <strong>{torneo.nombreFase}</strong>
@@ -58,6 +58,7 @@ function Taller({ torneo, ocupado, hacer }: { torneo: DatosDelTorneo; ocupado: b
         <p>
           <button
             type="button"
+            className="boton-secundario"
             disabled={ocupado}
             onClick={() =>
               hacer("/api/admin/fase", { metodo: "PUT", cuerpo: { fase: anterior } }, preguntaDeVuelta(anterior))
@@ -75,39 +76,41 @@ function Taller({ torneo, ocupado, hacer }: { torneo: DatosDelTorneo; ocupado: b
 
 function TablaDeGladiadores({ gladiadores }: { gladiadores: readonly GladiadorDelTorneo[] }) {
   return (
-    <table aria-label="Gladiadores">
-      <thead>
-        <tr>
-          <th>Gladiador</th>
-          <th>Equipo</th>
-          <th>Arma y armadura</th>
-          <th>{STATS.map((stat) => NOMBRE_STAT[stat]).join(" / ")}</th>
-          <th>Modelo</th>
-          <th>Avisos</th>
-        </tr>
-      </thead>
-      <tbody>
-        {gladiadores.map((gladiador) => (
-          <tr key={gladiador.equipoId}>
-            <td>{gladiador.nombre}</td>
-            <td>{gladiador.equipo}</td>
-            <td>
-              {NOMBRE_ARMA[gladiador.arma]}, {NOMBRE_ARMADURA[gladiador.armadura].toLowerCase()}
-            </td>
-            <td>{STATS.map((stat) => gladiador.stats[stat]).join(" / ")}</td>
-            <td>
-              {gladiador.modelo.numero === null ? "" : `#${gladiador.modelo.numero} `}
-              {gladiador.modelo.nombre}
-            </td>
-            <td>
-              {[gladiador.modeloPorDefecto ? "Modelo de reserva" : "", gladiador.forjaPorDefecto ? "Forja por defecto" : ""]
-                .filter(Boolean)
-                .join(" · ")}
-            </td>
+    <div className="tabla">
+      <table aria-label="Gladiadores">
+        <thead>
+          <tr>
+            <th>Gladiador</th>
+            <th>Equipo</th>
+            <th>Arma y armadura</th>
+            <th>{STATS.map((stat) => NOMBRE_STAT[stat]).join(" / ")}</th>
+            <th>Modelo</th>
+            <th>Avisos</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {gladiadores.map((gladiador) => (
+            <tr key={gladiador.equipoId}>
+              <td>{gladiador.nombre}</td>
+              <td>{gladiador.equipo}</td>
+              <td>
+                {NOMBRE_ARMA[gladiador.arma]}, {NOMBRE_ARMADURA[gladiador.armadura].toLowerCase()}
+              </td>
+              <td>{STATS.map((stat) => gladiador.stats[stat]).join(" / ")}</td>
+              <td>
+                {gladiador.modelo.numero === null ? "" : `#${gladiador.modelo.numero} `}
+                {gladiador.modelo.nombre}
+              </td>
+              <td>
+                {[gladiador.modeloPorDefecto ? "Modelo de reserva" : "", gladiador.forjaPorDefecto ? "Forja por defecto" : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -218,50 +221,52 @@ function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }
       {equipos.length === 0 ? (
         <p>Todavía no hay equipos.</p>
       ) : (
-        <table aria-label="Equipos">
-          <thead>
-            <tr>
-              <th>Equipo</th>
-              <th>Código</th>
-              <th className="numero">Modelos</th>
-              <th>Modelo activo</th>
-              <th>Gladiador</th>
-              <th className="numero">Sparring</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {equipos.map((equipo) => (
-              <tr key={equipo.id}>
-                <td>{equipo.nombre}</td>
-                <td>{codigos[equipo.id] ? <code>{codigos[equipo.id]}</code> : "—"}</td>
-                <td className="numero">{equipo.modelos}</td>
-                <td>{equipo.modeloActivo ? `#${equipo.modeloActivo.numero} ${equipo.modeloActivo.nombre}` : "—"}</td>
-                <td>{equipo.forja ? `${equipo.forja.nombre} (${equipo.forja.arma}, ${equipo.forja.armadura})` : "—"}</td>
-                <td className="numero">{equipo.combatesDeSparring}</td>
-                <td>
-                  <button
-                    type="button"
-                    disabled={ocupado}
-                    onClick={() => alPedirCodigo(equipo)}
-                    aria-label={`Código nuevo para ${equipo.nombre}`}
-                  >
-                    Código nuevo
-                  </button>{" "}
-                  <button
-                    type="button"
-                    className="boton-peligro"
-                    disabled={ocupado}
-                    onClick={() => alBorrar(equipo)}
-                    aria-label={`Borrar el equipo ${equipo.nombre}`}
-                  >
-                    Borrar
-                  </button>
-                </td>
+        <div className="tabla">
+          <table aria-label="Equipos">
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                <th>Código</th>
+                <th className="numero">Modelos</th>
+                <th>Modelo activo</th>
+                <th>Gladiador</th>
+                <th className="numero">Sparring</th>
+                <th>Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {equipos.map((equipo) => (
+                <tr key={equipo.id}>
+                  <td>{equipo.nombre}</td>
+                  <td>{codigos[equipo.id] ? <code>{codigos[equipo.id]}</code> : "—"}</td>
+                  <td className="numero">{equipo.modelos}</td>
+                  <td>{equipo.modeloActivo ? `#${equipo.modeloActivo.numero} ${equipo.modeloActivo.nombre}` : "—"}</td>
+                  <td>{equipo.forja ? `${equipo.forja.nombre} (${equipo.forja.arma}, ${equipo.forja.armadura})` : "—"}</td>
+                  <td className="numero">{equipo.combatesDeSparring}</td>
+                  <td>
+                    <button
+                      type="button"
+                      disabled={ocupado}
+                      onClick={() => alPedirCodigo(equipo)}
+                      aria-label={`Código nuevo para ${equipo.nombre}`}
+                    >
+                      Código nuevo
+                    </button>{" "}
+                    <button
+                      type="button"
+                      className="boton-peligro"
+                      disabled={ocupado}
+                      onClick={() => alBorrar(equipo)}
+                      aria-label={`Borrar el equipo ${equipo.nombre}`}
+                    >
+                      Borrar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="flojo">
         Los códigos solo se ven al crearlos: este navegador los apunta para la hoja de códigos. Si un equipo pierde el
@@ -288,32 +293,34 @@ function Modelos({
       {modelos.length === 0 ? (
         <p>Todavía no ha llegado ningún modelo.</p>
       ) : (
-        <table aria-label="Modelos">
-          <thead>
-            <tr>
-              <th>Equipo</th>
-              <th>N.º</th>
-              <th>Nombre</th>
-              <th>Algoritmo</th>
-              <th className="numero">Acierto en el notebook</th>
-              <th className="numero">Nota en el test oculto</th>
-              <th>Activo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {modelos.map((modelo) => (
-              <tr key={modelo.id}>
-                <td>{modelo.equipo}</td>
-                <td>#{modelo.numero}</td>
-                <td>{modelo.nombre}</td>
-                <td>{modelo.nombreAlgoritmo}</td>
-                <td className="numero">{nota(modelo.aciertoNotebook)}</td>
-                <td className="numero">{nota(modelo.notaTestOculto)}</td>
-                <td>{modelo.activo ? "✅" : ""}</td>
+        <div className="tabla">
+          <table aria-label="Modelos">
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                <th>N.º</th>
+                <th>Nombre</th>
+                <th>Algoritmo</th>
+                <th className="numero">Acierto en el notebook</th>
+                <th className="numero">Nota en el test oculto</th>
+                <th>Activo</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {modelos.map((modelo) => (
+                <tr key={modelo.id}>
+                  <td>{modelo.equipo}</td>
+                  <td>#{modelo.numero}</td>
+                  <td>{modelo.nombre}</td>
+                  <td>{modelo.nombreAlgoritmo}</td>
+                  <td className="numero">{nota(modelo.aciertoNotebook)}</td>
+                  <td className="numero">{nota(modelo.notaTestOculto)}</td>
+                  <td>{modelo.activo ? "✅" : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p>
         <button type="button" disabled={ocupado} onClick={alRecalcular}>
@@ -392,7 +399,7 @@ export function PanelDeAdmin() {
   const error = torneo.error ?? equipos.error ?? modelos.error;
 
   return (
-    <main>
+    <main className="admin">
       <h1>Panel de admin</h1>
       {torneo.cargando && <p>Cargando…</p>}
       {error && (

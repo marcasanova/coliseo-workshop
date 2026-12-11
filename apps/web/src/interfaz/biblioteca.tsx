@@ -108,31 +108,33 @@ export function Biblioteca() {
       )}
       {modelos.length > 0 && (
         <>
-          <table>
-            <thead>
-              <tr>
-                <th>N.º</th>
-                <th>Nombre</th>
-                <th>Algoritmo</th>
-                <th>Hora</th>
-                <th className="numero">Acierto en el notebook</th>
-                <th className="numero">Nota en el test oculto</th>
-                <th>Activo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {modelos.map((modelo) => (
-                <FilaDeModelo
-                  key={modelo.id}
-                  modelo={modelo}
-                  puedeCambiar={puedeCambiar}
-                  ocupado={enCurso}
-                  alRenombrar={renombrar}
-                  alActivar={activar}
-                />
-              ))}
-            </tbody>
-          </table>
+          <div className="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th>N.º</th>
+                  <th>Nombre</th>
+                  <th>Algoritmo</th>
+                  <th>Hora</th>
+                  <th className="numero">Acierto en el notebook</th>
+                  <th className="numero">Nota en el test oculto</th>
+                  <th>Activo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {modelos.map((modelo) => (
+                  <FilaDeModelo
+                    key={modelo.id}
+                    modelo={modelo}
+                    puedeCambiar={puedeCambiar}
+                    ocupado={enCurso}
+                    alRenombrar={renombrar}
+                    alActivar={activar}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="flojo">
             El modelo activo es el que lucha en el sparring y el que se llevará al torneo cuando se cierre el
             mercado.

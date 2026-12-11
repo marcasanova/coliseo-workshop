@@ -30,38 +30,40 @@ export function Clasificacion({ ronda, gladiadores, miEquipoId }: PropsDeClasifi
 
   return (
     <>
-      <table aria-label="Clasificación">
-        <thead>
-          <tr>
-            <th className="numero">Puesto</th>
-            <th>Gladiador</th>
-            <th>Equipo</th>
-            <th className="numero">Puntos</th>
-            <th className="numero">V</th>
-            <th className="numero">E</th>
-            <th className="numero">D</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ronda.clasificacion.map((fila, posicion) => {
-            const clases = [
-              fila.equipoId === miEquipoId ? "mio" : "",
-              plazas !== null && posicion < plazas ? "pasa" : "",
-            ].filter(Boolean);
-            return (
-              <tr key={fila.equipoId} className={clases.join(" ") || undefined}>
-                <td className="numero">{posicion + 1}</td>
-                <td>{busca.nombre(fila.equipoId)}</td>
-                <td>{busca.equipo(fila.equipoId)}</td>
-                <td className="numero">{fila.puntos}</td>
-                <td className="numero">{fila.victorias}</td>
-                <td className="numero">{fila.empates}</td>
-                <td className="numero">{fila.derrotas}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="tabla">
+        <table aria-label="Clasificación">
+          <thead>
+            <tr>
+              <th className="numero">Puesto</th>
+              <th>Gladiador</th>
+              <th>Equipo</th>
+              <th className="numero">Puntos</th>
+              <th className="numero">V</th>
+              <th className="numero">E</th>
+              <th className="numero">D</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ronda.clasificacion.map((fila, posicion) => {
+              const clases = [
+                fila.equipoId === miEquipoId ? "mio" : "",
+                plazas !== null && posicion < plazas ? "pasa" : "",
+              ].filter(Boolean);
+              return (
+                <tr key={fila.equipoId} className={clases.join(" ") || undefined}>
+                  <td className="numero">{posicion + 1}</td>
+                  <td>{busca.nombre(fila.equipoId)}</td>
+                  <td>{busca.equipo(fila.equipoId)}</td>
+                  <td className="numero">{fila.puntos}</td>
+                  <td className="numero">{fila.victorias}</td>
+                  <td className="numero">{fila.empates}</td>
+                  <td className="numero">{fila.derrotas}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <p className="flojo">
         {plazas === null ? "Quien acabe primero gana el torneo." : `Pasan a la siguiente ronda los ${plazas} primeros.`}
       </p>

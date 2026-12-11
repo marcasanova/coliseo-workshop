@@ -51,17 +51,20 @@ Toda la web sigue una sola estética: **cómic humorístico franco-belga en 2D**
 | Pieza | Dónde | Qué es |
 |---|---|---|
 | Sistema visual | `apps/web/src/app/globals.css` | Colores, viñetas de papel, tablón de madera de la cabecera, cartelas rojas (subtítulos), bocadillos (avisos), botones que se hunden, tablas con cabecera de pergamino, la escena del combate, la arena y la hoja de códigos |
-| Letras | `@fontsource/luckiest-guy` (rótulos) y `@fontsource/comic-neue` (texto) | Se sirven desde la propia web: no se pide nada a otros servidores |
-| Personajes | `interfaz/gladiador.tsx` + `app/gladiador.css` | `Gladiador` y `Leon`, dibujados en SVG a mano. El gladiador cambia con el arma (4), la armadura (3) y los dos colores del equipo (penacho y túnica). Poses: reposo, atacar, fuerte y defender. Estados: KO, golpeado, furia y cansado |
+| Letras | `app/fuentes.ts`, con los archivos de `@fontsource/luckiest-guy` (rótulos) y `@fontsource/comic-neue` (texto) | `next/font/local` les pone hash, precarga el rótulo y el texto en negrita y genera una letra de respaldo con las medidas ajustadas (la página no salta al llegar la buena). Del alfabeto latino extendido y de la Comic Neue normal solo se descargan si una página los usa. Se sirven desde la propia web: no se pide nada a otros servidores |
+| Personajes | `interfaz/gladiador.tsx` + `app/gladiador.css` | `Gladiador` y `Leon`, dibujados en SVG a mano. El gladiador cambia con el arma (4), la armadura (3) y los dos colores del equipo (penacho y túnica). Poses: reposo, atacar, fuerte (carga el arma detrás de la cabeza y la deja caer por encima) y defender. Estados: KO, golpeado, furia y cansado. Las zarpas del león giran sobre el extremo de la pata |
 | Quién es quién | `interfaz/personaje.tsx` | `Personaje` pinta un gladiador o el león a partir de un `Aspecto` (el de una forja, el de un bot de sparring o el del león) |
-| Fondos | `apps/web/public/arte/` | `arena.jpg` (la arena por dentro: fondo de los combates) y `ciudad.jpg` (la ciudad con el coliseo: fondo de todas las páginas). Ilustraciones generadas para este proyecto |
+| Fondos | `apps/web/src/app/arte/` | `arena` (la arena por dentro: fondo de los combates, la vitrina de la forja y la entrada) y `ciudad` (la ciudad con el coliseo: fondo de todas las páginas), cada una en AVIF, WebP y JPG. `globals.css` las enlaza con `image-set()` y el navegador elige el formato que entiende. Ilustraciones generadas para este proyecto; cómo regenerar los formatos, en `docs/despliegue.md` |
 
 Reglas que hay que respetar al tocarlo:
 
 - **Los dibujos son un adorno** (`aria-hidden`). Todo lo que pasa en un combate se sigue contando con texto (vida, acción, probabilidad, fatiga, furia, KO), y los tests miran ese texto, no el dibujo.
 - **La lógica no depende del aspecto.** `Combate` recibe un `aspecto` opcional para cada lado; el reproductor (`reproductor.ts`) no sabe nada de dibujos.
-- **En la arena manda que se lea desde el fondo del aula.** Los duelos se reparten en columnas según cuántos haya (atributo `data-duelos`) y la escena crece hasta llenar la pantalla sin tener que bajar.
+- **En la arena manda que se lea desde el fondo del aula.** Los duelos se reparten en filas y columnas según cuántos haya (atributo `data-duelos`: 1, 2 y 3 en una fila; 4 en 2×2; 5-6 en 3×2; 7-8 en 4×2). Cada escena sale del espacio que queda en la pantalla, entre 16:9 y 5:4, de modo que todo cabe sin bajar (comprobado en 1920×1080 y 1280×800). Nombres, vida y acción van más grandes que en el portátil. Con 4 duelos o más, el narrador de cada duelo se oculta a la vista (sigue para los lectores de pantalla) y lo cuentan los carteles de la escena.
+- **Lo que manda en cada pantalla, destacado; el resto, tranquilo.** Un solo botón principal (rojo) por pantalla; volver atrás va en `boton-secundario`. En el panel del equipo, los pasos hechos llevan el número en verde (`paso-hecho`); en el de admin, el taller va en su propia caja (`taller`).
+- Las tablas van dentro de una caja `.tabla`, que lleva el marco y se desliza de lado en el móvil (la tabla sigue siendo una tabla para los lectores de pantalla).
 - Las medidas de dentro de la escena del combate (letras, carteles, personajes) van en proporción a la escena (unidades `cqw`/`cqh`): el mismo combate sirve en el móvil, en el sparring y en el proyector.
+- El foco del teclado siempre se ve: anillo azul y, sobre la madera de la cabecera o el cielo de la arena, de tinta.
 - Con «reducir movimiento» activado en el sistema, no hay animaciones.
 - La hoja de códigos se imprime sin fondos.
 

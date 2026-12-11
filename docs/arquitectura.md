@@ -41,7 +41,7 @@ Un taller de ~90 min (16/12/2026) en el que equipos de alumnos de 1.º:
 | Motor de combate y evaluador de modelos | TypeScript puro, sin dependencias (`packages/motor`) | Marc |
 | Web (equipos, arena, admin) y API | Next.js (App Router) + TypeScript (`apps/web`) | Marc |
 | Base de datos y tiempo real | Supabase: Postgres, Realtime, Storage | Marc |
-| Generador del dataset | Node + TypeScript que importa el motor (`packages/dataset`) | Jordi |
+| Generador del dataset | Node + TypeScript que importa el motor (`packages/dataset`) | Marc (lo escribió Jordi) |
 | Notebook de Colab | Python (pandas, scikit-learn, matplotlib) (`notebook/`) | Jordi |
 | Visuales de la arena | Por decidir (con ayuda de herramientas de IA) | Marc |
 
@@ -67,7 +67,7 @@ coliseo-workshop/
 │   └── web/                 Next.js: páginas, route handlers, UI         (Marc)
 ├── packages/
 │   ├── motor/               reglas, simulación, evaluador, bots, torneo  (Marc)
-│   └── dataset/             generador del CSV y validaciones             (Jordi)
+│   └── dataset/             generador del CSV y validaciones             (Marc)
 ├── notebook/                fuente del notebook, código de ayuda, tests  (Jordi)
 ├── supabase/
 │   └── migrations/          esquema SQL y políticas RLS                  (Marc)
@@ -89,6 +89,8 @@ coliseo-workshop/
 | 13/12 | Sparring, admin, torneo, arena (animación) | Notebook completo y probado en Colab; subirlo al Drive |
 | 14/12 | Integración: notebook → API desplegada; e2e; despliegue en Hostinger | Integración y ajuste de valores *(ajustable)* con la validación |
 | 15/12 | Ensayo completo con un equipo de prueba y arreglos | Ensayo y arreglos |
+
+**Cambio del 10/12:** Marc lleva todo el repo, también el dataset (trampa, CSV público y test oculto); Jordi hace el notebook de Colab con el CSV ya generado. La tabla de arriba es el reparto inicial.
 
 **Dependencia crítica:** el generador del dataset necesita el motor. Mientras tanto, Jordi avanza en todo lo que solo depende de [contratos.md](contratos.md).
 

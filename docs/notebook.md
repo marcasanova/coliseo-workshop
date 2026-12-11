@@ -14,7 +14,7 @@ Los alumnos **no han programado nunca**. El notebook tiene que poder seguirse ej
 - Mostrar siempre el resultado: `head()`, tablas y gráficas tras cada transformación.
 - Huecos: **pocos y fáciles** (cambiar un nombre de columna, elegir un valor). Nunca escribir una función entera.
 - Invitar a usar **Gemini de Colab** para preguntar qué hace una celda.
-- Duración objetivo: **~35 min** (explorar 8, limpiar 15, entrenar 7, enviar 5).
+- Duración objetivo: **~39 min** (explorar 8, limpiar y descubrir la trampa 19, entrenar 7, enviar 5).
 
 ## 2. Reparto y ejecución
 
@@ -53,24 +53,40 @@ Primera celda de código, con el título «⚙️ Preparación: ejecuta esta cel
 - `pd.read_csv(URL)`, `df.shape`, `df.head()`.
 - Diccionario de columnas: qué significa cada una (tabla en Markdown).
 
-### 2. Explorar (6 min)
+### 2. Explorar (4 min)
 - `df.info()` y `df.isnull().sum()`: hay vacíos.
 - `df['mi_arma'].value_counts()`: «hacha» aparece escrita de varias formas.
 - `df.describe()`: vida de 250 %, fuerza 999.
-- `df.duplicated().sum()`: hay duplicados.
-- **Gráfica de la trampa**: % de victorias por arma con los datos tal cual → «parece que gana la hacha». Pregunta: «¿os fiaríais?».
+- `df.duplicated().sum()`: hay duplicados. **Sin relacionarlo todavía con nada**.
 
-### 3. Limpiar (15 min)
-Cada problema con su patrón explicación → ejemplo → celda → `comprobar()`:
-1. Duplicados (`drop_duplicates`).
-2. Texto (`str.strip().str.lower()`, quitar el punto).
-3. Valores imposibles (filtrar por rangos).
-4. Vacíos (rellenar con la mediana; eliminar las filas sin `accion_rival`).
-5. **Repetir la gráfica de victorias por arma** → la conclusión cambia. Pregunta: «¿qué arma elegiríais ahora en la forja?».
+### 3. Limpiar y descubrir la trampa (19 min)
+
+Empieza explicando **para qué se limpia** («si los datos mienten, el modelo aprende mentiras y elegimos mal en la forja»). Cada problema con su historia ([dataset.md §5](dataset.md#5-suciedad)) y su patrón explicación → ejemplo → celda → `comprobar()`.
+
+**La trampa no se anuncia.** El notebook nunca dice «trampa» ni avisa de que la gráfica va a cambiar: los alumnos tienen que darse cuenta y razonar por qué. Orden:
+
+1. **Texto** (`.str.strip().str.lower()` en las columnas de arma y armadura). Va primero para que la gráfica siguiente salga limpia y convenza.
+2. **«Una primera conclusión»**: gráfica de % de victorias por arma, presentada como un análisis normal. La hacha sale la primera. Celda: `ARMA_ELEGIDA = "___"  # ¿qué arma llevaríais a la arena?`. Se guarda.
+3. **Duplicados** (`drop_duplicates`). Justo antes, `df_antes = df.copy()` («guardamos una copia para comparar luego»).
+4. **Valores imposibles** (filtrar: vida 0–100, fuerza 0–40).
+5. **Vacíos** (rellenar con la mediana; eliminar las filas sin `accion_rival`).
+6. **«¿Seguís pensando lo mismo?»** (4 min): la misma gráfica, sin comentarios. Se recuerda su `ARMA_ELEGIDA`.
+   - Primero, **1 minuto para discutirlo en el grupo**: «¿Ha cambiado algo? ¿Por qué?».
+   - Después, `RESPUESTA = "_"` con 4 opciones y `comprobar("trampa", RESPUESTA)`:
+     - a) Al quitar los vacíos han desaparecido victorias de la hacha.
+     - b) Muchos de los combates repetidos los había ganado un gladiador con hacha, así que sus victorias contaban doble. ✅
+     - c) Al pasar el texto a minúsculas se han juntado varias armas.
+     - d) La hacha solo es buena contra el león.
+   - Si fallan, **pistas de menos a más**, sin dar la solución:
+     1. «¿Qué paso de la limpieza ha quitado más filas?»
+     2. «Investigad los combates repetidos»: celda con un hueco que filtra `df_antes[df_antes.duplicated()]` y cuenta el arma de los ganadores → la hacha domina.
+   - Al acertar, `comprobar` da la lección en una frase: «Los datos repetidos hacen que algo parezca más frecuente o mejor de lo que es. Antes de sacar conclusiones, limpia».
+   - Nosotros lo remarcamos en voz alta al final de la sección.
 
 ### 4. La etiqueta: qué tiene que predecir el modelo (3 min)
 - Explicación: el modelo tiene que adivinar qué hará el rival y responder con la acción que lo contrarresta.
 - `CONTRA = {...}` y `df['accion_ganadora'] = df['accion_rival'].map(CONTRA)`.
+- **Datos desbalanceados**: `df['accion_ganadora'].value_counts(normalize=True)` → «si nuestro modelo dijera siempre la más común, ya acertaría un X %». Ese es **el listón a superar**, no el 33 %.
 - Por qué **no** se usan `accion_rival`, `mi_accion` ni `resultado_combate` como entradas (se conocen **después** del turno: sería hacer trampa y en la arena no existen).
 
 ### 5. Preparar las entradas (2 min)
@@ -83,7 +99,7 @@ Cada problema con su patrón explicación → ejemplo → celda → `comprobar()
 - `modelo = entrenar(ALGORITMO, max_depth=6, n_estimators=30)`.
 
 ### 7. ¿Es bueno mi gladiador? (5 min)
-- `mostrar_metricas(...)`: acierto frente al 33 % del azar, matriz de confusión explicada («¿en qué acciones se equivoca?») e importancia de variables («¿en qué se fija?»).
+- `mostrar_metricas(...)`: acierto frente al 33 % del azar y frente al listón de la sección 4 (decir siempre la acción más común), matriz de confusión explicada («¿en qué acciones se equivoca?») e importancia de variables («¿en qué se fija?»).
 - Si es un árbol pequeño, dibujarlo (`plot_tree`).
 - `historial` para comparar intentos. Invitación a probar otro algoritmo o parámetros.
 
@@ -93,7 +109,8 @@ Cada problema con su patrón explicación → ejemplo → celda → `comprobar()
 
 ## 5. `comprobar()`
 
-- Un identificador por paso (`"duplicados"`, `"texto"`, `"imposibles"`, `"vacios"`, `"etiqueta"`, `"entradas"`, `"modelo"`).
+- Un identificador por paso (`"duplicados"`, `"texto"`, `"imposibles"`, `"vacios"`, `"trampa"`, `"etiqueta"`, `"entradas"`, `"modelo"`).
+- `"trampa"` es distinto: comprueba una respuesta de opción múltiple y, si falla, da la siguiente pista (sección 3.6).
 - Compara con lo esperado sin revelar la solución: p. ej. «❌ Aún quedan 312 filas duplicadas. Pista: mira el método `drop_duplicates()`».
 - Nunca lanza errores en rojo: siempre un mensaje en castellano.
 

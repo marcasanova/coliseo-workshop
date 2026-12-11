@@ -32,12 +32,14 @@ Los stats salen de **arma + armadura + 5 puntos libres**.
 
 | Arma | Fuerza | Velocidad | Defensa | Estilo |
 |---|---|---|---|---|
-| **Espada** | 10 | 10 | 0 | equilibrada |
-| **Lanza** | 7 | 14 | 0 | rápida → favorece Atacar |
-| **Hacha** | 15 | 6 | 0 | bruta → favorece el Ataque fuerte |
+| **Espada** | 10 | 11 | 0 | equilibrada |
+| **Lanza** | 7 | 12 | 0 | rápida → favorece Atacar |
+| **Hacha** | 16 | 9 | 0 | bruta → favorece el Ataque fuerte |
 | **Tridente** | 8 | 8 | 4 | táctica → favorece Defender |
 
 Las armas **solo dan stats**: no hay ciclo de ventajas entre armas ni bonus especiales.
+
+Valores *(ajustables)*, cambiados el 10/12 al validar el dataset. Con los anteriores (Espada 10/10, Lanza 7/14, Hacha 15/6) la Velocidad pesaba demasiado, porque Atacar se puede repetir y el Ataque fuerte no: con el equipo al azar la lanza ganaba el 65 % de los combates y la hacha el 33 %. Con los actuales, las cuatro armas quedan entre el 42 % y el 51 %.
 
 ### 2.4 Armaduras
 
@@ -58,9 +60,9 @@ Ejemplos (Fuerza / Velocidad / Defensa, sin puntos libres):
 
 | Combinación | Stats | Perfil |
 |---|---|---|
-| Lanza + Ligera | 7 / 18 / 3 | relámpago |
-| Hacha + Pesada | 15 / 2 / 14 | tanque |
-| Espada + Media | 10 / 10 / 8 | equilibrado |
+| Lanza + Ligera | 7 / 16 / 3 | relámpago |
+| Hacha + Pesada | 16 / 5 / 14 | tanque |
+| Espada + Media | 10 / 11 / 8 | equilibrado |
 | Tridente + Pesada | 8 / 4 / 18 | muro |
 
 ## 3. Las acciones

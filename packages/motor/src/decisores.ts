@@ -8,6 +8,8 @@
  * para elegir la acción. El Imprevisible consume uno solo.
  */
 import type { Azar } from "./azar";
+import { construirEntradas } from "./entradas";
+import { predecir, validarModelo, type ModeloJson } from "./evaluador";
 import { accionesPermitidas } from "./fatiga";
 import { CONTRA, LEON, PERSONALIDAD } from "./reglas";
 import type { Accion, Decisor, Probabilidades, VistaTurno } from "./tipos";
@@ -85,6 +87,27 @@ export function leon(): Decisor {
     return [accion, "atacar"];
   };
   return conRuido(patron, LEON.ruido);
+}
+
+/**
+ * Decisor de un gladiador que juega con un modelo entrenado: en cada turno convierte
+ * lo que ve en las 46 entradas y devuelve las probabilidades del modelo. No usa azar.
+ * Lanza un error si el modelo no es válido.
+ */
+export function decisorDeModelo(modelo: ModeloJson): Decisor {
+  const resultado = validarModelo(modelo);
+  if (!resultado.ok) {
+    throw new Error(resultado.mensaje);
+  }
+  return (vista) => predecir(resultado.modelo, construirEntradas(vista));
+}
+
+/**
+ * Bot de sparring difícil: juega con un modelo de referencia entrenado con datos limpios.
+ * El modelo se pasa desde fuera para que el motor no dependa de ningún archivo.
+ */
+export function botDificil(modeloDeReferencia: ModeloJson): Decisor {
+  return decisorDeModelo(modeloDeReferencia);
 }
 
 /** Bot de sparring fácil: el Agresivo sin ruido. Muy predecible. */

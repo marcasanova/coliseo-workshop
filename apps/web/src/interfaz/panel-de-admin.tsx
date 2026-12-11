@@ -1,0 +1,444 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { faseAnterior, NOMBRE_FASE } from "@/servidor/fases";
+import { pasoSiguiente, preguntaDeVuelta } from "./admin-textos";
+import type { OpcionesDePeticion } from "./api";
+import { apuntarCodigo, codigosApuntados, olvidarCodigos, quedarseCon } from "./codigos-de-admin";
+import { confirmar } from "./navegar";
+import { NOMBRE_ARMA, NOMBRE_ARMADURA, NOMBRE_STAT, nota, STATS } from "./textos";
+import type { DatosDelTorneo, EquipoDeAdmin, GladiadorDelTorneo, ModeloDeAdmin } from "./tipos";
+import { fraseDelPlan, nombreDeRonda } from "./torneo-textos";
+import { buscador, Clasificacion, Podio, ResultadosDeCombates } from "./torneo-vistas";
+import { Aviso, useAccion } from "./use-accion";
+import { useDatos } from "./use-datos";
+
+const CADA_MS = 5000;
+
+interface EquipoConCodigo {
+  equipo: { id: string; nombre: string; codigo: string };
+}
+
+/** Hace algo en la API, preguntando antes si hace falta. Devuelve si ha ido bien. */
+type Hacer = (ruta: string, opciones: OpcionesDePeticion, pregunta: string | null) => Promise<boolean>;
+
+// El taller -----------------------------------------------------------------------------------
+
+function Taller({ torneo, ocupado, hacer }: { torneo: DatosDelTorneo; ocupado: boolean; hacer: Hacer }) {
+  const paso = pasoSiguiente(torneo.siguiente);
+  const anterior = faseAnterior(torneo.fase);
+
+  return (
+    <section>
+      <h2>Taller</h2>
+      <p>
+        Fase: <strong>{torneo.nombreFase}</strong>
+      </p>
+      <p>{torneo.mensaje}</p>
+      {torneo.plan.length > 0 && <p className="flojo">{fraseDelPlan(torneo.plan)}</p>}
+      {paso ? (
+        <p>
+          <button
+            type="button"
+            className="boton-principal"
+            disabled={ocupado}
+            onClick={() => hacer(paso.ruta, { metodo: paso.metodo, cuerpo: paso.cuerpo }, paso.pregunta)}
+          >
+            {paso.boton}
+          </button>
+        </p>
+      ) : (
+        <p>
+          {torneo.fase === "premios"
+            ? "El taller ha terminado: no queda ningún paso."
+            : "Ahora mismo no hay ningún paso que dar."}
+        </p>
+      )}
+      {anterior && (
+        <p>
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() =>
+              hacer("/api/admin/fase", { metodo: "PUT", cuerpo: { fase: anterior } }, preguntaDeVuelta(anterior))
+            }
+          >
+            Volver a: {NOMBRE_FASE[anterior]}
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
+// El torneo -----------------------------------------------------------------------------------
+
+function TablaDeGladiadores({ gladiadores }: { gladiadores: readonly GladiadorDelTorneo[] }) {
+  return (
+    <table aria-label="Gladiadores">
+      <thead>
+        <tr>
+          <th>Gladiador</th>
+          <th>Equipo</th>
+          <th>Arma y armadura</th>
+          <th>{STATS.map((stat) => NOMBRE_STAT[stat]).join(" / ")}</th>
+          <th>Modelo</th>
+          <th>Avisos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {gladiadores.map((gladiador) => (
+          <tr key={gladiador.equipoId}>
+            <td>{gladiador.nombre}</td>
+            <td>{gladiador.equipo}</td>
+            <td>
+              {NOMBRE_ARMA[gladiador.arma]}, {NOMBRE_ARMADURA[gladiador.armadura].toLowerCase()}
+            </td>
+            <td>{STATS.map((stat) => gladiador.stats[stat]).join(" / ")}</td>
+            <td>
+              {gladiador.modelo.numero === null ? "" : `#${gladiador.modelo.numero} `}
+              {gladiador.modelo.nombre}
+            </td>
+            <td>
+              {[gladiador.modeloPorDefecto ? "Modelo de reserva" : "", gladiador.forjaPorDefecto ? "Forja por defecto" : ""]
+                .filter(Boolean)
+                .join(" · ")}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Torneo({ torneo }: { torneo: DatosDelTorneo }) {
+  const { ronda, puntosExtra, ranking, gladiadores } = torneo;
+  if (gladiadores.length === 0) {
+    return null;
+  }
+  const busca = buscador(gladiadores);
+  const repartoDe = (equipoId: string) => puntosExtra?.repartidos.find((uno) => uno.equipoId === equipoId);
+
+  return (
+    <section>
+      <h2>Torneo</h2>
+      {ranking && (
+        <>
+          <h3>Clasificación final</h3>
+          <Podio ranking={ranking} gladiadores={gladiadores} />
+        </>
+      )}
+      {puntosExtra && (
+        <>
+          <h3>Puntos extra</h3>
+          <ul aria-label="Puntos extra">
+            {puntosExtra.clasificados.map((equipoId) => {
+              const reparto = repartoDe(equipoId);
+              return (
+                <li key={equipoId}>
+                  {busca.nombre(equipoId)} ({busca.equipo(equipoId)}):{" "}
+                  {reparto
+                    ? `${STATS.map((stat) => `+${reparto.puntos[stat]} ${NOMBRE_STAT[stat]}`).join(", ")}.`
+                    : "todavía no ha repartido."}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="flojo">
+            Al empezar la siguiente ronda, a quien no haya repartido se le pone un punto en cada stat.
+          </p>
+        </>
+      )}
+      {ronda && (
+        <>
+          <h3>
+            {nombreDeRonda(ronda.ronda)}:{" "}
+            {ronda.subrondasJugadas === 0
+              ? "sin empezar"
+              : ronda.completa
+                ? `jugadas las ${ronda.totalSubrondas} subrondas`
+                : `subronda ${ronda.subrondasJugadas} de ${ronda.totalSubrondas}`}
+          </h3>
+          <Clasificacion ronda={ronda} gladiadores={gladiadores} />
+          {ronda.ultimo && (
+            <>
+              <h3>
+                {ronda.ultimo.esDesempate ? `Desempate ${ronda.ultimo.subronda}` : `Subronda ${ronda.ultimo.subronda}`}
+              </h3>
+              <ResultadosDeCombates combates={ronda.ultimo.combates} gladiadores={gladiadores} />
+            </>
+          )}
+        </>
+      )}
+      <h3>Gladiadores</h3>
+      <TablaDeGladiadores gladiadores={gladiadores} />
+    </section>
+  );
+}
+
+// Los equipos ---------------------------------------------------------------------------------
+
+interface PropsDeEquipos {
+  equipos: readonly EquipoDeAdmin[];
+  codigos: Record<string, string>;
+  ocupado: boolean;
+  alCrear: (nombre: string) => Promise<boolean>;
+  alPedirCodigo: (equipo: EquipoDeAdmin) => void;
+  alBorrar: (equipo: EquipoDeAdmin) => void;
+}
+
+function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }: PropsDeEquipos) {
+  const [nombre, setNombre] = useState("");
+
+  async function crear(evento: FormEvent) {
+    evento.preventDefault();
+    const enviado = nombre;
+    if (await alCrear(enviado)) {
+      // Se vacía solo si sigue el nombre enviado: puede que ya estén escribiendo el siguiente.
+      setNombre((actual) => (actual === enviado ? "" : actual));
+    }
+  }
+
+  return (
+    <section>
+      <h2>Equipos</h2>
+      <form onSubmit={crear}>
+        <label htmlFor="equipo-nuevo">Nombre del equipo nuevo</label>
+        <input
+          id="equipo-nuevo"
+          value={nombre}
+          onChange={(evento) => setNombre(evento.target.value)}
+          maxLength={40}
+          autoComplete="off"
+        />
+        <button type="submit" disabled={ocupado}>
+          Crear equipo
+        </button>
+      </form>
+      {equipos.length === 0 ? (
+        <p>Todavía no hay equipos.</p>
+      ) : (
+        <table aria-label="Equipos">
+          <thead>
+            <tr>
+              <th>Equipo</th>
+              <th>Código</th>
+              <th className="numero">Modelos</th>
+              <th>Modelo activo</th>
+              <th>Gladiador</th>
+              <th className="numero">Sparring</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {equipos.map((equipo) => (
+              <tr key={equipo.id}>
+                <td>{equipo.nombre}</td>
+                <td>{codigos[equipo.id] ? <code>{codigos[equipo.id]}</code> : "—"}</td>
+                <td className="numero">{equipo.modelos}</td>
+                <td>{equipo.modeloActivo ? `#${equipo.modeloActivo.numero} ${equipo.modeloActivo.nombre}` : "—"}</td>
+                <td>{equipo.forja ? `${equipo.forja.nombre} (${equipo.forja.arma}, ${equipo.forja.armadura})` : "—"}</td>
+                <td className="numero">{equipo.combatesDeSparring}</td>
+                <td>
+                  <button
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => alPedirCodigo(equipo)}
+                    aria-label={`Código nuevo para ${equipo.nombre}`}
+                  >
+                    Código nuevo
+                  </button>{" "}
+                  <button
+                    type="button"
+                    className="boton-peligro"
+                    disabled={ocupado}
+                    onClick={() => alBorrar(equipo)}
+                    aria-label={`Borrar el equipo ${equipo.nombre}`}
+                  >
+                    Borrar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="flojo">
+        Los códigos solo se ven al crearlos: este navegador los apunta para la hoja de códigos. Si un equipo pierde el
+        suyo, dale uno nuevo.
+      </p>
+    </section>
+  );
+}
+
+// Los modelos ---------------------------------------------------------------------------------
+
+function Modelos({
+  modelos,
+  ocupado,
+  alRecalcular,
+}: {
+  modelos: readonly ModeloDeAdmin[];
+  ocupado: boolean;
+  alRecalcular: () => void;
+}) {
+  return (
+    <section>
+      <h2>Modelos</h2>
+      {modelos.length === 0 ? (
+        <p>Todavía no ha llegado ningún modelo.</p>
+      ) : (
+        <table aria-label="Modelos">
+          <thead>
+            <tr>
+              <th>Equipo</th>
+              <th>N.º</th>
+              <th>Nombre</th>
+              <th>Algoritmo</th>
+              <th className="numero">Acierto en el notebook</th>
+              <th className="numero">Nota en el test oculto</th>
+              <th>Activo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {modelos.map((modelo) => (
+              <tr key={modelo.id}>
+                <td>{modelo.equipo}</td>
+                <td>#{modelo.numero}</td>
+                <td>{modelo.nombre}</td>
+                <td>{modelo.nombreAlgoritmo}</td>
+                <td className="numero">{nota(modelo.aciertoNotebook)}</td>
+                <td className="numero">{nota(modelo.notaTestOculto)}</td>
+                <td>{modelo.activo ? "✅" : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p>
+        <button type="button" disabled={ocupado} onClick={alRecalcular}>
+          Recalcular las notas
+        </button>
+      </p>
+      <p className="flojo">
+        La nota es el acierto del modelo en el test oculto: combates que los equipos no han visto. Pulsa el botón
+        después de subir o cambiar el test oculto: los modelos que llegaron antes no tienen nota.
+      </p>
+    </section>
+  );
+}
+
+// El panel ------------------------------------------------------------------------------------
+
+const REINICIO = "¿Reiniciar el taller? Se borran los modelos, las forjas, el sparring y el torneo, y se vuelve a la preparación.";
+
+/** Panel de admin: lleva el taller de fase en fase y enseña cómo va todo. */
+export function PanelDeAdmin() {
+  const torneo = useDatos<DatosDelTorneo>("/api/admin/torneo", { cadaMs: CADA_MS, entrada: "/admin/entrar" });
+  const equipos = useDatos<{ equipos: EquipoDeAdmin[] }>("/api/admin/equipos", { cadaMs: CADA_MS });
+  const modelos = useDatos<{ modelos: ModeloDeAdmin[] }>("/api/admin/modelos", { cadaMs: CADA_MS });
+  const { enCurso, aviso, ejecutar } = useAccion();
+  const [codigos, setCodigos] = useState(codigosApuntados);
+
+  const recargar = () => Promise.all([torneo.recargar(), equipos.recargar(), modelos.recargar()]);
+
+  const hacer: Hacer = async (ruta, opciones, pregunta) => {
+    if (pregunta && !confirmar(pregunta)) {
+      return false;
+    }
+    const respuesta = await ejecutar(ruta, opciones);
+    await recargar();
+    return respuesta.ok;
+  };
+
+  /** Crea un equipo o le da un código nuevo, y apunta el código que devuelve la API. */
+  async function pedirCodigo(ruta: string, cuerpo: unknown, pregunta: string | null): Promise<boolean> {
+    if (pregunta && !confirmar(pregunta)) {
+      return false;
+    }
+    const respuesta = await ejecutar<EquipoConCodigo>(ruta, { metodo: "POST", cuerpo });
+    if (respuesta.ok) {
+      apuntarCodigo(respuesta.datos.equipo.id, respuesta.datos.equipo.codigo);
+      setCodigos(codigosApuntados());
+    }
+    await recargar();
+    return respuesta.ok;
+  }
+
+  async function borrar(equipo: EquipoDeAdmin) {
+    const borrado = await hacer(
+      `/api/admin/equipos/${equipo.id}`,
+      { metodo: "DELETE" },
+      `¿Borrar el equipo «${equipo.nombre}»? Se borran también sus modelos, su forja y su sparring.`,
+    );
+    if (borrado) {
+      quedarseCon(Object.keys(codigosApuntados()).filter((equipoId) => equipoId !== equipo.id));
+      setCodigos(codigosApuntados());
+    }
+  }
+
+  async function reiniciar(conservarEquipos: boolean) {
+    const reiniciado = await hacer(
+      "/api/admin/reiniciar",
+      { metodo: "POST", cuerpo: { conservarEquipos } },
+      `${REINICIO} ${conservarEquipos ? "Los equipos y sus códigos se conservan." : "También se borran los equipos y sus códigos."}`,
+    );
+    if (reiniciado && !conservarEquipos) {
+      olvidarCodigos();
+      setCodigos({});
+    }
+  }
+
+  const error = torneo.error ?? equipos.error ?? modelos.error;
+
+  return (
+    <main>
+      <h1>Panel de admin</h1>
+      {torneo.cargando && <p>Cargando…</p>}
+      {error && (
+        <p role="alert" className="aviso aviso-error">
+          {error}
+        </p>
+      )}
+      {torneo.datos && <Taller torneo={torneo.datos} ocupado={enCurso} hacer={hacer} />}
+      <Aviso aviso={aviso} />
+      {torneo.datos && <Torneo torneo={torneo.datos} />}
+      {equipos.datos && (
+        <Equipos
+          equipos={equipos.datos.equipos}
+          codigos={codigos}
+          ocupado={enCurso}
+          alCrear={(nombre) => pedirCodigo("/api/admin/equipos", { nombre }, null)}
+          alPedirCodigo={(equipo) =>
+            void pedirCodigo(
+              `/api/admin/equipos/${equipo.id}/codigo`,
+              undefined,
+              `¿Dar un código nuevo a «${equipo.nombre}»? El que tienen ahora dejará de valer.`,
+            )
+          }
+          alBorrar={(equipo) => void borrar(equipo)}
+        />
+      )}
+      {modelos.datos && (
+        <Modelos
+          modelos={modelos.datos.modelos}
+          ocupado={enCurso}
+          alRecalcular={() => void hacer("/api/admin/modelos/notas", { metodo: "POST" }, null)}
+        />
+      )}
+
+      <section>
+        <h2>Reiniciar</h2>
+        <p>Para dejar el taller como al principio, por ejemplo entre el ensayo y el día de verdad.</p>
+        <p>
+          <button type="button" className="boton-peligro" disabled={enCurso} onClick={() => void reiniciar(true)}>
+            Reiniciar conservando los equipos
+          </button>{" "}
+          <button type="button" className="boton-peligro" disabled={enCurso} onClick={() => void reiniciar(false)}>
+            Reiniciar y borrar los equipos
+          </button>
+        </p>
+      </section>
+    </main>
+  );
+}

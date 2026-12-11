@@ -2,9 +2,26 @@
   "name": "dataset",
   "version": "0.0.0",
   "private": true,
-  "description": "Generador del CSV de combates y validaciones (Jordi)",
+  "description": "Generador del CSV de combates y validaciones",
   "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "generar": "tsx scripts/generar.ts",
+    "generar:oculto": "tsx scripts/generar.ts oculto",
+    "validar": "tsx scripts/validar.ts"
+  },
   "dependencies": {
     "@coliseo/motor": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "eslint": "^10",
+    "tsx": "^4",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5"
   }
 }

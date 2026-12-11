@@ -13,8 +13,8 @@
           "fuerte": 1,
           "defender": 0
         },
-        "danioRecibido": 13,
-        "vida": 87,
+        "danioRecibido": 12,
+        "vida": 88,
         "furia": false,
         "fatiga": 1
       },
@@ -41,7 +41,7 @@
           "defender": 0
         },
         "danioRecibido": 0,
-        "vida": 87,
+        "vida": 88,
         "furia": false,
         "fatiga": 1
       },
@@ -52,8 +52,8 @@
           "fuerte": 1,
           "defender": 0
         },
-        "danioRecibido": 11,
-        "vida": 89,
+        "danioRecibido": 13,
+        "vida": 87,
         "furia": false,
         "fatiga": 1
       }
@@ -67,8 +67,8 @@
           "fuerte": 1,
           "defender": 0
         },
-        "danioRecibido": 13,
-        "vida": 74,
+        "danioRecibido": 12,
+        "vida": 76,
         "furia": false,
         "fatiga": 1
       },
@@ -80,7 +80,7 @@
           "defender": 0
         },
         "danioRecibido": 0,
-        "vida": 89,
+        "vida": 87,
         "furia": false,
         "fatiga": 1
       }
@@ -95,7 +95,7 @@
           "defender": 0
         },
         "danioRecibido": 7,
-        "vida": 67,
+        "vida": 69,
         "furia": false,
         "fatiga": 1
       },
@@ -107,7 +107,7 @@
           "defender": 1
         },
         "danioRecibido": 0,
-        "vida": 89,
+        "vida": 87,
         "furia": false,
         "fatiga": 1
       }
@@ -121,8 +121,8 @@
           "fuerte": 1,
           "defender": 0
         },
-        "danioRecibido": 16,
-        "vida": 51,
+        "danioRecibido": 14,
+        "vida": 55,
         "furia": false,
         "fatiga": 1
       },
@@ -134,7 +134,7 @@
           "defender": 0
         },
         "danioRecibido": 0,
-        "vida": 89,
+        "vida": 87,
         "furia": false,
         "fatiga": 1
       }
@@ -149,7 +149,7 @@
           "defender": 0
         },
         "danioRecibido": 7,
-        "vida": 44,
+        "vida": 48,
         "furia": false,
         "fatiga": 1
       },
@@ -161,7 +161,7 @@
           "defender": 1
         },
         "danioRecibido": 0,
-        "vida": 89,
+        "vida": 87,
         "furia": false,
         "fatiga": 1
       }
@@ -176,7 +176,7 @@
           "defender": 0
         },
         "danioRecibido": 0,
-        "vida": 44,
+        "vida": 48,
         "furia": false,
         "fatiga": 1
       },
@@ -187,8 +187,8 @@
           "fuerte": 0,
           "defender": 1
         },
-        "danioRecibido": 21,
-        "vida": 68,
+        "danioRecibido": 22,
+        "vida": 65,
         "furia": false,
         "fatiga": 0.8
       }
@@ -202,8 +202,8 @@
           "fuerte": 0,
           "defender": 0
         },
-        "danioRecibido": 16,
-        "vida": 28,
+        "danioRecibido": 12,
+        "vida": 36,
         "furia": false,
         "fatiga": 1
       },
@@ -214,8 +214,8 @@
           "fuerte": 0,
           "defender": 0
         },
-        "danioRecibido": 12,
-        "vida": 56,
+        "danioRecibido": 17,
+        "vida": 48,
         "furia": false,
         "fatiga": 1
       }
@@ -230,48 +230,48 @@
           "defender": 1
         },
         "danioRecibido": 0,
-        "vida": 28,
+        "vida": 36,
         "furia": false,
         "fatiga": 1
       },
       "b": {
-        "accion": "atacar",
+        "accion": "defender",
         "probabilidades": {
-          "atacar": 1,
+          "atacar": 0,
           "fuerte": 0,
-          "defender": 0
+          "defender": 1
         },
-        "danioRecibido": 3,
-        "vida": 53,
+        "danioRecibido": 0,
+        "vida": 48,
         "furia": false,
-        "fatiga": 0.8
+        "fatiga": 1
       }
     },
     {
       "turno": 10,
       "a": {
-        "accion": "fuerte",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 1,
-          "defender": 0
-        },
-        "danioRecibido": 8,
-        "vida": 20,
-        "furia": false,
-        "fatiga": 1
-      },
-      "b": {
         "accion": "atacar",
         "probabilidades": {
           "atacar": 1,
           "fuerte": 0,
           "defender": 0
         },
-        "danioRecibido": 0,
-        "vida": 53,
+        "danioRecibido": 5,
+        "vida": 31,
         "furia": false,
-        "fatiga": 0.6
+        "fatiga": 1
+      },
+      "b": {
+        "accion": "defender",
+        "probabilidades": {
+          "atacar": 0,
+          "fuerte": 0,
+          "defender": 1
+        },
+        "danioRecibido": 2,
+        "vida": 46,
+        "furia": false,
+        "fatiga": 0.8
       }
     },
     {
@@ -284,19 +284,19 @@
           "defender": 1
         },
         "danioRecibido": 0,
-        "vida": 20,
-        "furia": true,
+        "vida": 31,
+        "furia": false,
         "fatiga": 1
       },
       "b": {
-        "accion": "defender",
+        "accion": "atacar",
         "probabilidades": {
-          "atacar": 0,
+          "atacar": 1,
           "fuerte": 0,
-          "defender": 1
+          "defender": 0
         },
-        "danioRecibido": 0,
-        "vida": 53,
+        "danioRecibido": 4,
+        "vida": 42,
         "furia": false,
         "fatiga": 1
       }
@@ -304,26 +304,26 @@
     {
       "turno": 12,
       "a": {
-        "accion": "fuerte",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 1,
-          "defender": 0
-        },
-        "danioRecibido": 16,
-        "vida": 4,
-        "furia": true,
-        "fatiga": 1
-      },
-      "b": {
         "accion": "atacar",
         "probabilidades": {
           "atacar": 1,
           "fuerte": 0,
           "defender": 0
         },
+        "danioRecibido": 7,
+        "vida": 24,
+        "furia": false,
+        "fatiga": 1
+      },
+      "b": {
+        "accion": "defender",
+        "probabilidades": {
+          "atacar": 0,
+          "fuerte": 0,
+          "defender": 1
+        },
         "danioRecibido": 0,
-        "vida": 53,
+        "vida": 42,
         "furia": false,
         "fatiga": 1
       }
@@ -331,95 +331,41 @@
     {
       "turno": 13,
       "a": {
-        "accion": "atacar",
-        "probabilidades": {
-          "atacar": 1,
-          "fuerte": 0,
-          "defender": 0
-        },
-        "danioRecibido": 0,
-        "vida": 4,
-        "furia": true,
-        "fatiga": 1
-      },
-      "b": {
         "accion": "fuerte",
         "probabilidades": {
           "atacar": 0,
           "fuerte": 1,
           "defender": 0
         },
-        "danioRecibido": 12,
-        "vida": 41,
-        "furia": false,
+        "danioRecibido": 0,
+        "vida": 24,
+        "furia": true,
         "fatiga": 1
+      },
+      "b": {
+        "accion": "defender",
+        "probabilidades": {
+          "atacar": 0,
+          "fuerte": 0,
+          "defender": 1
+        },
+        "danioRecibido": 28,
+        "vida": 14,
+        "furia": false,
+        "fatiga": 0.8
       }
     },
     {
       "turno": 14,
       "a": {
-        "accion": "fuerte",
+        "accion": "atacar",
         "probabilidades": {
-          "atacar": 0,
-          "fuerte": 1,
+          "atacar": 1,
+          "fuerte": 0,
           "defender": 0
         },
-        "danioRecibido": 0,
-        "vida": 4,
-        "furia": true,
-        "fatiga": 1
-      },
-      "b": {
-        "accion": "defender",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 0,
-          "defender": 1
-        },
-        "danioRecibido": 29,
-        "vida": 12,
-        "furia": false,
-        "fatiga": 1
-      }
-    },
-    {
-      "turno": 15,
-      "a": {
-        "accion": "defender",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 0,
-          "defender": 1
-        },
-        "danioRecibido": 0,
-        "vida": 4,
-        "furia": true,
-        "fatiga": 1
-      },
-      "b": {
-        "accion": "defender",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 0,
-          "defender": 1
-        },
-        "danioRecibido": 0,
-        "vida": 12,
-        "furia": true,
-        "fatiga": 0.8
-      }
-    },
-    {
-      "turno": 16,
-      "a": {
-        "accion": "fuerte",
-        "probabilidades": {
-          "atacar": 0,
-          "fuerte": 1,
-          "defender": 0
-        },
-        "danioRecibido": 16,
-        "vida": 0,
+        "danioRecibido": 17,
+        "vida": 7,
         "furia": true,
         "fatiga": 1
       },
@@ -430,13 +376,13 @@
           "fuerte": 0,
           "defender": 0
         },
-        "danioRecibido": 0,
-        "vida": 12,
+        "danioRecibido": 15,
+        "vida": 0,
         "furia": true,
         "fatiga": 1
       }
     }
   ],
-  "resultado": "b",
+  "resultado": "a",
   "motivo": "ko"
 }

@@ -13,7 +13,7 @@
 |---|---|---|---|
 | [arquitectura.md](arquitectura.md) | ambos | Componentes, flujo de punta a punta, stack, estructura del repo, reparto y calendario | #14 |
 | [contratos.md](contratos.md) | ambos | CSV, entradas del modelo, formato JSON del modelo y API del notebook | #12, #15 |
-| [dataset.md](dataset.md) | Jordi | Generación, personalidades, suciedad, trampa y validación | #7, #8 |
+| [dataset.md](dataset.md) | Marc | Generación, personalidades, suciedad, trampa y validación | #7, #8 |
 | [notebook.md](notebook.md) | Jordi | Principios pedagógicos, código de ayuda, secciones y reparto | #9–#13 |
 | [motor.md](motor.md) | Marc | Paquete `@coliseo/motor`: simulación, evaluador, bots y torneo | #16 |
 | [web.md](web.md) | Marc | Páginas, API, seguridad, fases, admin y modelo de datos | #15, #17, #18, #20–#22 |
@@ -55,3 +55,25 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Visuales de la arena | Pendiente (se diseñarán con herramientas de IA) |
 | Tests | TDD con unitarios, integración y e2e; CI en GitHub Actions |
 | Plan B | No hay: el plan A se asegura con tests y ensayo |
+
+### Dataset (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Suciedad | Solo 4 problemas con una historia sencilla y una sola forma de arreglarlos (duplicados, texto desigual, vacíos, imposibles). Fuera: la variante `hacha.`, el texto desigual en `accion_rival` y el `turno` 0 ([dataset.md §5](dataset.md#5-suciedad)) |
+| Trampa de la hacha | El 13 % de los combates está duplicado (antes el 4 %): con las armas nuevas hacía falta más para que la hacha saliera primera en los datos sucios, con 5,7 puntos de ventaja ([dataset.md §5](dataset.md#la-trampa)) |
+| Datos desbalanceados | No es suciedad: se explica en el notebook como «el listón a superar» (decir siempre la acción más común) |
+
+### Armas (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Stats de las armas | Espada 10/11, Lanza 7/12, Hacha 16/9 (Fuerza/Velocidad); el Tridente no cambia. Con los anteriores la lanza ganaba el 65 % de los combates y la hacha el 33 %, lo que rompía la trampa del dataset ([logica-del-juego.md §2.3](logica-del-juego.md#23-armas)). Hay que volver a generar el dataset |
+
+### Premio y reparto (10/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Premio | **Uno solo: el ganador del torneo.** No hay premio a la mejor limpieza |
+| Test oculto | Se queda como validación: cada equipo ve la nota de sus modelos en la biblioteca y nosotros comprobamos que limpiar mejora el modelo ([web.md §6](web.md#6-panel-de-admin)) |
+| Reparto | **Marc lleva todo el repo, también el dataset** (trampa, CSV público y test oculto). **Jordi hace el notebook de Colab** y usa el CSV ya generado: no lo regenera |

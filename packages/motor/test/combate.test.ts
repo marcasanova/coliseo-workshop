@@ -282,7 +282,7 @@ describe("simularCombate: lo que ve el decisor", () => {
       yo: {
         arma: "hacha",
         armadura: "ligera",
-        stats: { fuerza: 17, velocidad: 13, defensa: 3 },
+        stats: { fuerza: 18, velocidad: 16, defensa: 3 },
         vidaPct: 100,
         esLeon: false,
         ultimas: [],

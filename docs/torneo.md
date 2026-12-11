@@ -16,6 +16,7 @@ Ejemplo con 10 equipos: ronda 1 con 10 (5 combates a la vez), ronda 2 con 5, fin
 
 - Los emparejamientos son aleatorios e independientes en cada subronda: se puede repetir rival.
 - **Equipos pocos:** con 4–6 equipos se salta la ronda 2 (de la ronda 1 se pasa directamente a la final); con 3 se juega solo la final.
+- **Juegan todos los equipos.** Al cerrar el mercado, al equipo que no ha enviado ningún modelo se le asigna un modelo por defecto (siempre ataca) y al que no ha forjado, un gladiador por defecto con el nombre del equipo. Detalle en [web.md §5](web.md#cambio-de-fase).
 
 ## 2. El león
 
@@ -43,11 +44,14 @@ Stats y comportamiento del león: [logica-del-juego.md §6](logica-del-juego.md#
 
 Si hay empate a puntos en el corte de una ronda (quién pasa) o en el ranking final, se juega un **combate de desempate con la mitad de vida** (100). Si empatan tres (p. ej. en la final, todos con 3 puntos), se juega un mini-triangular de desempate a media vida.
 
+Si el desempate también acaba en empate se repite, **como mucho 3 veces**; después decide la vida con la que acabaron el último y, si no, un sorteo ([motor.md §6](motor.md#6-torneo)). Un empate que no decide nada (por ejemplo, entre dos que pasan igualmente) no se desempata.
+
 ## 4. Puntos extra entre rondas
 
 - Al **pasar a la ronda 2**, cada gladiador recibe **+3 puntos libres**; al **llegar a la final**, **+3** más.
 - Se asignan durante **1 minuto** entre rondas, tras haber visto los combates, a Fuerza, Velocidad o Defensa sin límite.
 - **Arma y armadura no se pueden cambiar.** El modelo tampoco.
+- Al equipo que no los reparte a tiempo se le reparten solos al empezar la ronda siguiente: +1 a cada stat.
 
 ## 5. Tiempos
 

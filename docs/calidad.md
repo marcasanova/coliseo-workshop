@@ -33,7 +33,12 @@
 - Cada ruta: caso correcto, errores (400/401/403/404/413/422) y mensajes en castellano.
 - **Aislamiento**: el equipo A no puede leer, renombrar, activar ni usar en el sparring un modelo del equipo B (siempre `404`).
 - Fases: cada acción bloqueada fuera de su fase.
+- Admin: todas sus rutas responden `401` sin sesión de admin, también con la sesión de un equipo.
 - Lanzar subronda: resultados guardados y reproducibles con la semilla.
+- Torneo completo por la API, de crear los equipos al podio, con 10, 7, 5, 3 y 2 equipos (incluidos un equipo sin modelo y otro sin forja).
+- Los combates usan semillas al azar: los tests del torneo comprueban propiedades (pasan los que más puntos tienen, cada gladiador lucha una vez por subronda…), no resultados concretos. Para un empate concreto se apuntan los combates a mano en la base de datos.
+
+- **Componentes** (`apps/web/src/interfaz/*.test.tsx`): con Testing Library sobre happy-dom y un `fetch` de mentira que responde por ruta (`servidorFalso`, en `interfaz/pruebas.ts`). Comprueban qué se enseña en cada fase, qué se manda a la API y qué pasa cuando responde con un error.
 
 ### End-to-end
 - **Equipo**: entrar con el código → ver el panel → enviar un modelo (vía API) → aparece en la biblioteca → activarlo → forjar → sparring con animación → medalla.
@@ -41,15 +46,29 @@
 - **Arena**: recibe por Realtime la subronda y anima todos los duelos.
 - **Notebook**: `Coliseo_solucion.ipynb` se ejecuta con nbclient apuntando a la API local y su modelo aparece en la biblioteca del equipo de prueba.
 
+Cómo están hechos los del navegador (`apps/web/e2e`, `pnpm test:e2e`):
+
+- Playwright con Chromium contra la web compilada (`next build` + `next start` en el puerto 3210) y la Supabase local. Usan una contraseña de admin y un `SESSION_SECRET` de prueba, no los de `.env.local`.
+- **Borran los datos locales** (cada test empieza reiniciando el taller) y se niegan a correr si la URL de Supabase no es local.
+- Van de uno en uno, porque comparten la base de datos.
+- `datos.spec.ts` comprueba que la web publica el CSV de combates sin pedir sesión.
+- El recorrido del admin crea 7 equipos y llega a los premios pulsando solo el botón principal del panel: pasa por las tres rondas, las dos fases de puntos extra y los combates contra el león de la ronda 1. Los desempates se lanzan si salen (los combates son al azar); el caso de un empate concreto está en los tests de integración.
+- El de la arena comprueba que el cambio llega por Realtime: tiene que verse antes de lo que tarda el sondeo de respaldo.
+
+Lo que **todavía no cubren**:
+
+- La medalla del sparring: el combate es al azar y el test no puede contar con ganarlo. Está cubierta en los tests de componentes y de integración.
+- El notebook con nbclient: se hace en la integración con el notebook de Jordi.
+
 ## 3. Integración continua (GitHub Actions)
 
 En cada push a `develop` y a `main`:
 
 1. `lint` + `typecheck` (ESLint, `tsc`).
 2. Tests unitarios de TS (Vitest) y de Python (pytest).
-3. Integración con Supabase local (`supabase start`).
-4. E2E con Playwright contra `next build` + `next start`.
-5. Notebook de solución con nbclient.
+3. Integración con Supabase local (`supabase start` + `pnpm test:integracion`, en `apps/web/integracion/`). Llaman a los route handlers con un `Request` y comprueban el resultado en la base de datos.
+4. E2E con Playwright contra `next build` + `next start` y una Supabase local (`pnpm test:e2e`). En la CI cada test se reintenta una vez si falla.
+5. Notebook de solución con nbclient (pendiente).
 
 ### Ramas
 

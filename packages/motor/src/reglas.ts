@@ -14,9 +14,9 @@ export const MAX_TURNOS = 40;
 
 // §2.3 Armas: solo dan stats.
 export const ARMAS: Record<Arma, Stats> = {
-  espada: { fuerza: 10, velocidad: 10, defensa: 0 },
-  lanza: { fuerza: 7, velocidad: 14, defensa: 0 },
-  hacha: { fuerza: 15, velocidad: 6, defensa: 0 },
+  espada: { fuerza: 10, velocidad: 11, defensa: 0 },
+  lanza: { fuerza: 7, velocidad: 12, defensa: 0 },
+  hacha: { fuerza: 16, velocidad: 9, defensa: 0 },
   tridente: { fuerza: 8, velocidad: 8, defensa: 4 },
 };
 
@@ -80,6 +80,35 @@ export const LEON = {
   multiplicadorDanio: 1.3,
   ciclo: ["atacar", "atacar", "fuerte"] satisfies readonly Accion[],
   ruido: 0.15,
+};
+
+// Bots de sparring: con qué luchan (docs/motor.md §5). (ajustable)
+// El fácil y el medio llevan equipos equilibrados; el difícil, la combinación más rápida.
+export const SPARRING: Record<
+  "facil" | "medio" | "dificil",
+  { arma: Arma; armadura: Armadura; puntos: Stats }
+> = {
+  facil: { arma: "espada", armadura: "media", puntos: { fuerza: 2, velocidad: 2, defensa: 1 } },
+  medio: { arma: "tridente", armadura: "media", puntos: { fuerza: 2, velocidad: 2, defensa: 1 } },
+  dificil: { arma: "lanza", armadura: "ligera", puntos: { fuerza: 1, velocidad: 3, defensa: 1 } },
+};
+
+// Torneo (docs/torneo.md)
+export const TORNEO = {
+  /** Subrondas de cada ronda: 1, 2 y 3 (la final). */
+  subrondas: { 1: 5, 2: 3, 3: 3 },
+  puntos: { victoria: 3, empate: 1, derrota: 0 },
+  /** Gladiadores que juegan la final. */
+  finalistas: 3,
+  /** Con este número de equipos o menos se salta la ronda 2. */
+  sinRonda2Hasta: 6,
+  /** Los desempates se juegan con esta fracción de la vida. */
+  vidaEnDesempate: 0.5,
+  /**
+   * Tandas de desempate que se juegan como mucho por un mismo empate. Si después sigue
+   * habiendo empate, decide la vida con la que acabaron la última tanda y, si no, un sorteo.
+   */
+  maxDesempates: 3,
 };
 
 // Personalidades de los gladiadores históricos y de los bots (docs/dataset.md §4). (ajustable)

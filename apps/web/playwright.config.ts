@@ -37,7 +37,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm exec next build && pnpm exec next start --port ${PUERTO}`,
+    command: `pnpm exec next build --webpack && pnpm exec next start --port ${PUERTO}`,
     url: `http://localhost:${PUERTO}`,
     reuseExistingServer: false,
     timeout: 180_000,

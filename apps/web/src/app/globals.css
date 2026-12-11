@@ -26,8 +26,9 @@
   --trazo: 3px;
   --borde: var(--trazo) solid var(--tinta);
   --sombra: 5px 5px 0 var(--tinta);
-  --titulos: "Luckiest Guy", "Comic Neue", "Comic Sans MS", cursive;
-  --texto: "Comic Neue", "Comic Sans MS", "Chalkboard SE", sans-serif;
+  /* Las familias las declara app/fuentes.ts, con su respaldo de medidas ajustadas. */
+  --titulos: var(--fuente-rotulos, "Luckiest Guy"), "Comic Neue", "Comic Sans MS", cursive;
+  --texto: var(--fuente-texto, "Comic Neue"), "Comic Sans MS", "Chalkboard SE", sans-serif;
 }
 
 * {
@@ -54,8 +55,28 @@ body::before {
   inset: auto 0 0;
   z-index: -1;
   height: min(56.25vw, 78vh);
-  background: url("/arte/ciudad.jpg") center bottom / cover no-repeat;
+  background: center bottom / cover no-repeat;
+  background-image: url("./arte/ciudad.webp");
+  background-image: image-set(
+    url("./arte/ciudad.avif") type("image/avif"),
+    url("./arte/ciudad.webp") type("image/webp"),
+    url("./arte/ciudad.jpg") type("image/jpeg")
+  );
   mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+}
+
+/* La arena por dentro: fondo de los combates, de la vitrina de la forja y de la entrada.
+   Cada uno la encuadra a su manera; aquí solo se elige el formato que entienda el navegador. */
+.combate-escena,
+.vitrina,
+.entrada-duelo {
+  background-image: url("./arte/arena.webp");
+  background-image: image-set(
+    url("./arte/arena.avif") type("image/avif"),
+    url("./arte/arena.webp") type("image/webp"),
+    url("./arte/arena.jpg") type("image/jpeg")
+  );
+  background-repeat: no-repeat;
 }
 
 /* La página: una viñeta de papel. */
@@ -72,6 +93,12 @@ main {
 
 main > :first-child {
   margin-top: 0.75rem;
+}
+
+/* Las páginas de admin llevan tablas anchas: viñeta (y cabecera) más anchas. */
+main.admin,
+.cabecera.admin {
+  max-width: 80rem;
 }
 
 /* Títulos: rotulados a mano, con contorno de tinta. */
@@ -150,9 +177,21 @@ li > strong {
   background: none;
 }
 
+/* El foco del teclado, siempre a la vista: anillo azul separado del borde de tinta. */
 :focus-visible {
   outline: 3px solid var(--azul);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+input:focus-visible,
+select:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Sobre el cielo o la madera, el azul se pierde: ahí el anillo es de tinta. */
+.cabecera :focus-visible,
+.arena :focus-visible {
+  outline-color: var(--tinta);
 }
 
 /* Formularios */
@@ -195,6 +234,7 @@ legend {
 
 input,
 select {
+  max-width: 100%;
   font: inherit;
   font-weight: 700;
   padding: 0.4rem 0.65rem;
@@ -293,17 +333,30 @@ button:disabled {
   background: var(--rojo);
 }
 
-/* Tablas: tablillas con cabecera de pergamino. */
-table {
-  width: 100%;
+/* Lo que se hace poco y no corre prisa (volver atrás): más pequeño y en papel. */
+.boton-secundario {
+  padding: 0.4rem 0.8rem 0.2rem;
+  font-size: 0.85rem;
+  background: var(--papel);
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* Tablas: tablillas con cabecera de pergamino. El marco lo lleva la caja que las envuelve,
+   que es la que se desliza de lado si la tabla no cabe. */
+.tabla {
   margin: 0.75rem 0;
-  border-collapse: separate;
-  border-spacing: 0;
+  overflow-x: auto;
   background: #fff;
   border: var(--borde);
   border-radius: 6px;
   box-shadow: 3px 3px 0 var(--tinta);
-  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 th,
@@ -367,6 +420,30 @@ td .boton {
   padding: 0.3rem 0.6rem 0.15rem;
   font-size: 0.85rem;
   box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* En admin hay mucho que ver: tablas algo más prietas. */
+.admin .tabla {
+  font-size: 0.95rem;
+}
+
+.admin th,
+.admin td {
+  padding: 0.4rem 0.55rem;
+}
+
+/* El taller manda en el panel de admin: va en su propia caja, con la fase y el paso siguiente. */
+.taller {
+  margin: 2rem 0 0.5rem;
+  padding: 0 1.1rem 0.6rem;
+  background: var(--pergamino);
+  border: var(--borde);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+
+.taller h2 {
+  margin-top: -1rem;
 }
 
 /* La fila del equipo que mira. */
@@ -638,6 +715,16 @@ li {
   background: var(--piedra);
 }
 
+/* Lo ya hecho se distingue de lo que toca ahora: número en verde y viñeta más tranquila. */
+.paso-hecho {
+  background: color-mix(in srgb, var(--pergamino) 55%, var(--papel));
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.paso-hecho::before {
+  background: var(--verde);
+}
+
 .medalla {
   display: inline-block;
   margin: 0.15rem 0.5rem 0.15rem 0;
@@ -681,11 +768,16 @@ li {
   margin: 0;
 }
 
+/* «−» y «+» en una letra del sistema: las del cómic los dibujan diminutos y descentrados. */
 .reparto button {
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0.2rem 0 0;
-  font-size: 1.3rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  padding: 0;
+  font-family: ui-rounded, "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
   line-height: 1;
   border-radius: 50%;
   box-shadow: 0 3px 0 var(--tinta);
@@ -715,7 +807,8 @@ li {
   display: grid;
   justify-items: center;
   padding: 2.6rem 1rem 0.5rem;
-  background: url("/arte/arena.jpg") center 78% / 260% auto no-repeat;
+  background-position: center 78%;
+  background-size: 260% auto;
   border: var(--borde);
   border-radius: 6px;
   box-shadow: var(--sombra);
@@ -817,7 +910,9 @@ form.en-columna {
 .combate-escena {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: var(--arena) url("/arte/arena.jpg") center 58% / cover no-repeat;
+  background-color: var(--arena);
+  background-position: center 58%;
+  background-size: cover;
   border-bottom: var(--borde);
   overflow: hidden;
   container-type: size;
@@ -866,14 +961,19 @@ form.en-columna {
   transform: rotate(1.2deg);
 }
 
+/* Los nombres largos pasan a dos líneas antes que cortarse. */
 .luchador h3 {
+  display: -webkit-box;
   margin: 0 0 0.25rem;
   padding: 0.2rem 0.4rem 0;
   overflow: hidden;
   font-size: clamp(0.95rem, 3.4cqw, 1.6rem);
+  line-height: 1.05;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   background: var(--pergamino);
   border: 2px solid var(--tinta);
   border-radius: 3px;
@@ -1060,10 +1160,11 @@ form.en-columna {
   }
 }
 
-/* El golpe recibido: una estrella con el daño y su onomatopeya. */
+/* El golpe recibido: una estrella con el daño, sobre la espalda de quien lo recibe (más
+   arriba la taparían las etiquetas de la acción), y su onomatopeya. */
 .impacto {
   position: absolute;
-  top: -14%;
+  top: 16%;
   z-index: 3;
   display: grid;
   place-items: center;
@@ -1086,11 +1187,11 @@ form.en-columna {
 }
 
 .luchador:first-child .impacto {
-  left: 2%;
+  left: -4%;
 }
 
 .luchador:last-child .impacto {
-  right: 2%;
+  right: -4%;
 }
 
 .impacto strong {
@@ -1257,6 +1358,32 @@ form.en-columna {
 .medallas li.ganada {
   background: var(--arena);
   box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* La medalla que falta: un hueco punteado dibujado, no un emoji cuadrado. El símbolo sigue
+   en el texto para quien no ve el dibujo. */
+.medallas li:not(.ganada) {
+  color: var(--flojo);
+}
+
+.medallas li:not(.ganada)::before {
+  content: "";
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+  border: 2px dashed var(--flojo);
+  border-radius: 50%;
+}
+
+.medallas li:not(.ganada) .medalla-marca {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Fichas de gladiador: cromos. */
@@ -1431,11 +1558,11 @@ ol.podio li:nth-child(3) {
   max-width: 100%;
   margin: 0 0 0.3rem;
   padding: 0.2rem 0.6rem 0;
-  overflow: hidden;
   font-family: var(--titulos);
   font-size: clamp(0.9rem, 2vw, 1.4rem);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
   background: var(--pergamino);
   border: var(--borde);
   border-radius: 4px;
@@ -1500,7 +1627,7 @@ main.arena > h1:first-child {
   max-width: 60rem;
   margin: 0.75rem auto;
   padding: 0.45rem 1.1rem;
-  font-size: 1.3rem;
+  font-size: clamp(1.3rem, 1.5vw, 1.8rem);
   font-weight: 700;
   text-align: center;
   background: #ffe98a;
@@ -1521,21 +1648,37 @@ main.arena > h1:first-child {
   font-size: 1.8rem;
 }
 
-.arena > table,
+.arena > .tabla,
 .arena > ul:not(.clasificados),
 .arena > ol,
 .arena > .flojo {
-  max-width: 64rem;
+  max-width: 72rem;
   margin-right: auto;
   margin-left: auto;
 }
 
-.arena > table {
-  font-size: 1.3rem;
+/* La clasificación, para leerla desde el fondo: letra grande y los puntos, en negrita. */
+.arena > .tabla {
+  font-size: clamp(1.2rem, 1.5vw, 1.75rem);
+}
+
+.arena th {
+  font-size: 0.8em;
+}
+
+.arena th,
+.arena td {
+  padding: 0.4rem 0.9rem;
+}
+
+.arena td:nth-child(4) {
+  font-family: var(--titulos);
+  font-size: 1.15em;
 }
 
 .arena > ul:not(.podio) {
   padding: 0.8rem 1.2rem 0.8rem 2.6rem;
+  font-size: clamp(1.2rem, 1.4vw, 1.6rem);
   background: var(--papel);
   border: var(--borde);
   border-radius: 6px;
@@ -1552,6 +1695,10 @@ main.arena > h1:first-child {
 
 .arena ol.podio li:nth-child(1) {
   font-size: 2.1rem;
+}
+
+.arena .cajon {
+  max-width: min(60rem, 100vh);
 }
 
 .arena .cromos {
@@ -1574,35 +1721,55 @@ main.arena > h1:first-child {
   font-size: 1.1rem;
 }
 
-/* Los duelos de la subronda, todos a la vez. Según cuántos sean, se reparten en columnas
-   y la escena se hace más alta o más baja para llenar la pantalla sin tener que bajar. */
+/*
+ * Los duelos de la subronda, todos a la vez y sin tener que bajar. Según cuántos sean se
+ * reparten en filas y columnas, y cada escena sale del espacio que queda:
+ *   - de alto, la pantalla menos el título y el botón (--cabeza) y lo que va debajo de
+ *     cada escena (--pie), repartida entre las filas;
+ *   - de ancho, nunca más apaisada que 16:9 (la rejilla se estrecha) ni más alta que 5:4.
+ *
+ *   1 duelo      2              3              4            5-6          7-8
+ *   ┌──────┐   ┌───┐┌───┐   ┌──┐┌──┐┌──┐    ┌──┐┌──┐    ┌─┐┌─┐┌─┐   ┌─┐┌─┐┌─┐┌─┐
+ *   │      │   │   ││   │   │  ││  ││  │    └──┘└──┘    └─┘└─┘└─┘   └─┘└─┘└─┘└─┘
+ *   └──────┘   └───┘└───┘   └──┘└──┘└──┘    ┌──┐┌──┐    ┌─┐┌─┐┌─┐   ┌─┐┌─┐┌─┐┌─┐
+ *                                           └──┘└──┘    └─┘└─┘└─┘   └─┘└─┘└─┘└─┘
+ */
 .arena-duelos {
   --columnas: 3;
   --filas: 2;
+  --hueco: 1.2rem;
+  --cabeza: 14rem;
+  --pie: 10.5rem;
+  --alto-libre: calc((100vh - var(--cabeza) - (var(--filas) - 1) * var(--hueco)) / var(--filas) - var(--pie));
+  --ancho: min(
+    100vw - 4rem,
+    120rem,
+    var(--columnas) * var(--alto-libre) * 1.78 + (var(--columnas) - 1) * var(--hueco)
+  );
+  --alto: max(
+    11rem,
+    min(var(--alto-libre), (var(--ancho) - (var(--columnas) - 1) * var(--hueco)) / var(--columnas) / 1.25)
+  );
   display: grid;
   grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-  gap: 1.2rem;
-  max-width: 120rem;
+  gap: var(--hueco);
+  max-width: var(--ancho);
   margin: 0 auto;
 }
 
 .arena-duelos[data-duelos="1"] {
   --columnas: 1;
   --filas: 1;
-  max-width: min(72rem, 125vh);
 }
 
-.arena-duelos[data-duelos="2"] {
-  --columnas: 2;
-  --filas: 1;
-}
-
-.arena-duelos[data-duelos="3"] {
-  --filas: 1;
-}
-
+.arena-duelos[data-duelos="2"],
 .arena-duelos[data-duelos="4"] {
-  --columnas: 4;
+  --columnas: 2;
+}
+
+.arena-duelos[data-duelos="1"],
+.arena-duelos[data-duelos="2"],
+.arena-duelos[data-duelos="3"] {
   --filas: 1;
 }
 
@@ -1611,28 +1778,93 @@ main.arena > h1:first-child {
   --columnas: 4;
 }
 
+/* Con cuatro duelos o más, el narrador no cabe ni se leería desde el fondo: sigue ahí para
+   los lectores de pantalla y la escena lo cuenta con sus carteles. */
+.arena-duelos:not([data-duelos="1"], [data-duelos="2"], [data-duelos="3"]) {
+  --pie: 4.6rem;
+}
+
+.arena-duelos:not([data-duelos="1"], [data-duelos="2"], [data-duelos="3"]) .combate-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Debajo de la escena: el narrador a lo ancho y, en una línea, quién gana y el turno. */
 .arena-duelos .combate {
+  position: relative;
+  flex-flow: row wrap;
+  align-items: center;
   margin: 0;
 }
 
-/* Lo que queda de pantalla, quitando el título, el botón y la cartela de cada duelo. */
 .arena-duelos .combate-escena {
+  flex: 0 0 100%;
   aspect-ratio: auto;
-  height: max(13rem, calc((100vh - 12rem) / var(--filas) - 8.5rem));
+  height: var(--alto);
 }
 
 .arena-duelos .combate-texto {
-  min-height: 3.9em;
-  font-size: 0.95rem;
+  flex: 0 0 calc(100% - 1.5rem);
+  min-height: 3.75em;
+  font-size: clamp(1rem, 1.6cqi, 1.35rem);
+  line-height: 1.2;
 }
 
 .arena-duelos .combate-desenlace {
-  font-size: 1.15rem;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0.45rem 0.75rem 0.45rem;
+  font-size: clamp(1.05rem, 2.6cqi, 1.6rem);
+}
+
+.arena-duelos .combate-controles {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.5rem 0.75rem;
+}
+
+.arena-duelos .combate-controles > span {
+  margin-right: 0;
+  font-size: clamp(0.95rem, 2.2cqi, 1.3rem);
+}
+
+/* En la arena se lee de lejos: nombres, vida y acción, más grandes que en el portátil. */
+.arena-duelos .luchador-cartel {
+  width: 94%;
+}
+
+.arena-duelos .luchador h3 {
+  font-size: clamp(1.05rem, 4.4cqw, 2.6rem);
+}
+
+.arena-duelos .luchador-cartel p {
+  font-size: clamp(0.9rem, 2.9cqw, 1.6rem);
+}
+
+.arena-duelos .barra-de-vida {
+  height: clamp(1rem, 3.4cqw, 2rem);
+}
+
+.arena-duelos .luchador-notas p {
+  font-size: clamp(0.8rem, 2.3cqw, 1.3rem);
+}
+
+.arena-duelos .luchador-notas .nota-accion {
+  font-size: clamp(0.95rem, 3.3cqw, 1.9rem);
 }
 
 @media (max-width: 900px) {
   .arena-duelos {
     --columnas: 1 !important;
+    max-width: none;
   }
 
   .arena-duelos .combate-escena {
@@ -1726,7 +1958,8 @@ main.entrada > h1:first-child {
   justify-content: center;
   height: 10.5rem;
   margin: 0 -1.5rem 0.75rem;
-  background: url("/arte/arena.jpg") center 70% / 150% auto no-repeat;
+  background-position: center 70%;
+  background-size: 150% auto;
   border-block: var(--borde);
   overflow: hidden;
 }
@@ -1789,13 +2022,26 @@ main.entrada > h1:first-child {
     padding: 0.5rem 0.7rem;
   }
 
+  /* Las pestañas, en una rejilla de columnas iguales: todas a la vista, sin deslizar. */
   .cabecera nav {
+    display: grid;
     flex-basis: 100%;
     order: 3;
+    grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr));
+    gap: 0.45rem;
+  }
+
+  .cabecera nav a {
+    padding: 0.35rem 0.4rem 0.15rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    text-align: center;
   }
 
   .cabecera > strong {
     flex: 1;
+    min-width: 0;
+    font-size: 1.25rem;
   }
 
   .campos {
@@ -1817,10 +2063,12 @@ main.entrada > h1:first-child {
     position: static;
   }
 
-  table {
-    display: block;
-    overflow-x: auto;
+  .tabla table {
     white-space: nowrap;
+  }
+
+  .taller {
+    padding: 0 0.8rem 0.5rem;
   }
 
   .arena {

@@ -19,6 +19,15 @@
 - Hostinger no ejecuta un comando de arranque: lanza con Node el archivo de entrada. `server.js` (raíz del repo) arranca la web compilada de `apps/web` en el puerto de la variable `PORT`; sin ella, en el 3100. En local, `pnpm start` hace lo mismo.
 - La web se compila con **Webpack** (`next build --webpack`), no con Turbopack: los servidores de Hostinger tienen una glibc antigua, el compilador nativo de Next no carga y Turbopack no funciona sin él. Con Webpack, Next usa su compilador en WebAssembly. Para probarlo en local igual que allí: `NEXT_TEST_WASM=1 pnpm build`. `pnpm dev` sigue con Turbopack. Por lo mismo, la configuración es `next.config.mjs` y no `.ts`.
 - Las variables `NEXT_PUBLIC_…` se meten en el código del navegador **al compilar**: tienen que estar puestas antes del despliegue, y si cambian hay que redesplegar.
+- **Imágenes y letras, sin optimizar en el servidor.** Next no puede usar `sharp` en Hostinger (`allowBuilds: sharp: false`), así que no se usa su optimizador de imágenes. Los fondos (`apps/web/src/app/arte/`) y las letras (`app/fuentes.ts`) los importa el CSS: al compilar salen en `/_next/static/media/` con un hash en el nombre y Next los sirve con `Cache-Control: public, max-age=31536000, immutable`, de modo que el navegador y la CDN de Hostinger los guardan y no los vuelven a pedir. Si una imagen cambia, cambia su hash. Lo que quede en `public/` (solo `datos/`) se sirve sin caché larga.
+- Los fondos van en AVIF, WebP y JPG, y el navegador elige con `image-set()`. Para regenerarlos tras cambiar un JPG (sin añadir nada al proyecto; `sips` no escribe AVIF ni WebP), desde `apps/web/src/app/arte/`:
+
+  ```bash
+  for f in arena ciudad; do
+    pnpm dlx --allow-build=sharp sharp-cli@5 -i $f.jpg -o $f.avif -f avif -q 45 --effort 6
+    pnpm dlx --allow-build=sharp sharp-cli@5 -i $f.jpg -o $f.webp -f webp -q 70 --effort 6
+  done
+  ```
 - Si el monorepo da problemas en Hostinger, usar `output: "standalone"` de Next.js y desplegar solo la carpeta generada.
 - Dominio: subdominio del taller (p. ej. `coliseo.<vuestro-dominio>`) con **HTTPS** (certificado de Hostinger).
 - El despliegue se hace cuando todo funciona en local, **como muy tarde el 14/12**, para que el ensayo del 15/12 sea en producción. Riesgo asumido: los problemas del hosting se descubren tarde.

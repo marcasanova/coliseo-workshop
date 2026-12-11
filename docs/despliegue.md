@@ -14,7 +14,10 @@
 
 ## 2. Hostinger (Node.js)
 
-- Node 22 LTS. Comando de build: `pnpm install --frozen-lockfile && pnpm --filter web build`. Arranque: `pnpm start` (desde la raíz) o `pnpm --filter web start`. Escucha en el puerto de la variable `PORT`; sin ella, en el 3100.
+- Se crea en **Sitios web → Web Apps**, conectada al repo de GitHub, rama `main`.
+- Ajustes de compilación: preajuste **Otro**, Node **22.x**, tiempo de ejecución **Node.js**, directorio raíz `/`, gestor de paquetes **pnpm**, comando de compilación `pnpm run build`, directorio de salida vacío y archivo de entrada **`server.js`**.
+- Hostinger no ejecuta un comando de arranque: lanza con Node el archivo de entrada. `server.js` (raíz del repo) arranca la web compilada de `apps/web` en el puerto de la variable `PORT`; sin ella, en el 3100. En local, `pnpm start` hace lo mismo.
+- Las variables `NEXT_PUBLIC_…` se meten en el código del navegador **al compilar**: tienen que estar puestas antes del despliegue, y si cambian hay que redesplegar.
 - Si el monorepo da problemas en Hostinger, usar `output: "standalone"` de Next.js y desplegar solo la carpeta generada.
 - Dominio: subdominio del taller (p. ej. `coliseo.<vuestro-dominio>`) con **HTTPS** (certificado de Hostinger).
 - El despliegue se hace cuando todo funciona en local, **como muy tarde el 14/12**, para que el ensayo del 15/12 sea en producción. Riesgo asumido: los problemas del hosting se descubren tarde.

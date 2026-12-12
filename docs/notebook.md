@@ -31,8 +31,9 @@ Primera celda de código, con el título «⚙️ Preparación: ejecuta esta cel
 | Función | Qué hace |
 |---|---|
 | `URL_WEB`, `URL_DATOS` | Dirección de la web del taller y del CSV |
-| `conectar(CODIGO_EQUIPO)` | Llama a `GET /api/v1/equipo`, enseña el `mensaje` y recuerda el código para enviar |
+| `conectar(CODIGO_EQUIPO)` | Llama a `GET /api/v1/equipo`, enseña el `mensaje` y recuerda el código para enviar. Quita acentos y espacios y cambia las rayas por guiones («Águila – 1234» → `AGUILA-1234`) |
 | `grafica_victorias_por_arma(df)` | La gráfica de la trampa: % de filas ganadas por arma (como el criterio 3 de [dataset.md §8](dataset.md)) |
+| `copia_para_comparar(df)` | La copia `df_antes` de la sección 3.3. Si la celda se ejecuta dos veces, devuelve la de la primera vez, con las filas repetidas |
 | `comprobar(paso, ...)` | Valida cada paso y escribe ✅ o ❌ con una pista |
 | `CONTRA` | El diccionario de la etiqueta |
 | `preparar_entradas(df)` | Devuelve la `X` de 46 columnas en el orden de [contratos.md §2](contratos.md#2-entradas-del-modelo-esquema-fijo). Si quedan valores raros, avisa con ⚠️ y no falla |
@@ -54,9 +55,13 @@ uv run pytest                # tests: código de ayuda, exportador y los dos not
 **Nunca hay errores en rojo.** Las funciones escriben mensajes y no devuelven nada (para que la celda no enseñe `True` o un diccionario). Cuando no se puede seguir se lanza `ErrorColiseo`, y la celda de preparación registra un manejador de IPython que enseña solo un mensaje corto para:
 - `ErrorColiseo`: su mensaje.
 - Un hueco sin rellenar: «❌ Falta rellenar el hueco ___ de esta celda».
-- `NameError` (una celda de arriba sin ejecutar o que falló): «❌ «modelo» todavía no existe. Ejecuta antes las celdas de arriba, en orden».
+- `NameError` de una variable del notebook (una celda de arriba sin ejecutar o que falló): «❌ «modelo» todavía no existe. Ejecuta antes las celdas de arriba, en orden».
+- `NameError` de cualquier otra palabra: «❌ Python no conoce «hacha». ¿Faltan las comillas?».
 - `KeyError` de una columna: «❌ La tabla no tiene la columna «accion_ganadora»…».
-- El resto de errores salen como siempre.
+- `AttributeError` (`df.drop_duplicate()`), `TypeError` «not callable» (paréntesis de más), `SyntaxError` (comillas sin cerrar) y `ValueError` con vacíos al separar entrenamiento y test.
+- El resto de errores salen como siempre. En todos, `%tb` enseña el error entero (para los profes).
+
+Lo decide `mensaje_para_error()`, y lo prueban `tests/test_errores.py` y, en un kernel de verdad, `tests/test_notebook.py`.
 
 **Los huecos van entre comillas (`"___"`) o como método (`df.___()`), nunca sueltos:** en Colab, `___` a secas es una variable de IPython (la penúltima salida) y daría errores raros. Un test lo comprueba.
 

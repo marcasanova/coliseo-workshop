@@ -12,7 +12,9 @@ en la primera celda del notebook. Reglas de la casa:
 
 import json
 import os
+import sys
 import time
+import unicodedata
 import warnings
 
 import matplotlib.pyplot as plt
@@ -97,7 +99,7 @@ _estado = {}
 def reiniciar_estado():
     """Olvida el equipo conectado, las pistas dadas y el historial de modelos."""
     _estado.clear()
-    _estado.update(codigo=None, equipo=None, pistas_respuesta=0, historial=[])
+    _estado.update(codigo=None, equipo=None, pistas_respuesta=0, historial=[], copia=None)
 
 
 reiniciar_estado()
@@ -160,9 +162,43 @@ def _describir(modelo):
     return f"{nombre} de {cuantos} con profundidad máxima {parametros['max_depth']}"
 
 
+# Variables que crea el notebook: si no existen, es que falta ejecutar una celda de arriba.
+VARIABLES_DEL_NOTEBOOK = {
+    "df", "df_antes", "X", "y", "X_train", "X_test", "y_train", "y_test", "modelo", "CODIGO_EQUIPO",
+    "ARMA_ELEGIDA", "RESPUESTA", "ALGORITMO", "repetidas", "ganadas", "pd", "train_test_split",
+}
+
+
+def mensaje_para_error(error):
+    """El mensaje corto para un error típico de quien empieza, o None si hay que enseñar el error entero."""
+    texto = str(error)
+    if isinstance(error, ErrorColiseo):
+        return texto
+    if isinstance(error, (NameError, KeyError, AttributeError)) and "___" in texto:
+        return "❌ Falta rellenar el hueco ___ de esta celda. Escribe lo que pide el comentario 👈 y vuelve a ejecutarla."
+    nombre = getattr(error, "name", None)
+    if isinstance(error, NameError) and nombre:
+        if nombre in VARIABLES_DEL_NOTEBOOK:
+            # Lo más típico: una celda de arriba sin ejecutar, o que falló.
+            return f"❌ «{nombre}» todavía no existe. Ejecuta antes las celdas de arriba, en orden."
+        return f'❌ Python no conoce «{nombre}». ¿Faltan las comillas? Los textos van entre comillas, por ejemplo "hacha".'
+    if isinstance(error, KeyError) and error.args and isinstance(error.args[0], str):
+        return (f"❌ La tabla no tiene la columna «{error.args[0]}». Revisa cómo está escrita y ejecuta antes "
+                "las celdas de arriba, en orden.")
+    if isinstance(error, AttributeError) and nombre:
+        return f"❌ «{nombre}» no existe. Revisa cómo está escrito: las mayúsculas, los guiones bajos y los paréntesis."
+    if isinstance(error, TypeError) and "not callable" in texto:
+        return "❌ Sobran unos paréntesis: revisa que no haya un () de más."
+    if isinstance(error, SyntaxError):
+        return "❌ Python no entiende lo que hay escrito: revisa que las comillas y los paréntesis estén cerrados."
+    if isinstance(error, ValueError) and "NaN" in texto:
+        return "❌ Todavía hay vacíos en los datos. Repasa la sección 3.4 (los vacíos) y vuelve a ejecutar desde allí."
+    return None
+
+
 def _instalar_mensajes_sin_traceback():
-    """En el notebook, nuestros errores y los huecos sin rellenar salen como un mensaje corto,
-    sin el texto en rojo de Python. Los demás errores salen como siempre."""
+    """En el notebook, los errores típicos salen como un mensaje corto, sin el texto en rojo de Python.
+    Los demás errores salen como siempre."""
     try:
         from IPython import get_ipython
     except ImportError:
@@ -172,20 +208,16 @@ def _instalar_mensajes_sin_traceback():
         return
 
     def mostrar_un_mensaje(shell, tipo, valor, tb, tb_offset=None):
-        if isinstance(valor, ErrorColiseo):
-            print(valor)
-        elif "___" in str(valor):
-            print("❌ Falta rellenar el hueco ___ de esta celda. Escribe lo que pide el comentario 👈 y vuelve a ejecutarla.")
-        elif isinstance(valor, NameError) and getattr(valor, "name", None):
-            # Lo más típico: una celda de arriba sin ejecutar, o que falló.
-            print(f"❌ «{valor.name}» todavía no existe. Ejecuta antes las celdas de arriba, en orden.")
-        elif isinstance(valor, KeyError) and valor.args and isinstance(valor.args[0], str):
-            print(f"❌ La tabla no tiene la columna «{valor.args[0]}». Revisa cómo está escrita y ejecuta antes "
-                  "las celdas de arriba, en orden.")
-        else:
+        # Para que los profes puedan ver el error entero con %tb.
+        sys.last_type, sys.last_value, sys.last_traceback = tipo, valor, tb
+        mensaje = mensaje_para_error(valor)
+        if mensaje is None:
             shell.showtraceback((tipo, valor, tb), tb_offset=tb_offset)
+        else:
+            print(mensaje)
 
-    shell.set_custom_exc((ErrorColiseo, NameError, KeyError, AttributeError), mostrar_un_mensaje)
+    shell.set_custom_exc((ErrorColiseo, NameError, KeyError, AttributeError, TypeError, ValueError, SyntaxError),
+                         mostrar_un_mensaje)
 
 
 _instalar_mensajes_sin_traceback()
@@ -215,6 +247,17 @@ def grafica_victorias_por_arma(df):
     plt.show()
     plt.close(figura)
     return tabla
+
+
+def copia_para_comparar(df):
+    """Copia de la tabla con las filas repetidas, para compararla después (sección 3.3).
+
+    Si la celda se ejecuta otra vez, cuando ya no quedan repetidas, devuelve la copia de la
+    primera vez: si no, la comparación se quedaría sin nada que enseñar.
+    """
+    if _estado["copia"] is None or df.duplicated().any():
+        _estado["copia"] = df.copy()
+    return _estado["copia"].copy()
 
 
 # --- Preparar las entradas --------------------------------------------------------------
@@ -279,7 +322,15 @@ def _comprobar_texto(df):
         if len(malos):
             return False, (f"❌ En «{columna}» todavía hay {len(malos)} valores mal escritos, por ejemplo "
                            f"«{malos.iloc[0]}». Pista: .str.strip() quita los espacios y .str.lower() "
-                           "pasa a minúsculas.")
+                           "pasa a minúsculas.\n   Si ya lo habéis arreglado y sigue saliendo, puede que hayáis puesto otra columna en el hueco: volved a cargar los datos ejecutando otra vez desde la sección 1.")
+    # El león no lleva arma ni armadura («ninguna») y los gladiadores sí: si no cuadra, se ha
+    # copiado una columna en otra.
+    leon = pd.to_numeric(df["rival_es_leon"], errors="coerce") == 1
+    for columna in ("rival_arma", "rival_armadura"):
+        if (leon != df[columna].eq("ninguna")).any():
+            return False, (f"❌ «{columna}» no cuadra con el león: contra el león tiene que ser «ninguna», y "
+                           "contra un gladiador, no. ¿Habéis puesto otra columna en el hueco? Volved a cargar "
+                           "los datos ejecutando otra vez desde la sección 1.")
     return True, "✅ Texto arreglado: cada arma y cada armadura se escribe de una sola forma."
 
 
@@ -335,8 +386,10 @@ def _comprobar_etiqueta(df):
     if "accion_ganadora" not in df.columns:
         return False, "❌ Falta la columna «accion_ganadora». Pista: créala con df['accion_rival'].map(CONTRA)."
     if df["accion_ganadora"].isna().any():
-        return False, ("❌ Hay filas sin etiqueta: seguramente les falta «accion_rival». "
-                       "Pista: en la sección 3 se eliminan las filas sin accion_rival.")
+        if df["accion_rival"].isna().any():
+            return False, ("❌ Hay filas sin etiqueta porque les falta «accion_rival». "
+                           "Pista: en la sección 3.4 se eliminan las filas sin accion_rival.")
+        return False, "❌ La etiqueta sale de la columna «accion_rival». Pista: df['accion_rival'].map(CONTRA)."
     esperada = df["accion_rival"].map(CONTRA)
     if not (df["accion_ganadora"] == esperada).all():
         return False, ("❌ La etiqueta tiene que ser la acción que GANA a la del rival, no la del rival. "
@@ -349,6 +402,9 @@ def _comprobar_entradas(X, y):
         return False, "❌ X no tiene las columnas que entiende la arena. Pista: X = preparar_entradas(df)."
     if y is None or len(X) != len(y):
         return False, "❌ X e y tienen que tener las mismas filas: las dos salen de la misma tabla df."
+    if pd.Series(np.asarray(y)).isna().any():
+        return False, ("❌ Hay filas sin etiqueta: faltan por quitar las filas sin accion_rival. "
+                       "Repasad la sección 3.4 (los vacíos) y volved a ejecutar desde allí.")
     if not pd.Series(np.asarray(y)).isin(CLASES).all():
         return False, "❌ y tiene que ser la etiqueta. Pista: y = df['accion_ganadora']."
     raras = pd.Series(False, index=X.index)
@@ -594,7 +650,7 @@ def _llamar_a_la_web(metodo, ruta, codigo, cuerpo=None):
         else:
             cabeceras["Content-Type"] = "application/json"
             respuesta = requests.post(URL_WEB + ruta, headers=cabeceras, data=cuerpo.encode("utf-8"), timeout=60)
-    except requests.RequestException:
+    except (requests.RequestException, UnicodeError):
         print("❌ No he podido hablar con la web del taller. Comprueba la conexión y ejecuta la celda otra vez. "
               "Si sigue fallando, avisad a los profes.")
         return None
@@ -603,6 +659,9 @@ def _llamar_a_la_web(metodo, ruta, codigo, cuerpo=None):
         if not isinstance(datos, dict):
             raise ValueError
     except ValueError:
+        if respuesta.status_code == 413:
+            print("❌ El modelo es demasiado grande para la web. Bajad max_depth o n_estimators y volved a entrenar.")
+            return None
         print(f"❌ La web ha respondido algo raro (código {respuesta.status_code}). Espera unos segundos y "
               "ejecuta la celda otra vez. Si sigue fallando, avisad a los profes.")
         return None
@@ -611,7 +670,12 @@ def _llamar_a_la_web(metodo, ruta, codigo, cuerpo=None):
 
 def conectar(codigo_equipo):
     """Comprueba el código del equipo con la web y lo recuerda para enviar los modelos."""
-    codigo = str(codigo_equipo).strip().upper()
+    # Sin acentos ni espacios y con el guion normal: «Águila – 1234» → «AGUILA-1234».
+    codigo = unicodedata.normalize("NFKD", str(codigo_equipo))
+    codigo = "".join(letra for letra in codigo if not unicodedata.combining(letra))
+    for raya in "‐‑‒–—―−":
+        codigo = codigo.replace(raya, "-")
+    codigo = "".join(codigo.encode("ascii", "ignore").decode().split()).upper()
     if not codigo.strip("_"):
         print("❌ Escribe el código de vuestro equipo entre las comillas, por ejemplo \"LOBO-7342\". "
               "Lo veis en la web, en el paso 1.")

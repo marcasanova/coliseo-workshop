@@ -15,6 +15,14 @@ import recorrer
 
 CARPETA = Path(construir.__file__).parent
 CSV = CARPETA.parent / "apps" / "web" / "public" / "datos" / "combates_coliseo.csv"
+# Las gráficas como en Colab: dentro del notebook.
+INLINE = "module://matplotlib_inline.backend_inline"
+
+
+def ejecutar(nb, **opciones):
+    NotebookClient(nb, timeout=300, kernel_name="python3", resources={"metadata": {"path": str(CARPETA)}},
+                   **opciones).execute()
+    return nb
 
 
 def test_el_notebook_de_los_alumnos_esta_al_dia_con_construir():
@@ -98,10 +106,13 @@ def test_la_solucion_se_ejecuta_entera_y_envia_un_modelo_valido(monkeypatch, api
     monkeypatch.setenv("COLISEO_URL_WEB", api_falsa)
     monkeypatch.setenv("COLISEO_URL_DATOS", str(CSV))
     monkeypatch.setenv("COLISEO_CODIGO_EQUIPO", "LOBO-7342")
-    monkeypatch.setenv("MPLBACKEND", "Agg")
+    monkeypatch.setenv("MPLBACKEND", INLINE)
 
     nb = nbformat.reads(json.dumps(construir.notebook(solucion=True)), as_version=4)
-    NotebookClient(nb, timeout=300, kernel_name="python3", resources={"metadata": {"path": str(CARPETA)}}).execute()
+    # La celda de los duplicados se ejecuta dos veces, como hará más de uno.
+    duplicados = next(i for i, c in enumerate(nb.cells) if c.source.startswith("df_antes = copia_para_comparar(df)"))
+    nb.cells.insert(duplicados + 1, nbformat.v4.new_code_cell(nb.cells[duplicados].source))
+    ejecutar(nb)
 
     salidas = {}
     for celda in nb.cells:
@@ -110,8 +121,9 @@ def test_la_solucion_se_ejecuta_entera_y_envia_un_modelo_valido(monkeypatch, api
         texto = ""
         for salida in celda.outputs:
             assert salida.output_type != "error", f"Error en la celda:\n{celda.source}\n{salida}"
+            assert salida.get("name") != "stderr", f"Avisos en la celda:\n{celda.source}\n{salida.text}"
             texto += salida.get("text", "") + json.dumps(salida.get("data", {}), ensure_ascii=False)
-        salidas[celda.source] = texto
+        salidas[celda.source] = salidas.get(celda.source, "") + texto
 
     def celdas_que_llaman(funcion):
         """Las celdas con una línea que empieza por la llamada (no la de preparación, que la define)."""
@@ -125,6 +137,11 @@ def test_la_solucion_se_ejecuta_entera_y_envia_un_modelo_valido(monkeypatch, api
     assert "✅ Hola, equipo Lobos" in salidas[conectar]
     (enviar,) = celdas_que_llaman("enviar_modelo")
     assert "✅ Modelo #1 recibido." in salidas[enviar]
+
+    # Aunque se ejecutó dos veces, la copia conserva las filas repetidas para la pista.
+    assert salidas[nb.cells[duplicados].source].count("Filas antes:   56304") == 2
+    pista = next(f for f in salidas if "repetidas = df_antes[df_antes.duplicated()]" in f)
+    assert '"text/plain": "mi_arma\\nhacha' in salidas[pista]
 
     # El modelo que llega a la web cumple el contrato y da probabilidades que suman 1
     (modelo,) = ApiFalsa.recibidos
@@ -141,10 +158,9 @@ def test_el_de_los_alumnos_sin_rellenar_no_da_errores_en_rojo_por_los_huecos(mon
     Y las celdas de después, que fallan porque falta algo de antes, tampoco dan errores en rojo."""
     monkeypatch.setenv("COLISEO_URL_WEB", api_falsa)
     monkeypatch.setenv("COLISEO_URL_DATOS", str(CSV))
-    monkeypatch.setenv("MPLBACKEND", "Agg")
+    monkeypatch.setenv("MPLBACKEND", INLINE)
 
-    nb = nbformat.reads(json.dumps(construir.notebook(solucion=False)), as_version=4)
-    NotebookClient(nb, timeout=300, kernel_name="python3", allow_errors=True).execute()
+    nb = ejecutar(nbformat.reads(json.dumps(construir.notebook(solucion=False)), as_version=4), allow_errors=True)
 
     for celda in nb.cells:
         if celda.cell_type != "code":
@@ -155,3 +171,34 @@ def test_el_de_los_alumnos_sin_rellenar_no_da_errores_en_rojo_por_los_huecos(mon
         if "___" in celda.source and '"___"' not in celda.source:
             assert "Falta rellenar el hueco ___" in texto, celda.source
     assert not ApiFalsa.recibidos  # sin código de equipo no se envía nada
+
+
+@pytest.mark.lento
+@pytest.mark.parametrize("codigo,esperado", [
+    ('CODIGO_EQUIPO = "LOBO-7342', "comillas y los paréntesis"),
+    ("ARMA_ELEGIDA = hacha", "¿Faltan las comillas?"),
+    ("import pandas as pd\ndf = pd.DataFrame({'a': [1, 1]})\ndf.drop_duplicate()", "«drop_duplicate» no existe"),
+    ("import pandas as pd\ndf = pd.DataFrame({'a': [1, 1]})\ndf = df.drop_duplicates()()", "Sobran unos paréntesis"),
+    ("modelo", "«modelo» todavía no existe"),
+])
+def test_los_errores_tipicos_dan_un_mensaje_corto_en_el_kernel(codigo, esperado):
+    """Lo mismo que test_errores.py, pero de verdad: en un kernel de IPython, con la celda de preparación."""
+    preparacion = construir.notebook(solucion=False)["cells"][2]
+    nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("".join(preparacion["source"])),
+                                         nbformat.v4.new_code_cell(codigo)])
+    ejecutar(nb, allow_errors=True)
+    salidas = nb.cells[1].outputs
+    assert not [s for s in salidas if s.output_type == "error"], salidas
+    assert esperado in "".join(s.get("text", "") for s in salidas)
+
+
+@pytest.mark.lento
+def test_un_error_de_verdad_sigue_saliendo_entero_y_se_puede_ver_con_tb():
+    preparacion = construir.notebook(solucion=False)["cells"][2]
+    nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell("".join(preparacion["source"])),
+                                         nbformat.v4.new_code_cell("1 / 0"),
+                                         nbformat.v4.new_code_cell("modelo"),
+                                         nbformat.v4.new_code_cell("%tb")])
+    ejecutar(nb, allow_errors=True)
+    assert nb.cells[1].outputs[0].ename == "ZeroDivisionError"
+    assert "NameError" in json.dumps(nb.cells[3].outputs)

@@ -49,6 +49,21 @@ def test_texto_mal_nombra_la_columna(capsys, columna, valor):
     assert resultado is False and columna in salida and "strip" in salida
 
 
+def test_texto_detecta_una_columna_cambiada_por_otra(capsys):
+    """Si en el hueco ponen «mi_armadura», el rival_armadura del león deja de ser «ninguna»."""
+    df = filas_limpias(200)
+    df["rival_armadura"] = df["mi_armadura"]
+    resultado, salida = ok(capsys, "texto", df)
+    assert resultado is False and "león" in salida and "sección 1" in salida
+
+
+def test_texto_si_se_estropea_una_columna_dice_como_volver_a_empezar(capsys):
+    df = filas_limpias(20)
+    df["rival_armadura"] = df["rival_arma"]
+    resultado, salida = ok(capsys, "texto", df)
+    assert resultado is False and "sección 1" in salida
+
+
 def test_texto_ignora_los_vacios(capsys):
     df = filas_limpias(20)
     df.loc[0, "mi_arma"] = np.nan
@@ -142,6 +157,13 @@ def test_etiqueta_falta_la_columna(capsys):
     assert resultado is False and "accion_ganadora" in salida
 
 
+def test_etiqueta_de_otra_columna(capsys):
+    df = filas_limpias(20)
+    df["accion_ganadora"] = df["resultado_combate"].map(ca.CONTRA)
+    resultado, salida = ok(capsys, "etiqueta", df)
+    assert resultado is False and "accion_rival" in salida and "les falta" not in salida
+
+
 def test_etiqueta_mal_calculada(capsys):
     df = filas_limpias(20)
     df["accion_ganadora"] = df["accion_rival"]  # error típico: copiar en vez de contrarrestar
@@ -165,6 +187,14 @@ def test_entradas_con_valores_raros(capsys):
     capsys.readouterr()
     resultado, salida = ok(capsys, "entradas", X, df["accion_ganadora"])
     assert resultado is False and "sección 3" in salida
+
+
+def test_entradas_con_etiquetas_vacias_manda_a_la_seccion_de_los_vacios(capsys):
+    df = con_etiqueta(filas_limpias(20))
+    df.loc[3, "accion_ganadora"] = np.nan
+    X = ca.preparar_entradas(df)
+    resultado, salida = ok(capsys, "entradas", X, df["accion_ganadora"])
+    assert resultado is False and "3.4" in salida
 
 
 def test_entradas_columnas_cambiadas(capsys):
@@ -208,3 +238,22 @@ def test_modelo_sin_entrenar(capsys):
 def test_nunca_lanza_errores(capsys, args):
     resultado, salida = ok(capsys, *args)
     assert resultado is False and "❌" in salida
+
+
+# --- la copia para comparar (sección 3.3) ---------------------------------------
+
+def test_la_copia_para_comparar_sobrevive_a_ejecutar_la_celda_dos_veces():
+    df = pd.concat([filas_limpias(20), filas_limpias(20).iloc[:5]], ignore_index=True)
+    primera = ca.copia_para_comparar(df)
+    df = df.drop_duplicates()
+    segunda = ca.copia_para_comparar(df)  # la celda se ejecuta otra vez
+    assert len(primera) == len(segunda) == 25
+    assert segunda.duplicated().sum() == 5
+    assert segunda is not primera  # una copia: tocarla no cambia la guardada
+
+
+def test_la_copia_para_comparar_se_renueva_si_se_recargan_los_datos():
+    viejo = pd.concat([filas_limpias(20), filas_limpias(20).iloc[:5]], ignore_index=True)
+    ca.copia_para_comparar(viejo)
+    nuevo = pd.concat([filas_limpias(30, semilla=9), filas_limpias(30, semilla=9).iloc[:2]], ignore_index=True)
+    assert len(ca.copia_para_comparar(nuevo)) == 32

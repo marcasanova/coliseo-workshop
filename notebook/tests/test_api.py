@@ -64,6 +64,19 @@ def test_conectar_ok(capsys, api):
     assert "✅ Hola, equipo Lobos" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("escrito", ["águila-1234", "AGUILA–1234", "AGUILA—1234", "AGUILA-1234\u200b", " Águila - 1234 "])
+def test_conectar_arregla_acentos_guiones_y_espacios(capsys, api, escrito):
+    llamadas, _ = api
+    ca.conectar(escrito)
+    assert llamadas[-1][2]["headers"]["X-Codigo-Equipo"] == "AGUILA-1234"
+
+
+def test_conectar_con_caracteres_imposibles_no_lanza_errores(capsys, api):
+    llamadas, _ = api
+    ca.conectar("LOBO-7342 🐺")
+    assert "❌" in capsys.readouterr().out or llamadas
+
+
 def test_conectar_con_un_codigo_que_no_existe(capsys, api):
     _, respuesta = api
     respuesta["get"] = Respuesta(401, {"mensaje": "❌ Ese código de equipo no existe. Revísalo en la web."})
@@ -122,6 +135,15 @@ def test_enviar_muestra_el_mensaje_de_la_api_tal_cual(capsys, api, modelo, codig
     respuesta["post"] = Respuesta(codigo, {"mensaje": mensaje})
     ca.enviar_modelo(modelo)
     assert mensaje in capsys.readouterr().out
+
+
+def test_enviar_un_modelo_que_el_servidor_rechaza_por_grande_aunque_no_responda_json(capsys, api, modelo):
+    _, respuesta = api
+    ca.conectar("LOBO-7342")
+    capsys.readouterr()
+    respuesta["post"] = Respuesta(413, "<html>413 Request Entity Too Large</html>")
+    ca.enviar_modelo(modelo)
+    assert "demasiado grande" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("fallo", [

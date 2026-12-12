@@ -186,7 +186,7 @@ print("Apuntado: llevaríamos", ARMA_ELEGIDA)
     md("""
 ### 3.3 Las filas repetidas
 
-🎯 Un escriba apuntó **dos veces** algunos combates. Un combate repetido cuenta doble, así que hay que quitar las copias. Antes, guardamos una copia de la tabla tal como está (`df_antes`), para poder compararla luego.
+🎯 Un escriba apuntó **dos veces** algunos combates. Un combate repetido cuenta doble, así que hay que quitar las copias. Antes, guardamos una copia de la tabla con las filas repetidas (`df_antes`), para poder compararla luego.
 
 🔍 **Ejemplo:**
 
@@ -198,9 +198,9 @@ mini = mini.drop_duplicates()
 `drop_duplicates()` deja solo la primera vez que aparece cada fila. Quedan 2 filas: la tercera era idéntica a la primera.
 """),
     codigo("""
-df_antes = df.copy()   # una copia, para comparar luego
+df_antes = copia_para_comparar(df)   # una copia con las filas repetidas, para comparar luego
 
-print("Filas antes:  ", len(df))
+print("Filas antes:  ", len(df_antes))
 df = df.⟦___|drop_duplicates⟧()   # 👈 ¿qué método quita las filas repetidas?
 print("Filas después:", len(df))
 """),

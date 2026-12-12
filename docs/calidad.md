@@ -21,7 +21,7 @@
 - Torneo: emparejamientos con N par e impar, león solo en las rondas 1 y 2, triangular, cortes, desempates, reglas para pocos equipos.
 
 ### Paridad del modelo (la frontera entre Jordi y Marc)
-1. `notebook/tests` entrena un árbol, un bosque y un boosting pequeños, los exporta con `exportar_modelo` y guarda en `packages/motor/test/fixtures/` el JSON + 50 entradas + las probabilidades de `predict_proba`.
+1. `notebook/generar_paridad.py` entrena un árbol, un bosque y un boosting pequeños **con los datos limpios del taller**, los exporta con `exportar_modelo` y guarda en `packages/motor/test/fixtures/` el JSON + 50 filas reales (con filas del león y del primer turno) + las probabilidades de `predict_proba`. En Python, `notebook/tests/test_exportar.py` comprueba lo mismo con un recorrido escrito aparte del exportador.
 2. Los tests del motor cargan esos fixtures y comprueban que `predecir()` da las mismas probabilidades (tolerancia 1e-9).
 3. Además, para las mismas filas del CSV, `preparar_entradas()` (Python) y `construirEntradas()` (TS) producen el mismo vector.
 
@@ -58,7 +58,7 @@ Cómo están hechos los del navegador (`apps/web/e2e`, `pnpm test:e2e`):
 Lo que **todavía no cubren**:
 
 - La medalla del sparring: el combate es al azar y el test no puede contar con ganarlo. Está cubierta en los tests de componentes y de integración.
-- El notebook con nbclient: se hace en la integración con el notebook de Jordi.
+- El notebook con nbclient está en `notebook/tests` (job «Notebook (Python)» de la CI), contra una API falsa: la API de verdad la cubren los tests de integración de la web.
 
 ## 3. Integración continua (GitHub Actions)
 
@@ -68,7 +68,7 @@ En cada push a `develop` y a `main`:
 2. Tests unitarios de TS (Vitest) y de Python (pytest).
 3. Integración con Supabase local (`supabase start` + `pnpm test:integracion`, en `apps/web/integracion/`). Llaman a los route handlers con un `Request` y comprueban el resultado en la base de datos.
 4. E2E con Playwright contra `next build` + `next start` y una Supabase local (`pnpm test:e2e`). En la CI cada test se reintenta una vez si falla.
-5. Notebook de solución con nbclient (pendiente).
+5. Notebook con nbclient (`notebook/tests/test_notebook.py`): la solución se ejecuta entera contra una API falsa en `127.0.0.1` y el modelo enviado cumple el contrato; el de los alumnos, sin rellenar, no da ningún error en rojo. Job «Notebook (Python)» de la CI.
 
 ### Ramas
 

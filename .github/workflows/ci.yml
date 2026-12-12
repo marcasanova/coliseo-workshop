@@ -30,6 +30,19 @@ jobs:
 
       - run: pnpm test
 
+  notebook:
+    name: Notebook (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+
+      # Código de ayuda, exportador y el notebook de solución ejecutado entero contra una API falsa.
+      - name: Tests del notebook
+        working-directory: notebook
+        run: uv run --frozen pytest
+
   integracion:
     name: Tests de integración (Supabase local)
     runs-on: ubuntu-latest

@@ -10,7 +10,7 @@
 | Base de datos, Realtime, Storage | **Supabase** cloud (plan gratuito) | Proyecto nuevo; migraciones con Supabase CLI |
 | CSV público | La propia web: `/datos/combates_coliseo.csv` | Se genera con `packages/dataset` y se incluye en `apps/web/public/datos/` |
 | Test oculto | Storage **privado** de Supabase | Se genera con la semilla secreta y se sube a mano o con un script |
-| Notebook | **Google Drive del taller** | Se sube `Coliseo.ipynb` y se comparte «cualquiera con el enlace: lector» |
+| Notebook | **Colab, abierto desde GitHub** (o el Drive del taller) | `Coliseo.ipynb` está en el repo, que es público |
 
 ## 2. Hostinger (Node.js)
 
@@ -41,7 +41,7 @@
 | `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_...`). Acceso a datos desde el servidor | **no** |
 | `SESSION_SECRET` | Firmar las cookies de sesión y calcular el hash de los códigos de equipo. Mínimo 32 caracteres (`openssl rand -hex 32`). **Si se cambia, los códigos ya repartidos dejan de valer** | **no** |
 | `ADMIN_PASSWORD_HASH` | Hash de la contraseña del panel de admin y de la arena. Se genera con `pnpm --filter web hash-admin`, que pide la contraseña (mínimo 10 caracteres) sin enseñarla y escribe la línea para copiar. Sin esta variable no entra nadie como admin | **no** |
-| `NOTEBOOK_URL` | Enlace de Colab al notebook del Drive | sí |
+| `NOTEBOOK_URL` | Enlace de Colab al notebook ([§5](#5-notebook-en-colab)) | sí |
 | `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado. Opcional: por defecto `test_oculto.csv` | **no** |
 | `SEMILLA_SECRETA` | Solo para generar el test oculto, en la terminal de quien lo genera (no en Hostinger ni en `.env.local`). Un número entero que guarda Marc fuera del repo | **no** |
 
@@ -95,12 +95,21 @@ pnpm --filter web subir-test-oculto --env .env.produccion.local --produccion
 - **Después de subirlo o cambiarlo, pulsar «Recalcular las notas» en el panel de admin.** El servidor guarda el test oculto en memoria y no se entera solo del cambio; además, los modelos que llegaron antes no tienen nota.
 - Los tests de integración y los e2e borran el test oculto de la Supabase local.
 
-## 5. Notebook en Drive
+## 5. Notebook en Colab
 
-1. `python notebook/construir.py` genera `Coliseo.ipynb` con la URL de producción.
-2. Subirlo al Drive del taller y compartirlo como lector.
-3. Abrirlo en Colab, copiar el enlace y ponerlo en `NOTEBOOK_URL`.
-4. Probarlo con una cuenta de Google distinta.
+`cd notebook && uv run python construir.py` genera `Coliseo.ipynb`, con la URL de producción (`https://coliseo.marccasanova.dev`) en el código de ayuda. Se sube al repo, y un test comprueba que está al día con `construir.py`.
+
+Como el repo es público, Colab lo abre directamente desde GitHub, sin pasar por Drive:
+
+```
+https://colab.research.google.com/github/marcasanova/coliseo-workshop/blob/main/notebook/Coliseo.ipynb
+```
+
+1. Ese enlace va en `NOTEBOOK_URL` (con `main`: el notebook tiene que estar ya en `main`).
+2. Cada alumno lo abre con su cuenta de Google y hace **Archivo → Guardar una copia en Drive** (lo dice la sección 0).
+3. Probarlo con una cuenta de Google distinta.
+
+Si se prefiere Drive: subir `Coliseo.ipynb` al Drive del taller, compartirlo como lector y poner su enlace de Colab en `NOTEBOOK_URL`.
 
 ## 6. Antes del taller
 

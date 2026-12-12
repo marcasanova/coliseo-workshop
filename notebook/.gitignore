@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Se genera con construir.py: no se sube para que no circulen las respuestas.
+Coliseo_solucion.ipynb

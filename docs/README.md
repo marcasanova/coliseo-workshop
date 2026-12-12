@@ -77,3 +77,14 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Premio | **Uno solo: el ganador del torneo.** No hay premio a la mejor limpieza |
 | Test oculto | Se queda como validación: cada equipo ve la nota de sus modelos en la biblioteca y nosotros comprobamos que limpiar mejora el modelo ([web.md §6](web.md#6-panel-de-admin)) |
 | Reparto | **Marc lleva todo el repo, también el dataset** (trampa, CSV público y test oculto). **Jordi hace el notebook de Colab** y usa el CSV ya generado: no lo regenera |
+
+### Notebook (12/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Orden de la limpieza | Texto → gráfica → duplicados → **vacíos → imposibles**. Al revés, `between()` borraba sin avisar las ~3.000 filas con la vida vacía ([notebook.md §4](notebook.md#4-secciones)) |
+| Pregunta de la trampa | `comprobar("respuesta", RESPUESTA)`: la palabra «trampa» no sale en el notebook, ni en el código de ayuda |
+| Mensajes | Las funciones del notebook escriben y no devuelven nada; los huecos sin rellenar, las celdas sin ejecutar y las columnas que faltan dan un mensaje corto, sin errores en rojo ([notebook.md §3](notebook.md#3-código-de-ayuda-dentro-del-notebook)) |
+| Fixtures de paridad | Los genera el notebook con datos reales (`notebook/generar_paridad.py`); el script provisional del motor se borra. También hay paridad de las entradas (`entradasDeFila` = `preparar_entradas`) |
+| `inicial` del boosting | Se calcula con funciones públicas de scikit-learn, sin `_raw_predict_init` |
+| Notebook en Colab | **Propuesta, a falta de que la vea Marc**: abrirlo desde GitHub (el repo es público), sin Drive. La solución no se sube al repo ([despliegue.md §5](despliegue.md#5-notebook-en-colab)) |

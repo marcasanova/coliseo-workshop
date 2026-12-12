@@ -126,12 +126,15 @@ Detalles que [logica-del-juego.md](logica-del-juego.md) no concreta y que el mot
 
 ### Estado de la paridad
 
-`packages/motor/test/fixtures/paridad-{arbol,bosque,boosting}.json` son **provisionales**: los genera `generar_paridad_provisional.py` con scikit-learn 1.10 y datos inventados, y el evaluador da las mismas probabilidades en los tres. Cuando el notebook (#12) genere los suyos con los mismos nombres, sustituyen a estos y el script se borra.
+Los fixtures `packages/motor/test/fixtures/paridad-*.json` los genera `notebook/generar_paridad.py` con el código de ayuda del notebook y los **datos limpios del taller** (50 filas reales, con filas contra el león y del primer turno):
 
-Dos cosas que ese script ha dejado claras y que `exportar_modelo` tiene que hacer igual:
+- `paridad-{arbol,bosque,boosting}.json`: un modelo exportado con `exportar_modelo()` y lo que da `predict_proba` para las 50 filas. `predecir()` da lo mismo (tolerancia 1e-9).
+- `paridad-entradas.json`: las 50 filas tal como las lee el servidor del CSV (texto) y lo que da `preparar_entradas()`. `entradasDeFila()` da exactamente el mismo vector.
+
+Si cambia el exportador, `preparar_entradas` o el CSV, se regeneran con `cd notebook && uv run python generar_paridad.py`. Dos cosas que hace `exportar_modelo` para que coincida:
 
 1. scikit-learn ordena las clases alfabéticamente (`atacar`, `defender`, `fuerte`) y el contrato pide `atacar`, `fuerte`, `defender`. Hay que reordenar las probabilidades de cada nodo y, en el boosting, los árboles de cada ronda.
-2. En el boosting, `inicial` es la predicción en bruto inicial del modelo (`_raw_predict_init`), también reordenada.
+2. En el boosting, `inicial` es la predicción en bruto inicial del modelo, también reordenada. Se calcula con funciones públicas (lo que da `decision_function` menos lo que suman los árboles), para no depender de `_raw_predict_init`, que es interna de scikit-learn y podría cambiar en la versión de Colab.
 
 ## 5. Bots, león y personalidades
 

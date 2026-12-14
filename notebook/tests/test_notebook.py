@@ -76,6 +76,17 @@ def test_el_notebook_nunca_anuncia_la_trampa():
     assert "trampa" not in texto
 
 
+def test_las_dudas_se_preguntan_a_los_profes_y_no_a_gemini():
+    texto = json.dumps(construir.notebook(False), ensure_ascii=False)
+    assert "gemini" not in texto.lower()
+    assert "preguntadnos a nosotros" in texto
+
+
+def test_no_dice_que_algoritmo_acierta_mas_para_que_prueben_los_tres():
+    texto = json.dumps(construir.notebook(False), ensure_ascii=False).lower()
+    assert "el que más acierta" not in texto
+
+
 class ApiFalsa(BaseHTTPRequestHandler):
     """La API del notebook (docs/contratos.md §4), solo con lo necesario para el test."""
 

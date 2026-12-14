@@ -1,10 +1,11 @@
 import { crearAzar } from "./azar";
 import { resolverChoque } from "./choque";
 import { eficaciaPorFatiga, elegirAccion } from "./fatiga";
-import { FURIA, LEON, MAX_TURNOS, VIDA_INICIAL } from "./reglas";
+import { ARMAS, FURIA, LEON, MAX_TURNOS, VIDA_INICIAL } from "./reglas";
 import { statsDeGladiador } from "./stats";
 import type {
   Accion,
+  Arma,
   Gladiador,
   LadoVista,
   MotivoFin,
@@ -19,8 +20,10 @@ export interface OpcionesCombate {
   semilla: number;
   /** Vida de un gladiador (el león tiene 1,5 veces más). Por defecto, 200. */
   vidaInicial?: number;
-  /** Por defecto, 40. */
+  /** Por defecto, MAX_TURNOS (100). */
   maxTurnos?: number;
+  /** Stats de cada arma. Por defecto, las del juego (ARMAS); el dataset usa las suyas (REGLAS_DEL_DATASET). */
+  armas?: Readonly<Record<Arma, Stats>>;
 }
 
 /** Estado de un combatiente durante el combate. */
@@ -34,12 +37,12 @@ interface Lado {
   ultimas: Accion[];
 }
 
-function crearLado(gladiador: Gladiador, vidaInicial: number): Lado {
+function crearLado(gladiador: Gladiador, vidaInicial: number, armas: Readonly<Record<Arma, Stats>>): Lado {
   const esLeon = gladiador.esLeon === true;
   const vidaMaxima = esLeon ? vidaInicial * LEON.multiplicadorVida : vidaInicial;
   return {
     gladiador,
-    stats: statsDeGladiador(gladiador),
+    stats: statsDeGladiador(gladiador, armas),
     esLeon,
     vidaMaxima,
     vida: vidaMaxima,
@@ -77,7 +80,7 @@ export function simularCombate(
   b: Gladiador,
   opciones: OpcionesCombate,
 ): RegistroCombate {
-  const { semilla, vidaInicial = VIDA_INICIAL, maxTurnos = MAX_TURNOS } = opciones;
+  const { semilla, vidaInicial = VIDA_INICIAL, maxTurnos = MAX_TURNOS, armas = ARMAS } = opciones;
   if (!Number.isFinite(semilla)) {
     throw new Error("La semilla del combate tiene que ser un número.");
   }
@@ -89,8 +92,8 @@ export function simularCombate(
   }
 
   const azar = crearAzar(semilla);
-  const ladoA = crearLado(a, vidaInicial);
-  const ladoB = crearLado(b, vidaInicial);
+  const ladoA = crearLado(a, vidaInicial, armas);
+  const ladoB = crearLado(b, vidaInicial, armas);
   const turnos: RegistroTurno[] = [];
 
   for (let turno = 1; turno <= maxTurnos; turno++) {

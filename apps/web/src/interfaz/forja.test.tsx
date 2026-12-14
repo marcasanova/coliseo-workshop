@@ -16,7 +16,7 @@ const GUARDADA: ForjaDeEquipo = {
   arma: "hacha",
   armadura: "pesada",
   puntos: { fuerza: 1, velocidad: 4, defensa: 0 },
-  stats: { fuerza: 17, velocidad: 9, defensa: 14 },
+  stats: { fuerza: 13, velocidad: 9, defensa: 14 },
 };
 
 /** El texto de la vista previa: «Fuerza 10 · Velocidad 11 · Defensa 8». */
@@ -44,22 +44,35 @@ describe("Forja", () => {
     expect((screen.getByRole("button", { name: "Guardar la forja" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("explica qué hace cada stat y da una pista para elegir, sin decir cuál es la mejor", async () => {
+    servidorFalso({ "GET /api/equipo": [200, datosDeEquipo("entrenamiento")] });
+    render(<Forja />);
+
+    const ayuda = await screen.findByRole("list", { name: "Qué hace cada stat" });
+    expect(ayuda.textContent).toContain("Fuerza: más daño con el Ataque fuerte.");
+    expect(ayuda.textContent).toContain("Velocidad: más daño con Atacar.");
+    expect(ayuda.textContent).toContain("Defensa: más daño al Defender y menos daño de todos los golpes que recibes.");
+    expect(
+      screen.getByText("La mejor combinación depende de cómo juega vuestro modelo: probad varias en el sparring."),
+    ).toBeDefined();
+  });
+
   it("la vista previa cambia con el arma, la armadura y los puntos", async () => {
     servidorFalso({ "GET /api/equipo": [200, datosDeEquipo("entrenamiento")] });
     render(<Forja />);
 
     await userEvent.selectOptions(await screen.findByLabelText("Arma"), "lanza");
-    expect(stats()).toBe("Fuerza 7 · Velocidad 12 · Defensa 8");
+    expect(stats()).toBe("Fuerza 7 · Velocidad 14 · Defensa 8");
     await userEvent.selectOptions(screen.getByLabelText("Armadura"), "pesada");
-    expect(stats()).toBe("Fuerza 7 · Velocidad 8 · Defensa 14");
+    expect(stats()).toBe("Fuerza 7 · Velocidad 10 · Defensa 14");
 
     await pulsar("Más Fuerza", 2);
     await pulsar("Más Defensa");
-    expect(stats()).toBe("Fuerza 9 · Velocidad 8 · Defensa 15");
+    expect(stats()).toBe("Fuerza 9 · Velocidad 10 · Defensa 15");
     expect(screen.getByText("Te quedan 2 de 5 puntos por repartir.")).toBeDefined();
 
     await pulsar("Menos Fuerza");
-    expect(stats()).toBe("Fuerza 8 · Velocidad 8 · Defensa 15");
+    expect(stats()).toBe("Fuerza 8 · Velocidad 10 · Defensa 15");
     expect(screen.getByText("Te quedan 3 de 5 puntos por repartir.")).toBeDefined();
   });
 
@@ -140,7 +153,7 @@ describe("Forja", () => {
     expect((screen.getByLabelText("Color secundario") as HTMLInputElement).value).toBe("#445566");
     expect((screen.getByLabelText("Arma") as HTMLSelectElement).value).toBe("hacha");
     expect((screen.getByLabelText("Armadura") as HTMLSelectElement).value).toBe("pesada");
-    expect(stats()).toBe("Fuerza 17 · Velocidad 9 · Defensa 14");
+    expect(stats()).toBe("Fuerza 13 · Velocidad 9 · Defensa 14");
     expect(screen.getByText("✅ Has repartido los 5 puntos.")).toBeDefined();
   });
 
@@ -152,7 +165,7 @@ describe("Forja", () => {
     expect(screen.getByRole("heading", { name: "Lobo" })).toBeDefined();
     expect(screen.getByText("Hacha y armadura pesada.")).toBeDefined();
     expect(screen.getByText("«¡Auuu!»")).toBeDefined();
-    expect(stats()).toBe("Fuerza 17 · Velocidad 9 · Defensa 14");
+    expect(stats()).toBe("Fuerza 13 · Velocidad 9 · Defensa 14");
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
   });

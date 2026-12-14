@@ -2,7 +2,7 @@
 
 import { BOTS, type Bot } from "@coliseo/motor";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pedir } from "./api";
 import { Combate } from "./combate";
 import { aspectoDe, aspectoDeBot, Personaje, ROJO, type Aspecto } from "./personaje";
@@ -73,6 +73,15 @@ export function Sparring() {
     setCombate((actual) => (actual ? { ...actual, terminado: true } : actual));
     void equipo.recargar();
   }
+
+  // Al acabar el combate, el resultado puede quedar debajo de la pantalla: se baja hasta él.
+  const resultado = useRef<HTMLParagraphElement>(null);
+  const terminado = combate?.terminado === true;
+  useEffect(() => {
+    if (terminado) {
+      resultado.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [terminado]);
 
   const error = equipo.error ?? biblioteca.error;
   const viendo = combate !== null && !combate.terminado;
@@ -151,7 +160,7 @@ export function Sparring() {
                 alTerminar={alTerminar}
               />
               {combate.terminado && (
-                <p role="status" className="aviso aviso-ok">
+                <p ref={resultado} role="status" className="aviso aviso-ok">
                   {combate.datos.mensaje}
                 </p>
               )}

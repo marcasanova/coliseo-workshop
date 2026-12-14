@@ -18,8 +18,8 @@
 | `/` | Entrar con el código de equipo |
 | `/equipo` | **Panel con pasos** que se desbloquean según la fase: 1) Abrir el notebook en Colab (botón + código para copiar), 2) Modelos, 3) Forja, 4) Sparring, 5) Torneo |
 | `/equipo/modelos` | **Biblioteca**: todos los modelos enviados (nº, nombre, algoritmo, hora, acierto en el notebook, nota del test oculto). Renombrar y **elegir el modelo activo** |
-| `/equipo/forja` | Arma, armadura, 5 puntos libres, nombre del gladiador, 2 colores y grito de guerra; vista previa de los stats resultantes |
-| `/equipo/sparring` | Combates contra el bot fácil, medio, difícil o el león, con el modelo activo (o cualquiera de la biblioteca). Animación, resultado, vida restante y cuántas jugadas acertó el modelo. **Medallas** por vencer a cada bot |
+| `/equipo/forja` | Arma, armadura, 5 puntos libres, nombre del gladiador, 2 colores y grito de guerra; vista previa de los stats resultantes. Debajo de los puntos, qué hace cada stat y una pista: «La mejor combinación depende de cómo juega vuestro modelo: probad varias en el sparring» (sin decir cuál es la mejor) |
+| `/equipo/sparring` | Combates contra el bot fácil, medio, difícil o el león, con el modelo activo (o cualquiera de la biblioteca). Animación, resultado, vida restante y cuántas jugadas acertó el modelo. Al acabar, la página baja sola hasta el resultado. **Medallas** por vencer a cada bot |
 | `/equipo/torneo` | Estado del torneo, clasificación de su ronda y, si se ha clasificado, **reparto de los +3 puntos extra** durante la fase de bonus |
 
 Sin sesión de equipo, las páginas de `/equipo` mandan a `/`.
@@ -39,7 +39,7 @@ Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
 
 - Cada página (`apps/web/src/app/`) es un componente de servidor fino: comprueba la sesión (`servidor/paginas.ts`) y pinta un componente de `apps/web/src/interfaz/`, que es el que habla con la API. Ninguna página lee la base de datos por su cuenta: todo pasa por las rutas del §3.
 - **Las páginas se ponen al día solas.** Las de equipo y el panel de admin vuelven a pedir sus datos cada 5 segundos: cuando el admin cambia de fase, a los equipos se les abren o se les cierran los pasos sin recargar. La arena escucha Realtime y, por si el aviso se pierde, vuelve a pedir los datos cada 15 segundos.
-- **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación.
+- **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación. Si se acaban los turnos, sale un cartel de «¡TIEMPO!» sobre la escena y el desenlace empieza por «⏱️ ¡Tiempo!», para que se note que se gana a los puntos y no por KO.
 - **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El equipo no puede volver a pedirlo al servidor: solo el admin lo ve en su panel.
 - **Página de torneo del equipo**: enseña los resultados y la clasificación en cuanto se lanza la subronda, sin esperar a que la arena termine de animarla.
 - Las preguntas de confirmación son las del navegador (`window.confirm`).

@@ -55,7 +55,7 @@ Si el desempate también acaba en empate se repite, **como mucho 3 veces**; desp
 
 ## 5. Tiempos
 
-- Cada combate dura **como máximo 60 s** (40 turnos de 1,5 s). Como los combates de una subronda son simultáneos, la subronda dura lo que el combate más largo.
+- Casi todos los combates acaban por KO hacia el turno 30 (~40–45 s). Como los de una subronda son simultáneos, la subronda dura lo que el más largo: normalmente **unos 60 s**. El límite es de 100 turnos (desde el 14/12/2026; antes, 40), así que un combate muy igualado puede alargar una subronda 1 minuto más, pero casi nunca pasa: el 99 % acaban antes del turno 58.
 - Tras cada subronda, **~20 s** para mostrar la clasificación.
 
 | Bloque | Cálculo | Tiempo |

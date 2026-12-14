@@ -159,6 +159,12 @@ export function Combate({
         <span className="combate-vs" aria-hidden="true">
           VS
         </span>
+        {/* Si se acaban los turnos, un cartel bien grande: gana quien tiene más vida, no por KO. */}
+        {terminado && registro.motivo === "limite" && (
+          <span className="combate-tiempo" aria-hidden="true">
+            ¡TIEMPO!
+          </span>
+        )}
       </div>
       <p className="combate-texto" data-testid="combate-texto" aria-live="polite">
         {escena.texto}

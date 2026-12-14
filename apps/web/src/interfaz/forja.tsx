@@ -138,6 +138,23 @@ function Formulario({ inicial }: { inicial: ForjaDeEquipo | null }) {
             total={PUNTOS_LIBRES}
             alCambiar={(puntos) => cambiar({ puntos })}
           />
+          {/* Lo que hace cada stat (docs/logica-del-juego.md §2.2), sin decir qué forja es la mejor. */}
+          <ul className="forja-ayuda" aria-label="Qué hace cada stat">
+            <li>
+              <strong>Fuerza</strong>: más daño con el Ataque fuerte.
+            </li>
+            <li>
+              <strong>Velocidad</strong>: más daño con Atacar. Si los dos hacen lo mismo, el más rápido golpea
+              primero y pega más.
+            </li>
+            <li>
+              <strong>Defensa</strong>: más daño al Defender y menos daño de todos los golpes que recibes.
+            </li>
+          </ul>
+          <p className="forja-pista">
+            <span aria-hidden="true">💡 </span>
+            La mejor combinación depende de cómo juega vuestro modelo: probad varias en el sparring.
+          </p>
         </fieldset>
       </div>
 

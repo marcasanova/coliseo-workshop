@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   crearAzar,
+  MAX_TURNOS,
+  REGLAS_DEL_DATASET,
   simularCombate,
   type Decisor,
   type RegistroCombate,
@@ -182,18 +184,37 @@ describe("simularCombate: fin del combate (§4)", () => {
     expect(ultimo(registro).a.vida).toBe(200);
   });
 
-  it("por defecto el límite son 40 turnos", () => {
+  // 14/12/2026: de 40 a 100 turnos. Casi todos los combates acaban por KO; el límite solo
+  // evita que uno muy igualado no acabe nunca (docs/logica-del-juego.md §4).
+  it("por defecto el límite son 100 turnos", () => {
+    expect(MAX_TURNOS).toBe(100);
+    // Dos muros que casi no se hacen daño: defienden dos turnos y atacan uno.
     const muro = gladiador({
       arma: "tridente",
       armadura: "pesada",
       puntos: { fuerza: 0, velocidad: 0, defensa: 5 },
+      decisor: guion(["defender", "defender", "atacar"]),
     });
     const registro = simularCombate(muro, muro, { semilla: 5 });
     const fin = ultimo(registro);
-    expect(registro.turnos).toHaveLength(40);
+    expect(registro.turnos).toHaveLength(100);
     expect(registro.motivo).toBe("limite");
     const esperado = fin.a.vida > fin.b.vida ? "a" : fin.a.vida < fin.b.vida ? "b" : "empate";
     expect(registro.resultado).toBe(esperado);
+  });
+
+  it("con las reglas del dataset, los gladiadores tienen las stats de antes del reequilibrio", () => {
+    const { decisor, vistas } = espia();
+    simularCombate(gladiador({ arma: "hacha", decisor }), gladiador(), {
+      semilla: 1,
+      maxTurnos: 1,
+      armas: REGLAS_DEL_DATASET.armas,
+    });
+    expect(vistas[0]?.yo.stats.fuerza).toBe(16);
+
+    const sinTabla = espia();
+    simularCombate(gladiador({ arma: "hacha", decisor: sinTabla.decisor }), gladiador(), { semilla: 1, maxTurnos: 1 });
+    expect(sinTabla.vistas[0]?.yo.stats.fuerza).toBe(12);
   });
 
   it("rechaza opciones imposibles", () => {
@@ -282,7 +303,7 @@ describe("simularCombate: lo que ve el decisor", () => {
       yo: {
         arma: "hacha",
         armadura: "ligera",
-        stats: { fuerza: 18, velocidad: 16, defensa: 3 },
+        stats: { fuerza: 14, velocidad: 16, defensa: 3 },
         vidaPct: 100,
         esLeon: false,
         ultimas: [],
@@ -290,7 +311,7 @@ describe("simularCombate: lo que ve el decisor", () => {
       rival: {
         arma: "tridente",
         armadura: "pesada",
-        stats: { fuerza: 8, velocidad: 4, defensa: 18 },
+        stats: { fuerza: 11, velocidad: 3, defensa: 22 },
         vidaPct: 100,
         esLeon: false,
         ultimas: [],

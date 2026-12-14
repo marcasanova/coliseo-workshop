@@ -53,7 +53,7 @@ Esto es un **notebook**: un documento con texto y **celdas de código**. El cód
 - Ejecutad las celdas **en orden**, de arriba abajo.
 - Si una celda tiene `___`, hay que rellenar el hueco antes de ejecutarla.
 - **Archivo → Guardar una copia en Drive**. Hacedlo ahora: así trabajáis en vuestra copia.
-- Si no entendéis una celda, preguntadle a **Gemini** (el botón de la estrella): «¿qué hace esta celda?».
+- Si no entendéis una celda, preguntadnos a nosotros: para eso estamos.
 
 **Roles del equipo**
 - **Piloto**: ejecuta las celdas y escribe.
@@ -353,7 +353,7 @@ print("Test:         ", len(X_test), "filas")
 - ⚠️ Tarda más y no se puede dibujar entero.
 
 **Gradient Boosting** (`"boosting"`). Árboles pequeños en fila: cada uno corrige los errores de los anteriores.
-- ✅ Suele ser el que más acierta.
+- ✅ Aprende de sus errores: cada árbol se fija en lo que fallaron los anteriores.
 - ⚠️ Es el más lento de entrenar.
 
 **Los parámetros**

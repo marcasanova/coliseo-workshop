@@ -792,6 +792,26 @@ li {
   margin: 0;
 }
 
+/* Qué hace cada stat y la pista, debajo del reparto de puntos. */
+.forja-ayuda {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.35;
+}
+
+.forja-ayuda li + li {
+  margin-top: 0.25rem;
+}
+
+.forja-pista {
+  margin: 0.75rem 0 0;
+  padding: 0.4rem 0.7rem;
+  font-weight: 700;
+  background: #ffe98a;
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+}
+
 .forja-vista {
   position: sticky;
   top: 1rem;

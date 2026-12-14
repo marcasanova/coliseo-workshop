@@ -44,6 +44,19 @@ describe("Forja", () => {
     expect((screen.getByRole("button", { name: "Guardar la forja" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("explica qué hace cada stat y da una pista para elegir, sin decir cuál es la mejor", async () => {
+    servidorFalso({ "GET /api/equipo": [200, datosDeEquipo("entrenamiento")] });
+    render(<Forja />);
+
+    const ayuda = await screen.findByRole("list", { name: "Qué hace cada stat" });
+    expect(ayuda.textContent).toContain("Fuerza: más daño con el Ataque fuerte.");
+    expect(ayuda.textContent).toContain("Velocidad: más daño con Atacar.");
+    expect(ayuda.textContent).toContain("Defensa: más daño al Defender y menos daño de todos los golpes que recibes.");
+    expect(
+      screen.getByText("La mejor combinación depende de cómo juega vuestro modelo: probad varias en el sparring."),
+    ).toBeDefined();
+  });
+
   it("la vista previa cambia con el arma, la armadura y los puntos", async () => {
     servidorFalso({ "GET /api/equipo": [200, datosDeEquipo("entrenamiento")] });
     render(<Forja />);

@@ -130,7 +130,7 @@ La misma arma aparece escrita de varias formas: `hacha`, `HACHA `, ` hacha`, `Ha
 """),
     codigo("df.describe()"),
     md("""
-Mirad el `min` y el `max` de `mi_vida_pct` y de `mi_fuerza`. La vida es un porcentaje: no puede pasar de 100.
+Mirad el `min` y el `max` de `mi_vida_pct` y de `mi_fuerza`. La vida es un porcentaje: no puede pasar de 100. ¿Y la fuerza, tiene sentido?
 
 **¿Hay filas repetidas?** `df.duplicated().sum()` cuenta las filas idénticas a otra anterior.
 """),
@@ -142,7 +142,7 @@ Hay combates apuntados dos veces.
     md("""
 ## 3. Limpiar los datos
 
-El modelo aprende de los datos: si los datos tienen errores, aprende los errores. Los arreglamos uno a uno. Después de cada arreglo, `comprobar()` dice si está bien ✅ o qué falta ❌.
+El modelo aprende de los datos: si los datos tienen errores, aprende los errores, y en la arena y en la forja decidiréis mal. Los arreglamos uno a uno. Después de cada arreglo, `comprobar()` dice si está bien ✅ o qué falta ❌.
 
 ### 3.1 El texto mal escrito
 

@@ -97,10 +97,12 @@ Decidido por Jordi tras probar el taller en producción, a falta de que lo vea M
 |---|---|
 | Armas | Lanza 7 / 14 / 0, Hacha 12 / 9 / 0 y Tridente 11 / 7 / 8 (la Espada no cambia). Con las de antes, Hacha + Pesada ganaba el 73–77 % de los combates entre modelos de alumno, porque los modelos defienden mucho y casi todo el daño llega con el Ataque fuerte. Ahora las cuatro forjas «naturales» quedan entre el 56 % y el 62 %, la mejor depende del modelo y ninguna gana a todas ([logica-del-juego.md §2.3](logica-del-juego.md#23-armas)) |
 | Límite de turnos | De 40 a **100**. Con 40 se cortaban el 7–13 % de los combates y el 43 % de los del león; sin límite, todos acaban por KO (el 99 % antes del turno 58). Si se llega, la web lo marca con un cartel de «¡TIEMPO!» |
-| Dataset | **No cambia**: se simula con las armas de antes y 40 turnos (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen igual |
+| Dataset | **No cambia**: se simula con las armas de antes, 40 turnos y el león de antes (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen igual |
 | Bot fácil | Espada + Ligera con los 5 puntos en fuerza (antes, Espada + Media con 2 / 2 / 1). Con 100 turnos, un modelo que defiende mucho ya no le ganaba a los puntos con armadura ligera. Ahora le gana el 100 % de los modelos probados ([motor.md §5](motor.md#5-bots-león-y-personalidades)) |
 | Notebook | Las dudas se preguntan a los profes, no a Gemini, y no se dice qué algoritmo acierta más, para que prueben los tres |
 | Forja | Explica qué hace cada estadística y da una pista: la mejor combinación depende del modelo, hay que probarla en el sparring |
+| León en el torneo | **Se reparte**: en una ronda nadie lo repite hasta que lo hayan tenido todos. Antes se sorteaba entre todos en cada subronda, y con 10 equipos a uno le podía tocar dos veces en la ronda 2 ([torneo.md §2](torneo.md#2-el-león)) |
+| León | **Pega el doble** (antes, un 30 % más). Los modelos le ganaban el 95 % y quien lo tenía se llevaba 3 puntos casi seguros; ahora le ganan el 80 %, con combates igual de largos. El dataset sigue con el león de antes ([logica-del-juego.md §6](logica-del-juego.md#6-el-león)) |
 
 ### Sparring (14/12/2026)
 

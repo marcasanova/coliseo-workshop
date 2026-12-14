@@ -289,6 +289,16 @@ describe("API del torneo", () => {
       expect(luchan.sort()).toEqual([...ids].sort());
     });
 
+    it("en una ronda, el león no repite: con 5 gladiadores y 5 subrondas, le toca una vez a cada uno", async () => {
+      const ids = await torneoEmpezado(5);
+      for (let subronda = 1; subronda <= 5; subronda++) {
+        expect((await lanzarLa(subronda)).status).toBe(201);
+      }
+      const contraElLeon = (await combatesDe(1)).filter((combate) => combate.equipo_b === null);
+      expect(contraElLeon.map((combate) => combate.subronda)).toEqual([1, 2, 3, 4, 5]);
+      expect(contraElLeon.map((combate) => combate.equipo_a).sort()).toEqual([...ids].sort());
+    });
+
     it("los combates se pueden repetir idénticos con la semilla y los gladiadores congelados", async () => {
       await torneoEmpezado(5);
       await lanzar();

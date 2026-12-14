@@ -24,6 +24,8 @@ export interface OpcionesCombate {
   maxTurnos?: number;
   /** Stats de cada arma. Por defecto, las del juego (ARMAS); el dataset usa las suyas (REGLAS_DEL_DATASET). */
   armas?: Readonly<Record<Arma, Stats>>;
+  /** Cuánto más pega el león. Por defecto, el del juego (LEON.multiplicadorDanio); el dataset usa el suyo. */
+  danioLeon?: number;
 }
 
 /** Estado de un combatiente durante el combate. */
@@ -80,7 +82,13 @@ export function simularCombate(
   b: Gladiador,
   opciones: OpcionesCombate,
 ): RegistroCombate {
-  const { semilla, vidaInicial = VIDA_INICIAL, maxTurnos = MAX_TURNOS, armas = ARMAS } = opciones;
+  const {
+    semilla,
+    vidaInicial = VIDA_INICIAL,
+    maxTurnos = MAX_TURNOS,
+    armas = ARMAS,
+    danioLeon = LEON.multiplicadorDanio,
+  } = opciones;
   if (!Number.isFinite(semilla)) {
     throw new Error("La semilla del combate tiene que ser un número.");
   }
@@ -121,7 +129,7 @@ export function simularCombate(
       esLeon: ladoB.esLeon,
     };
 
-    const { danioA, danioB } = resolverChoque(combatienteA, combatienteB, azar);
+    const { danioA, danioB } = resolverChoque(combatienteA, combatienteB, azar, danioLeon);
     ladoA.vida = Math.max(0, ladoA.vida - danioA);
     ladoB.vida = Math.max(0, ladoB.vida - danioB);
     ladoA.ultimas.unshift(accionA);

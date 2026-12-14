@@ -45,12 +45,13 @@ export function crearLeon(): Gladiador {
 /** Simula el combate y devuelve su registro y sus filas: dos por turno, o una contra el león. */
 export function jugarCombate(combate: Combate): { registro: RegistroCombate; filas: FilaLimpia[] } {
   const vistas: Record<"a" | "b", VistaTurno[]> = { a: [], b: [] };
-  // Con las armas y el límite de turnos de cuando se apuntaron los combates (REGLAS_DEL_DATASET):
-  // así el CSV y el test oculto no cambian cuando se reequilibra el juego.
+  // Con las armas, el límite de turnos y el león de cuando se apuntaron los combates
+  // (REGLAS_DEL_DATASET): así el CSV y el test oculto no cambian cuando se reequilibra el juego.
   const registro = simularCombate(apuntando(combate.a, vistas.a), apuntando(combate.b, vistas.b), {
     semilla: combate.semilla,
     armas: REGLAS_DEL_DATASET.armas,
     maxTurnos: REGLAS_DEL_DATASET.maxTurnos,
+    danioLeon: REGLAS_DEL_DATASET.danioLeon,
   });
 
   const filas: FilaLimpia[] = [];

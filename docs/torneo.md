@@ -22,7 +22,7 @@ Ejemplo con 10 equipos: ronda 1 con 10 (5 combates a la vez), ronda 2 con 5, fin
 
 - En las **rondas 1 y 2**, si el número de gladiadores es **impar**, el que se queda sin rival en una subronda **combate contra el león**.
 - Ejemplo con 7 equipos: en cada subronda de la ronda 1 hay 3 combates entre gladiadores y 1 contra el león; la ronda 2 (4 gladiadores) no tiene león.
-- A quién le toca se sortea en cada subronda: puede tocarle al mismo gladiador más de una vez.
+- **El león se reparte**: en cada subronda le toca a uno de los que todavía no lo han tenido en esa ronda, sorteado entre ellos. Nadie lo repite hasta que lo hayan tenido todos. Ejemplo con 10 equipos: la ronda 2 (5 gladiadores, 3 subrondas) tiene 3 combates contra el león, cada uno con un gladiador distinto. Antes del 14/12/2026 se sorteaba entre todos y a uno le podía tocar dos veces, y con él casi 6 puntos regalados.
 - Combatir contra el león puntúa **igual que un combate normal**.
 - **En la final no sale el león**: en cada subronda combaten 2 y el tercero espera.
 

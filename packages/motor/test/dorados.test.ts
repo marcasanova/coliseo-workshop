@@ -5,8 +5,8 @@
  * Si uno falla sin haber tocado las reglas a propósito, se ha roto el determinismo
  * o ha cambiado una regla sin querer. Si el cambio es intencionado (por ejemplo,
  * un valor de reglas.ts), se regeneran con `pnpm --filter @coliseo/motor test -u`.
- * Las armas y el límite de turnos del dataset van aparte (REGLAS_DEL_DATASET): cambiarlos
- * en el juego no cambia el CSV. Cualquier otra regla (daños, fatiga, furia…) sí lo cambia:
+ * Las armas, el límite de turnos y el daño del león del dataset van aparte (REGLAS_DEL_DATASET):
+ * cambiarlos en el juego no cambia el CSV. Cualquier otra regla (daños, fatiga, furia…) sí lo cambia:
  * entonces hay que volver a generar el dataset y avisar a Jordi.
  */
 import { describe, expect, it } from "vitest";
@@ -103,7 +103,7 @@ describe("vectores dorados", () => {
         "agresivo-contra-bruto: a por ko en 25 turnos (96 a 0)",
         "prudente-contra-calculador: a por ko en 41 turnos (33 a 0)",
         "imprevisibles: b por ko en 30 turnos (0 a 63)",
-        "contra-el-leon: b por ko en 26 turnos (0 a 17)",
+        "contra-el-leon: b por ko en 15 turnos (0 a 154)",
         "desempate-a-media-vida: b por ko en 16 turnos (0 a 13)",
         "bot-facil-contra-calculador: b por ko en 18 turnos (0 a 149)",
       ]

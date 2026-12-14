@@ -89,12 +89,15 @@ export function planDelTorneo(equipos: number): EtapaTorneo[] {
 /**
  * Sortea los combates de una subronda de las rondas 1 y 2.
  * Si sobra uno, combate contra el león; sin león, descansa.
+ * El león le toca a uno de los que menos veces lo han tenido en la ronda (`yaConLeon`,
+ * una entrada por cada combate contra él), así que nadie lo repite mientras quede alguien
+ * que no lo ha tenido.
  * Consume un valor de azar por equipo menos uno.
  */
 export function emparejar(
   ids: readonly string[],
   azar: Azar,
-  opciones: { leon: boolean },
+  opciones: { leon: boolean; yaConLeon?: readonly string[] },
 ): { duelos: Duelo[]; descansa: string | null } {
   sinRepetidos(ids);
 
@@ -105,6 +108,16 @@ export function emparejar(
     const temporal = barajados[i] as string;
     barajados[i] = barajados[j] as string;
     barajados[j] = temporal;
+  }
+
+  // Si sobra uno, el último de los barajados que menos veces ha tenido el león pasa al
+  // final. Como el barajado es al azar, entre ellos le toca a cualquiera por igual.
+  if (barajados.length % 2 === 1 && opciones.leon) {
+    const veces = (id: string) => (opciones.yaConLeon ?? []).filter((otro) => otro === id).length;
+    const menos = Math.min(...barajados.map(veces));
+    let posicion = barajados.length - 1;
+    while (veces(barajados[posicion] as string) > menos) posicion--;
+    barajados.push(...barajados.splice(posicion, 1));
   }
 
   const duelos: Duelo[] = [];

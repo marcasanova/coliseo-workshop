@@ -4,7 +4,7 @@ Prepara las herramientas que usa el notebook: no hace falta entenderlo ni tocarl
 
 Fuente: `notebook/ayuda/coliseo_ayuda.py` (docs/notebook.md §3). `construir.py` lo copia
 en la primera celda del notebook. Reglas de la casa:
-- Los mensajes son en castellano y empiezan con ✅, ❌, ⚠️ o ⏳.
+- Los mensajes son en castellano y empiezan con ✅, ❌, ⚠️ o ⏳. Ningún otro emoji.
 - `comprobar()` nunca lanza errores: siempre escribe un mensaje.
 - Cuando no se puede seguir, se lanza `ErrorColiseo`: en el notebook sale solo su mensaje,
   sin el texto en rojo de Python.
@@ -175,7 +175,7 @@ def mensaje_para_error(error):
     if isinstance(error, ErrorColiseo):
         return texto
     if isinstance(error, (NameError, KeyError, AttributeError)) and "___" in texto:
-        return "❌ Falta rellenar el hueco ___ de esta celda. Escribe lo que pide el comentario 👈 y vuelve a ejecutarla."
+        return "❌ Falta rellenar el hueco ___ de esta celda. Escribe lo que pide el comentario de la línea y vuelve a ejecutarla."
     nombre = getattr(error, "name", None)
     if isinstance(error, NameError) and nombre:
         if nombre in VARIABLES_DEL_NOTEBOOK:
@@ -364,9 +364,9 @@ PISTAS_RESPUESTA = [
     "Pista: investigad los combates repetidos con la celda de abajo. ¿Con qué arma los ganaron?",
 ]
 LECCION_RESPUESTA = (
-    "✅ ¡Exacto! Muchos de los combates repetidos los había ganado un gladiador con hacha, así que sus "
+    "✅ Muchos de los combates repetidos los había ganado un gladiador con hacha, así que sus "
     "victorias contaban doble.\n   Los datos repetidos hacen que algo parezca más frecuente o mejor de lo "
-    "que es. Antes de sacar conclusiones, limpia."
+    "que es. Antes de sacar conclusiones, hay que limpiar los datos."
 )
 
 
@@ -508,15 +508,15 @@ def mostrar_metricas(modelo, X_test, y_test):
     frecuencias = pd.Series(reales).value_counts(normalize=True)
     mas_comun, liston = frecuencias.idxmax(), float(frecuencias.max())
 
-    print(f"🎯 Acierto en el test: {_porcentaje(acierto)}")
+    print(f"Acierto en el test: {_porcentaje(acierto)}")
     print(f"   · Elegir al azar: {_porcentaje(1 / 3)}")
     print(f"   · Decir siempre «{mas_comun}», la acción que más gana: {_porcentaje(liston)}  ← el listón a superar")
     if acierto > liston + 0.02:
-        print("✅ ¡Vuestro gladiador ha aprendido algo! Supera el listón.")
+        print("✅ Supera el listón: el modelo ha aprendido algo.")
     else:
-        print("🤔 Todavía no supera el listón. Probad otro algoritmo u otros parámetros.")
+        print("⚠️ Todavía no supera el listón. Probad otro algoritmo u otros parámetros.")
 
-    print("\n📊 Matriz de confusión. Filas: lo que había que hacer. Columnas: lo que dijo el modelo.")
+    print("\nMatriz de confusión. Filas: lo que había que hacer. Columnas: lo que dijo el modelo.")
     matriz = pd.crosstab(pd.Series(reales, name="había que"), pd.Series(predichas, name="el modelo dijo"))
     _mostrar(matriz.reindex(index=CLASES, columns=CLASES, fill_value=0))
 

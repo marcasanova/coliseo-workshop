@@ -394,12 +394,24 @@ describe("simularCombate: el león (§6)", () => {
     expect(yo.vistas[1]?.rival.vidaPct).toBe((vidaLeon / 300) * 100);
   });
 
-  it("pega un 30 % más fuerte", () => {
-    // Fuerte del león contra Defender, Defensa 8: (4 + 1,2 · 12) × 1,25 × 1,3 × 0,84 = 25,1 ± 15 %.
+  it("pega el doble de fuerte", () => {
+    // Fuerte del león contra Defender, Defensa 8: (4 + 1,2 · 12) × 1,25 × 2 × 0,84 = 38,6 ± 15 %.
     const registro = simularCombate(
       gladiador({ decisor: siempre("defender") }),
       leonDePrueba(siempre("fuerte")),
       { semilla: 1, maxTurnos: 1 },
+    );
+    const danio = registro.turnos[0]?.a.danioRecibido ?? 0;
+    expect(danio).toBeGreaterThanOrEqual(32);
+    expect(danio).toBeLessThanOrEqual(45);
+  });
+
+  it("con las reglas del dataset pega como antes: un 30 % más fuerte", () => {
+    // (4 + 1,2 · 12) × 1,25 × 1,3 × 0,84 = 25,1 ± 15 %.
+    const registro = simularCombate(
+      gladiador({ decisor: siempre("defender") }),
+      leonDePrueba(siempre("fuerte")),
+      { semilla: 1, maxTurnos: 1, danioLeon: REGLAS_DEL_DATASET.danioLeon },
     );
     const danio = registro.turnos[0]?.a.danioRecibido ?? 0;
     expect(danio).toBeGreaterThanOrEqual(21);

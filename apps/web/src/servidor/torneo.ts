@@ -185,7 +185,7 @@ export async function lanzarSubronda(peticion: Request): Promise<Response> {
   }
 
   const gladiadores = await gladiadoresCongelados();
-  const { situacion } = await situacionDeRonda(ronda, gladiadores.length);
+  const { situacion, combates: jugados } = await situacionDeRonda(ronda, gladiadores.length);
   if (situacion.completa) {
     const queToca =
       situacion.pendientes.length > 0
@@ -206,11 +206,15 @@ export async function lanzarSubronda(peticion: Request): Promise<Response> {
     });
   }
 
-  // La final es un triangular fijo; en las rondas 1 y 2 se sortea, y si sobra uno le toca el león.
+  // La final es un triangular fijo; en las rondas 1 y 2 se sortea, y si sobra uno le toca el
+  // león: a uno que todavía no lo haya tenido en esta ronda (docs/torneo.md §2).
+  const yaConLeon = jugados
+    .filter((combate) => !combate.esDesempate && combate.b === null)
+    .map((combate) => combate.a);
   const duelos =
     ronda === 3
       ? (calendarioTriangular(situacion.ids)[subronda - 1] ?? [])
-      : emparejar(situacion.ids, crearAzar(semillaNueva()), { leon: true }).duelos;
+      : emparejar(situacion.ids, crearAzar(semillaNueva()), { leon: true, yaConLeon }).duelos;
   const combates = await simular(duelos, gladiadores, {
     ronda,
     esDesempate: false,

@@ -53,6 +53,11 @@ describe("statsDe", () => {
     expect(REGLAS_DEL_DATASET.armas.espada).toEqual(ARMAS.espada);
   });
 
+  it("el león del juego pega el doble; el del dataset, un 30 % más, como antes del 14/12/2026", () => {
+    expect(LEON.multiplicadorDanio).toBe(2);
+    expect(REGLAS_DEL_DATASET.danioLeon).toBe(1.3);
+  });
+
   it("las armaduras no dan fuerza", () => {
     expect(Object.keys(ARMADURAS.ligera).sort()).toEqual(["defensa", "velocidad"]);
   });

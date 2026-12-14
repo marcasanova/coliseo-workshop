@@ -27,7 +27,12 @@ export const ARMAS: Record<Arma, Stats> = {
  * test oculto. Son las de antes del reequilibrio del 14/12/2026. Los escribas apuntaron
  * combates antiguos: así el CSV, la trampa y el test oculto no cambian con el reequilibrio.
  */
-export const REGLAS_DEL_DATASET: { armas: Readonly<Record<Arma, Stats>>; maxTurnos: number } = {
+export const REGLAS_DEL_DATASET: {
+  armas: Readonly<Record<Arma, Stats>>;
+  maxTurnos: number;
+  /** Cuánto más pega el león (LEON.multiplicadorDanio). */
+  danioLeon: number;
+} = {
   armas: {
     espada: { fuerza: 10, velocidad: 11, defensa: 0 },
     lanza: { fuerza: 7, velocidad: 12, defensa: 0 },
@@ -35,6 +40,7 @@ export const REGLAS_DEL_DATASET: { armas: Readonly<Record<Arma, Stats>>; maxTurn
     tridente: { fuerza: 8, velocidad: 8, defensa: 4 },
   },
   maxTurnos: 40,
+  danioLeon: 1.3,
 };
 
 // §2.4 Armaduras
@@ -94,7 +100,12 @@ export const LEON = {
   /** 1,5× la vida de un gladiador. */
   multiplicadorVida: 1.5,
   stats: { fuerza: 12, velocidad: 10, defensa: 6 } satisfies Stats,
-  multiplicadorDanio: 1.3,
+  /**
+   * Pega el doble (era 1,3 hasta el 14/12/2026). Los modelos le aprenden el ciclo y con 1,3
+   * le ganaban el 95 %: al que le tocaba el león en el torneo se llevaba 3 puntos casi seguros.
+   * Con 2, le ganan el 80 % y los combates duran lo mismo.
+   */
+  multiplicadorDanio: 2,
   ciclo: ["atacar", "atacar", "fuerte"] satisfies readonly Accion[],
   ruido: 0.15,
 };

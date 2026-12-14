@@ -156,7 +156,7 @@ Con qué luchan los bots de sparring (`SPARRING` en `reglas.ts`, ajustable). Cad
 
 **Bot fácil con armadura ligera** (14/12/2026). Al subir el límite a 100 turnos, un modelo que defiende mucho ya no le ganaba a los puntos con armadura ligera, y el Agresivo acababa tumbándolo (con un modelo de alumno, solo el 28 % de victorias con Espada + Ligera). Con Espada + Ligera y los puntos en fuerza, que casi no usa porque ataca siempre, le ganan el 100 % de las veces los 7 modelos probados.
 
-Con las reglas del reequilibrio (14/12/2026), medido con 7 modelos (los 3 de `equilibrio.test.ts` y 4 como los de los alumnos), las 12 combinaciones y 4 repartos: fácil 100 %, medio 90 %, difícil 44 % y león 99 % (al azar: 66 %, 28 %, 9 % y 0 %).
+Con las reglas del reequilibrio (14/12/2026), medido con 7 modelos (los 3 de `equilibrio.test.ts` y 4 como los de los alumnos), las 12 combinaciones y 4 repartos: fácil 100 %, medio 90 %, difícil 44 % y león 99 % (al azar: 66 %, 28 %, 9 % y 0 %). Desde que el león pega el doble (14/12/2026), le ganan el 80 % con 12 modelos como los de los alumnos ([logica-del-juego.md §6](logica-del-juego.md#6-el-león)).
 
 **Equilibrio** (antes del reequilibrio del 14/12/2026). Se ha medido con 12 modelos como los de los alumnos (árbol, bosque y boosting con varios parámetros, con datos limpios y sucios), con las 12 combinaciones de arma y armadura y 4 repartos de puntos. El porcentaje es de combates ganados:
 
@@ -188,7 +188,7 @@ El ruido (25 %; 15 % en el león) sustituye la decisión por una acción al azar
 Funciones puras usadas por la API ([torneo.md](torneo.md)):
 
 - `planDelTorneo(equipos)` → las rondas que se juegan, con sus participantes, subrondas, puntos libres y si hay león.
-- `emparejar(ids, azar, { leon })` → parejas aleatorias; con número impar, el que sobra contra el león (`b: null`) o, sin león, descansa.
+- `emparejar(ids, azar, { leon, yaConLeon })` → parejas aleatorias; con número impar, el que sobra contra el león (`b: null`) o, sin león, descansa. `yaConLeon` son los que ya lo han tenido en la ronda (uno por combate): el león le toca a uno de los que menos veces lo han tenido.
 - `clasificar(ids, resultados)` → puntos 3/1/0 por ronda, ordenada por puntos.
 - `cortes(clasificacion, plazas)` → quién pasa y qué empate hay que resolver con desempate.
 - `todosContraTodos(ids)` → los combates de un desempate (uno si son dos; mini-liga si son más).

@@ -9,8 +9,8 @@ function combatiente(accion: Accion, cambios: Partial<Combatiente> = {}): Combat
   return { stats: BASE, accion, fatiga: 1, furia: false, esLeon: false, ...cambios };
 }
 
-function choque(a: Combatiente, b: Combatiente, azar = azarFijo()) {
-  return resolverChoque(a, b, azar);
+function choque(a: Combatiente, b: Combatiente, azar = azarFijo(), danioLeon?: number) {
+  return resolverChoque(a, b, azar, danioLeon);
 }
 
 describe("daño base de cada acción (§3.1)", () => {
@@ -130,8 +130,13 @@ describe("furia (§3.5) y león (§6)", () => {
     expect(resultado.danioA).toBe(24);
   });
 
-  it("el león hace un 30 % más de daño", () => {
-    expect(choque(combatiente("fuerte", { esLeon: true }), combatiente("defender")).danioB).toBe(26); // 20 × 1,3
+  it("el león hace el doble de daño", () => {
+    expect(choque(combatiente("fuerte", { esLeon: true }), combatiente("defender")).danioB).toBe(40); // 20 × 2
+  });
+
+  it("con otro multiplicador del león (el del dataset), pega lo que se le dice", () => {
+    expect(choque(combatiente("fuerte", { esLeon: true }), combatiente("defender"), azarFijo(), 1.3).danioB).toBe(26); // 20 × 1,3
+    expect(choque(combatiente("fuerte"), combatiente("defender"), azarFijo(), 1.3).danioB).toBe(20);
   });
 
   it("los multiplicadores se acumulan", () => {
@@ -139,7 +144,7 @@ describe("furia (§3.5) y león (§6)", () => {
       combatiente("atacar", { fatiga: 0.8, furia: true, esLeon: true }),
       combatiente("fuerte", { stats: { fuerza: 10, velocidad: 10, defensa: 10 } }),
     );
-    expect(resultado.danioB).toBe(12); // 12 × 0,8 × 1,2 × 1,3 × 0,8 = 11,98
+    expect(resultado.danioB).toBe(18); // 12 × 0,8 × 1,2 × 2 × 0,8 = 18,43
   });
 });
 

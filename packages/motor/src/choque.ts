@@ -43,10 +43,11 @@ function golpe(
   quienRecibe: Combatiente,
   multiplicadorMatriz: number,
   azar: Azar,
+  danioLeon: number,
 ): number {
   const base = danioBase(quienPega.accion, quienPega.stats);
   const furia = quienPega.furia ? FURIA.multiplicador : 1;
-  const leon = quienPega.esLeon ? LEON.multiplicadorDanio : 1;
+  const leon = quienPega.esLeon ? danioLeon : 1;
   const defensa = Math.max(0, 1 - REDUCCION_POR_DEFENSA * quienRecibe.stats.defensa);
   const suerte = azar.entre(AZAR_GOLPE.min, AZAR_GOLPE.max);
   const danio = base * multiplicadorMatriz * quienPega.fatiga * furia * leon * defensa * suerte;
@@ -57,38 +58,44 @@ function golpe(
  * Daño que A le hace a B según la matriz de choques (§3.2), o 0 si no le pega.
  * Solo consume azar si hay golpe.
  */
-function danioQueHace(yo: Combatiente, rival: Combatiente, azar: Azar): number {
+function danioQueHace(yo: Combatiente, rival: Combatiente, azar: Azar, danioLeon: number): number {
   if (yo.accion === rival.accion) {
     if (yo.accion === "defender") {
       return 0;
     }
     // Atacar–Atacar o Fuerte–Fuerte: pegan los dos; el más rápido, un 25 % más.
     const masRapido = yo.stats.velocidad > rival.stats.velocidad;
-    return golpe(yo, rival, masRapido ? MULT_MAS_RAPIDO : 1, azar);
+    return golpe(yo, rival, masRapido ? MULT_MAS_RAPIDO : 1, azar, danioLeon);
   }
 
   switch (yo.accion) {
     case "atacar":
       // Corta la carga del Fuerte. Contra Defender solo pasa lo que el bloqueo fatigado no para.
       if (rival.accion === "fuerte") {
-        return golpe(yo, rival, 1, azar);
+        return golpe(yo, rival, 1, azar, danioLeon);
       }
-      return rival.fatiga < 1 ? golpe(yo, rival, 1 - rival.fatiga, azar) : 0;
+      return rival.fatiga < 1 ? golpe(yo, rival, 1 - rival.fatiga, azar, danioLeon) : 0;
     case "fuerte":
       // Rompe la guardia de Defender. Contra Atacar le cortan la carga y no pega.
-      return rival.accion === "defender" ? golpe(yo, rival, MULT_ROMPER_GUARDIA, azar) : 0;
+      return rival.accion === "defender" ? golpe(yo, rival, MULT_ROMPER_GUARDIA, azar, danioLeon) : 0;
     case "defender":
       // Bloquea el Atacar y contraataca. Contra Fuerte no hace nada.
-      return rival.accion === "atacar" ? golpe(yo, rival, 1, azar) : 0;
+      return rival.accion === "atacar" ? golpe(yo, rival, 1, azar, danioLeon) : 0;
   }
 }
 
 /**
  * Resuelve un turno: las dos acciones chocan a la vez.
  * Orden de consumo del azar: primero el golpe de A (si lo hay), después el de B.
+ * `danioLeon`: cuánto más pega el león; por defecto, el del juego (el dataset usa el suyo).
  */
-export function resolverChoque(a: Combatiente, b: Combatiente, azar: Azar): ResultadoChoque {
-  const danioB = danioQueHace(a, b, azar);
-  const danioA = danioQueHace(b, a, azar);
+export function resolverChoque(
+  a: Combatiente,
+  b: Combatiente,
+  azar: Azar,
+  danioLeon: number = LEON.multiplicadorDanio,
+): ResultadoChoque {
+  const danioB = danioQueHace(a, b, azar, danioLeon);
+  const danioA = danioQueHace(b, a, azar, danioLeon);
   return { danioA, danioB };
 }

@@ -125,6 +125,59 @@ describe("emparejar (docs/torneo.md §1 y §2)", () => {
     }
   });
 
+  it("en una ronda, a nadie le toca el león dos veces mientras quede alguien que no lo ha tenido", () => {
+    // Con 5 gladiadores: la ronda 2 de 10 equipos (3 subrondas) y la ronda 1 de 5 (5 subrondas).
+    for (let semilla = 1; semilla <= 200; semilla++) {
+      const azar = crearAzar(semilla);
+      const yaConLeon: string[] = [];
+      for (let subronda = 1; subronda <= 5; subronda++) {
+        const contraLeon = emparejar(equipos(5), azar, { leon: true, yaConLeon }).duelos.find((d) => d.b === null);
+        expect(contraLeon, `semilla ${semilla}, subronda ${subronda}`).toBeDefined();
+        expect(yaConLeon, `semilla ${semilla}, subronda ${subronda}`).not.toContain(contraLeon?.a);
+        yaConLeon.push(contraLeon?.a as string);
+      }
+      expect([...yaConLeon].sort()).toEqual(equipos(5));
+    }
+  });
+
+  it("si ya lo han tenido todos, le toca a uno de los que menos veces lo han tenido", () => {
+    const ids = equipos(3);
+    for (let semilla = 1; semilla <= 50; semilla++) {
+      const { duelos } = emparejar(ids, crearAzar(semilla), { leon: true, yaConLeon: ["e1", "e2", "e3", "e1"] });
+      expect(["e2", "e3"]).toContain(duelos.find((d) => d.b === null)?.a);
+    }
+  });
+
+  it("entre los que no lo han tenido, se sortea a quién le toca", () => {
+    const veces: Record<string, number> = {};
+    for (let semilla = 1; semilla <= 3000; semilla++) {
+      const { duelos } = emparejar(equipos(5), crearAzar(semilla), { leon: true, yaConLeon: ["e1", "e2"] });
+      const contraLeon = duelos.find((d) => d.b === null)?.a as string;
+      veces[contraLeon] = (veces[contraLeon] ?? 0) + 1;
+    }
+    expect(Object.keys(veces).sort()).toEqual(["e3", "e4", "e5"]);
+    for (const id of ["e3", "e4", "e5"]) {
+      expect(veces[id], id).toBeGreaterThan(850);
+      expect(veces[id], id).toBeLessThan(1150);
+    }
+  });
+
+  it("los demás siguen emparejados entre ellos, sin repetir ni dejar a nadie fuera", () => {
+    const ids = equipos(7);
+    const { duelos, descansa } = emparejar(ids, crearAzar(4), { leon: true, yaConLeon: ["e7", "e3"] });
+    expect(descansa).toBeNull();
+    expect(duelos.filter((d) => d.b === null)).toHaveLength(1);
+    expect(duelos.flatMap((d) => (d.b === null ? [d.a] : [d.a, d.b])).sort()).toEqual([...ids].sort());
+  });
+
+  it("sin nadie que ya lo haya tenido, el sorteo es el mismo que sin la lista", () => {
+    for (let semilla = 1; semilla <= 20; semilla++) {
+      expect(emparejar(equipos(9), crearAzar(semilla), { leon: true, yaConLeon: [] })).toEqual(
+        emparejar(equipos(9), crearAzar(semilla), { leon: true }),
+      );
+    }
+  });
+
   it("no modifica la lista de equipos", () => {
     const ids = equipos(6);
     emparejar(ids, crearAzar(3), { leon: true });

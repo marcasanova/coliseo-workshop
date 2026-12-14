@@ -41,7 +41,7 @@ Las armas **solo dan stats**: no hay ciclo de ventajas entre armas ni bonus espe
 
 Valores *(ajustables)*, **reequilibrados el 14/12/2026** para los combates entre modelos de alumno. Los modelos defienden en el 58–64 % de los turnos, así que casi todo el daño llega con el Ataque fuerte y la Fuerza pesaba demasiado: con Hacha 16 / 9 / 0, Lanza 7 / 12 / 0 y Tridente 8 / 8 / 4, Hacha + Pesada ganaba el 73–77 % de los combates y era la mejor forja con 4 de 5 modelos; el tridente se quedaba en el 24–35 %. Con los actuales, medido con 5 modelos como los de los alumnos y 100 turnos de límite, las cuatro forjas «naturales» quedan entre el 56 % y el 62 % (Lanza + Ligera, Espada + Media, Hacha + Pesada y Tridente + Pesada), y las que mezclan estilos entre el 33 % y el 50 %. Cuál es la mejor depende de cómo juega cada modelo, y el reparto de puntos cambia 15–20 puntos dentro de una misma forja. Ninguna gana a todas: si todos copian una, hay otra que le gana.
 
-**El dataset no cambia** con este reequilibrio: los escribas apuntaron combates antiguos, con las armas de antes y el límite de 40 turnos (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen siendo los mismos; el juego (forja, sparring y torneo) usa las armas nuevas.
+**El dataset no cambia** con este reequilibrio: los escribas apuntaron combates antiguos, con las armas de antes, el límite de 40 turnos y el león de antes (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen siendo los mismos; el juego (forja, sparring y torneo) usa las armas nuevas.
 
 Antes, el 10/12, se cambiaron al validar el dataset. Con los anteriores (Espada 10/10, Lanza 7/14, Hacha 15/6) la Velocidad pesaba demasiado, porque Atacar se puede repetir y el Ataque fuerte no: con el equipo al azar la lanza ganaba el 65 % de los combates y la hacha el 33 %. Con los actuales, las cuatro armas quedan entre el 42 % y el 51 %.
 
@@ -175,7 +175,9 @@ Rival que aparece cuando sobra un gladiador en las rondas 1 y 2 (detalle en [tor
 |---|---|
 | Vida | 300 (1,5× la de un gladiador) |
 | Stats | Fuerza 12 · Velocidad 10 · Defensa 6, sin arma ni armadura *(ajustable)* |
-| Daño | +30 % |
+| Daño | ×2: pega el doble (+30 % hasta el 14/12/2026) |
 | Comportamiento | Ciclo fijo **Atacar → Atacar → Fuerte** y vuelta a empezar, con un 15 % de ruido |
 
 Es poderoso pero se le puede ganar: defender sus Atacar (contraataque) y atacar cuando prepara el Fuerte (le cortas la carga). Habrá combates contra leones en el dataset histórico para que el modelo pueda aprender su patrón.
+
+**Pega el doble** (14/12/2026). Los modelos le aprenden el ciclo: con +30 % le ganaban el 95 % de los combates (jugando al azar, el 3 %), y al que le tocaba el león en el torneo se llevaba 3 puntos casi seguros. Con ×2 le ganan el 80 % (el 83 % con los puntos de la ronda 2; el modelo más flojo de los 12 probados, el 63 %) y los combates duran lo mismo, unos 36 turnos. Con más vida en vez de más daño, el combate se alargaba hasta los 70 turnos. El dataset sigue con el león de antes (`REGLAS_DEL_DATASET.danioLeon`), así que el CSV y el test oculto no cambian.

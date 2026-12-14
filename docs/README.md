@@ -89,6 +89,19 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | `inicial` del boosting | Se calcula con funciones públicas de scikit-learn, sin `_raw_predict_init` |
 | Notebook en Colab | **Propuesta, a falta de que la vea Marc**: abrirlo desde GitHub (el repo es público), sin Drive. La solución no se sube al repo ([despliegue.md §5](despliegue.md#5-notebook-en-colab)) |
 
+### Reequilibrio tras la prueba (14/12/2026)
+
+Decidido por Jordi tras probar el taller en producción, a falta de que lo vea Marc. El contrato no cambia y el dataset tampoco.
+
+| Tema | Decisión |
+|---|---|
+| Armas | Lanza 7 / 14 / 0, Hacha 12 / 9 / 0 y Tridente 11 / 7 / 8 (la Espada no cambia). Con las de antes, Hacha + Pesada ganaba el 73–77 % de los combates entre modelos de alumno, porque los modelos defienden mucho y casi todo el daño llega con el Ataque fuerte. Ahora las cuatro forjas «naturales» quedan entre el 56 % y el 62 %, la mejor depende del modelo y ninguna gana a todas ([logica-del-juego.md §2.3](logica-del-juego.md#23-armas)) |
+| Límite de turnos | De 40 a **100**. Con 40 se cortaban el 7–13 % de los combates y el 43 % de los del león; sin límite, todos acaban por KO (el 99 % antes del turno 58). Si se llega, la web lo marca con un cartel de «¡TIEMPO!» |
+| Dataset | **No cambia**: se simula con las armas de antes y 40 turnos (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen igual |
+| Bot fácil | Espada + Ligera con los 5 puntos en fuerza (antes, Espada + Media con 2 / 2 / 1). Con 100 turnos, un modelo que defiende mucho ya no le ganaba a los puntos con armadura ligera. Ahora le gana el 100 % de los modelos probados ([motor.md §5](motor.md#5-bots-león-y-personalidades)) |
+| Notebook | Las dudas se preguntan a los profes, no a Gemini, y no se dice qué algoritmo acierta más, para que prueben los tres |
+| Forja | Explica qué hace cada estadística y da una pista: la mejor combinación depende del modelo, hay que probarla en el sparring |
+
 ### Sparring (14/12/2026)
 
 Decidido por Jordi, a falta de que lo vea Marc. Las reglas del juego, el dataset y el contrato no cambian: solo los bots.

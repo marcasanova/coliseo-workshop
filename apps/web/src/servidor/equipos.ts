@@ -1,4 +1,11 @@
-import { esCodigoValido, generarCodigo, hashDeCodigo, normalizarCodigo } from "./codigo-equipo";
+import {
+  cifrarCodigo,
+  descifrarCodigo,
+  esCodigoValido,
+  generarCodigo,
+  hashDeCodigo,
+  normalizarCodigo,
+} from "./codigo-equipo";
 import { secretoDeSesion } from "./entorno";
 import { crearLimiteDeIntentos } from "./limite-intentos";
 import { db } from "./supabase";
@@ -73,16 +80,24 @@ export class NombreRepetido extends Error {
   }
 }
 
-/**
- * Crea un equipo con un código nuevo. El código solo se conoce en este momento:
- * en la base de datos se guarda su hash.
- */
+/** El hash, para entrar, y el código cifrado, para que el admin lo pueda volver a ver. */
+function columnasDelCodigo(codigo: string) {
+  const secreto = secretoDeSesion();
+  return { codigo_hash: hashDeCodigo(codigo, secreto), codigo_cifrado: cifrarCodigo(codigo, secreto) };
+}
+
+/** El código de un equipo para el admin. `null` si se creó antes de guardarlo cifrado. */
+export function codigoDelEquipo(codigoCifrado: string | null): string | null {
+  return codigoCifrado ? descifrarCodigo(codigoCifrado, secretoDeSesion()) : null;
+}
+
+/** Crea un equipo con un código nuevo. */
 export async function crearEquipo(nombre: string): Promise<Equipo & { codigo: string }> {
   for (let intento = 0; intento < 5; intento++) {
     const codigo = generarCodigo();
     const { data, error } = await db()
       .from("equipos")
-      .insert({ nombre: nombre.trim(), codigo_hash: hashDeCodigo(codigo, secretoDeSesion()) })
+      .insert({ nombre: nombre.trim(), ...columnasDelCodigo(codigo) })
       .select("id, nombre")
       .single();
     if (!error) {
@@ -100,15 +115,15 @@ export async function crearEquipo(nombre: string): Promise<Equipo & { codigo: st
 }
 
 /**
- * Da un código nuevo a un equipo; el anterior deja de valer. Sirve cuando un equipo lo
- * pierde, porque el código no se puede volver a ver. `null` si el equipo no existe.
+ * Da un código nuevo a un equipo; el anterior deja de valer. Sirve cuando un código se ha
+ * filtrado o el equipo es anterior a guardar el código cifrado. `null` si el equipo no existe.
  */
 export async function cambiarCodigo(equipoId: string): Promise<(Equipo & { codigo: string }) | null> {
   for (let intento = 0; intento < 5; intento++) {
     const codigo = generarCodigo();
     const { data, error } = await db()
       .from("equipos")
-      .update({ codigo_hash: hashDeCodigo(codigo, secretoDeSesion()) })
+      .update(columnasDelCodigo(codigo))
       .eq("id", equipoId)
       .select("id, nombre")
       .maybeSingle();

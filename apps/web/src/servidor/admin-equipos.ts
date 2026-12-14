@@ -3,7 +3,7 @@
  */
 import { NOMBRE_ALGORITMO, type Algoritmo, type ModeloJson } from "@coliseo/motor";
 import { sinSesionDeAdmin } from "./acceso";
-import { cambiarCodigo, crearEquipo, NombreRepetido } from "./equipos";
+import { cambiarCodigo, codigoDelEquipo, crearEquipo, NombreRepetido } from "./equipos";
 import { faseActual } from "./estado";
 import { rondaDeFase } from "./fases";
 import { cuerpoDe, esUuid, respuesta } from "./respuestas";
@@ -14,7 +14,7 @@ const MAX_LETRAS_NOMBRE = 40;
 
 const noExiste = () => respuesta(404, { mensaje: "❌ Ese equipo no existe." });
 
-/** `GET /api/admin/equipos`: los equipos y lo que lleva hecho cada uno. */
+/** `GET /api/admin/equipos`: los equipos, su código y lo que lleva hecho cada uno. */
 export async function listarEquipos(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;
@@ -22,10 +22,18 @@ export async function listarEquipos(peticion: Request): Promise<Response> {
   const [equipos, modelos, forjas, sparring] = await Promise.all([
     db()
       .from("equipos")
-      .select("id, nombre, creado_en, modelo_activo_id")
+      .select("id, nombre, codigo_cifrado, creado_en, modelo_activo_id")
       .order("creado_en")
       .order("id")
-      .overrideTypes<{ id: string; nombre: string; creado_en: string; modelo_activo_id: string | null }[]>(),
+      .overrideTypes<
+        {
+          id: string;
+          nombre: string;
+          codigo_cifrado: string | null;
+          creado_en: string;
+          modelo_activo_id: string | null;
+        }[]
+      >(),
     db()
       .from("modelos")
       .select("id, equipo_id, numero, nombre")
@@ -47,6 +55,7 @@ export async function listarEquipos(peticion: Request): Promise<Response> {
     return {
       id: equipo.id,
       nombre: equipo.nombre,
+      codigo: codigoDelEquipo(equipo.codigo_cifrado),
       creadoEn: equipo.creado_en,
       modelos: suyos.length,
       modeloActivo: activo ? { numero: activo.numero, nombre: activo.nombre } : null,
@@ -60,7 +69,7 @@ export async function listarEquipos(peticion: Request): Promise<Response> {
   });
 }
 
-/** `POST /api/admin/equipos`: crea un equipo y devuelve su código (solo se ve ahora). */
+/** `POST /api/admin/equipos`: crea un equipo y devuelve su código. */
 export async function crearEquipoNuevo(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;
@@ -83,7 +92,7 @@ export async function crearEquipoNuevo(peticion: Request): Promise<Response> {
     const equipo = await crearEquipo(limpio);
     return respuesta(201, {
       equipo,
-      mensaje: `✅ Equipo «${equipo.nombre}» creado. Su código es ${equipo.codigo}: apúntalo, no se puede volver a ver.`,
+      mensaje: `✅ Equipo «${equipo.nombre}» creado. Su código es ${equipo.codigo}.`,
     });
   } catch (error) {
     if (error instanceof NombreRepetido) {
@@ -122,7 +131,7 @@ export async function borrarEquipo(peticion: Request, equipoId: string): Promise
   return respuesta(200, { mensaje: `🗑️ Equipo «${data.nombre}» borrado.` });
 }
 
-/** `POST /api/admin/equipos/:id/codigo`: da un código nuevo a un equipo que ha perdido el suyo. */
+/** `POST /api/admin/equipos/:id/codigo`: da un código nuevo a un equipo; el anterior deja de valer. */
 export async function darCodigoNuevo(peticion: Request, equipoId: string): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;

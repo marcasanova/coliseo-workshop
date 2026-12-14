@@ -163,7 +163,7 @@ describe("API de admin", () => {
       const cuerpo = await respuesta.json();
       expect(cuerpo).toEqual({
         equipo: { id: expect.any(String), nombre: "Los Lobos", codigo: expect.any(String) },
-        mensaje: `✅ Equipo «Los Lobos» creado. Su código es ${cuerpo.equipo.codigo}: apúntalo, no se puede volver a ver.`,
+        mensaje: `✅ Equipo «Los Lobos» creado. Su código es ${cuerpo.equipo.codigo}.`,
       });
       expect(esCodigoValido(cuerpo.equipo.codigo)).toBe(true);
 
@@ -172,11 +172,31 @@ describe("API de admin", () => {
       expect((await sesion.json()).equipo).toBe("Los Lobos");
     });
 
-    it("el código no se guarda: en la base de datos solo está su hash", async () => {
+    it("en la base de datos el código no se ve: solo su hash y el código cifrado", async () => {
       const { equipo } = await (await crear("Lobos")).json();
       const { data } = await db.from("equipos").select("*").eq("id", equipo.id).single();
+      expect(data.codigo_cifrado).toEqual(expect.any(String));
       expect(JSON.stringify(data)).not.toContain(equipo.codigo);
-      expect(JSON.stringify(await lista())).not.toContain(equipo.codigo);
+      expect(JSON.stringify(data)).not.toContain(equipo.codigo.split("-")[1]);
+    });
+
+    it("el admin ve el código de cada equipo en la lista, también el nuevo tras cambiarlo", async () => {
+      const { equipo } = await (await crear("Lobos")).json();
+      expect((await lista())[0].codigo).toBe(equipo.codigo);
+
+      const nuevo = await (
+        await regenerarCodigo(
+          peticionWeb(`/api/admin/equipos/${equipo.id}/codigo`, { metodo: "POST", cookie: admin }),
+          conId(equipo.id),
+        )
+      ).json();
+      expect((await lista())[0].codigo).toBe(nuevo.equipo.codigo);
+    });
+
+    it("un equipo sin código cifrado (creado antes) sale con el código vacío", async () => {
+      const { equipo } = await (await crear("Lobos")).json();
+      await db.from("equipos").update({ codigo_cifrado: null }).eq("id", equipo.id);
+      expect((await lista())[0].codigo).toBeNull();
     });
 
     it("400: nombre vacío, demasiado largo o que no es un texto", async () => {
@@ -234,6 +254,7 @@ describe("API de admin", () => {
           {
             id: lobos.id,
             nombre: "Lobos",
+            codigo: lobos.codigo,
             creadoEn: expect.any(String),
             modelos: 2,
             modeloActivo: { numero: 2, nombre: "dos" },
@@ -243,6 +264,7 @@ describe("API de admin", () => {
           {
             id: expect.any(String),
             nombre: "Águilas",
+            codigo: expect.any(String),
             creadoEn: expect.any(String),
             modelos: 0,
             modeloActivo: null,

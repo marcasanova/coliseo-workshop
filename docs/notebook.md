@@ -93,7 +93,7 @@ Para los tests, `COLISEO_URL_WEB`, `COLISEO_URL_DATOS` y `COLISEO_CODIGO_EQUIPO`
 
 ### 3. Limpiar y descubrir la trampa (19 min)
 
-Empieza explicando **para qué se limpia** («si los datos mienten, el modelo aprende mentiras y elegimos mal en la forja»). Cada problema con su historia ([dataset.md §5](dataset.md#5-suciedad)) y su patrón explicación → ejemplo → celda → `comprobar()`.
+Empieza explicando **para qué se limpia** («si los datos tienen errores, el modelo aprende los errores, y en la arena y en la forja decidiréis mal»). Cada problema con su historia ([dataset.md §5](dataset.md#5-suciedad)) y su patrón explicación → ejemplo → celda → `comprobar()`.
 
 **La trampa no se anuncia.** El notebook nunca dice «trampa» ni avisa de que la gráfica va a cambiar: los alumnos tienen que darse cuenta y razonar por qué. Orden:
 

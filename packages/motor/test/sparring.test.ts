@@ -5,6 +5,8 @@ import {
   esBot,
   gladiadorDeBot,
   jugadasAcertadas,
+  PUNTOS_EXTRA_POR_RONDA,
+  PUNTOS_LIBRES,
   resumenDe,
   simularCombate,
   SPARRING,
@@ -34,9 +36,12 @@ describe("bots de sparring", () => {
     }
   });
 
-  it("los tres bots gladiadores llevan un equipamiento válido, con sus 5 puntos", () => {
+  it("los tres bots gladiadores llevan un equipamiento válido: 5, 8 y 11 puntos, como en cada ronda", () => {
+    // El fácil acaba de forjar, el medio ha pasado la ronda 1 y el difícil es un finalista.
+    const rondasPasadas = { facil: 0, medio: 1, dificil: 2 } as const;
     for (const bot of ["facil", "medio", "dificil"] as const) {
-      expect(validarEquipamiento(SPARRING[bot]).ok, bot).toBe(true);
+      const total = PUNTOS_LIBRES + rondasPasadas[bot] * PUNTOS_EXTRA_POR_RONDA;
+      expect(validarEquipamiento(SPARRING[bot], total).ok, bot).toBe(true);
       const { arma, armadura, puntos } = gladiadorDeBot(bot, siempreDefiende);
       expect({ arma, armadura, puntos }).toEqual(SPARRING[bot]);
     }
@@ -48,10 +53,13 @@ describe("bots de sparring", () => {
     expect(accionDe(decisor(vista(), azarFijo(0)))).toBe("atacar");
   });
 
-  it("el medio es el Calculador: contrarresta la última acción del rival", () => {
+  it("el medio es el Prudente: ataca, pero se cubre con poca vida o tras recibir un Fuerte", () => {
+    // Con un azar que no hace saltar el ruido.
     const { decisor } = gladiadorDeBot("medio");
+    expect(accionDe(decisor(vista({ turno: 2 }), azarFijo(0.99)))).toBe("atacar");
+    expect(accionDe(decisor(vista({ turno: 2, yo: { vidaPct: 40 } }), azarFijo(0.99)))).toBe("defender");
     const trasUnFuerte = vista({ turno: 2, rival: { ultimas: ["fuerte"] } });
-    expect(accionDe(decisor(trasUnFuerte, azarFijo(0.99)))).toBe("atacar");
+    expect(accionDe(decisor(trasUnFuerte, azarFijo(0.99)))).toBe("defender");
   });
 
   it("el difícil juega con el modelo de referencia que se le pasa", () => {

@@ -248,10 +248,10 @@ describe("bots de sparring (docs/motor.md §5)", () => {
     expect(desviaciones(botFacil(), vista({ rival: { vidaPct: 20 } }), "fuerte")).toBe(0);
   });
 
-  it("botMedio es el Calculador con ruido", () => {
-    const perdio = vista({ yo: { ultimas: ["atacar"] }, rival: { ultimas: ["defender"] } });
-    expect(decide(botMedio(), perdio)).toBe("fuerte");
-    const tasa = desviaciones(botMedio(), perdio, "fuerte");
+  it("botMedio es el Prudente con ruido", () => {
+    const tocado = vista({ yo: { vidaPct: 40 } });
+    expect(decide(botMedio(), tocado)).toBe("defender");
+    const tasa = desviaciones(botMedio(), tocado, "defender");
     expect(tasa).toBeGreaterThan(0.14);
     expect(tasa).toBeLessThan(0.19);
   });

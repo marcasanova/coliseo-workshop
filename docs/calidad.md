@@ -38,6 +38,8 @@
 - Torneo completo por la API, de crear los equipos al podio, con 10, 7, 5, 3 y 2 equipos (incluidos un equipo sin modelo y otro sin forja).
 - Los combates usan semillas al azar: los tests del torneo comprueban propiedades (pasan los que más puntos tienen, cada gladiador lucha una vez por subronda…), no resultados concretos. Para un empate concreto se apuntan los combates a mano en la base de datos.
 
+- **Equilibrio del sparring** (`apps/web/src/servidor/equilibrio.test.ts`): con dos modelos de alumno y el de los profes (los genera `notebook/generar_referencia.py`), los bots van de más fácil a más difícil y tener un modelo es mejor que jugar al azar ([motor.md §5](motor.md#5-bots-león-y-personalidades)).
+
 - **Componentes** (`apps/web/src/interfaz/*.test.tsx`): con Testing Library sobre happy-dom y un `fetch` de mentira que responde por ruta (`servidorFalso`, en `interfaz/pruebas.ts`). Comprueban qué se enseña en cada fase, qué se manda a la API y qué pasa cuando responde con un error.
 
 ### End-to-end

@@ -52,6 +52,10 @@ uv run python construir.py   # genera los dos notebooks
 uv run pytest                # tests: código de ayuda, exportador y los dos notebooks ejecutados enteros
 ```
 
+Con el mismo código de ayuda se generan dos cosas para el resto del repo:
+- `generar_paridad.py`: los fixtures de paridad del motor ([calidad.md §2](calidad.md)).
+- `generar_referencia.py`: el modelo de los profes con el que juega el bot difícil, y los dos modelos de alumno del test de equilibrio ([motor.md §5](motor.md#5-bots-león-y-personalidades)).
+
 **Nunca hay errores en rojo.** Las funciones escriben mensajes y no devuelven nada (para que la celda no enseñe `True` o un diccionario). Cuando no se puede seguir se lanza `ErrorColiseo`, y la celda de preparación registra un manejador de IPython que enseña solo un mensaje corto para:
 - `ErrorColiseo`: su mensaje.
 - Un hueco sin rellenar: «❌ Falta rellenar el hueco ___ de esta celda».

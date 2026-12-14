@@ -142,17 +142,30 @@ Si cambia el exportador, `preparar_entradas` o el CSV, se regeneran con `cd note
 |---|---|
 | `leon()` | Ciclo Atacar → Atacar → Fuerte con un 15 % de ruido |
 | `botFacil()` | Personalidad Agresivo sin ruido: muy predecible |
-| `botMedio()` | Personalidad Calculador con ruido |
-| `botDificil()` | Un modelo de referencia entrenado por nosotros con datos limpios (JSON en los fixtures) |
+| `botMedio()` | Personalidad Prudente con ruido |
+| `botDificil()` | El modelo de los profes: un boosting de 100 árboles entrenado con los datos limpios. Lo genera `notebook/generar_referencia.py` en `apps/web/src/servidor/modelo-de-referencia.json` |
 | `personalidad(tipo, { ruido? })` | Las 5 personalidades del dataset ([dataset.md §4](dataset.md#4-gladiadores-históricos-personalidades)) |
 
-Con qué luchan los bots de sparring (`SPARRING` en `reglas.ts`, ajustable; **pendiente de confirmar**). El león usa sus propios stats.
+Con qué luchan los bots de sparring (`SPARRING` en `reglas.ts`, ajustable). Cada uno tiene los puntos de una ronda del torneo: el fácil acaba de forjar (5), el medio ha pasado la ronda 1 (8) y el difícil es un finalista (11). El león usa sus propios stats.
 
-| Bot | Arma + armadura | Puntos (F / V / D) | Stats |
-|---|---|---|---|
-| Fácil | Espada + Media | 2 / 2 / 1 | 12 / 12 / 9 |
-| Medio | Tridente + Media | 2 / 2 / 1 | 10 / 10 / 13 |
-| Difícil | Lanza + Ligera | 1 / 3 / 1 | 8 / 21 / 4 |
+| Bot | Juega con | Arma + armadura | Puntos (F / V / D) | Stats |
+|---|---|---|---|---|
+| Fácil | Agresivo sin ruido | Espada + Media | 2 / 2 / 1 | 12 / 13 / 9 |
+| Medio | Prudente con ruido | Espada + Media | 3 / 3 / 2 | 13 / 14 / 10 |
+| Difícil | El modelo de los profes | Espada + Pesada | 4 / 4 / 3 | 14 / 11 / 17 |
+
+**Equilibrio** (14/12/2026). Se ha medido con 12 modelos como los de los alumnos (árbol, bosque y boosting con varios parámetros, con datos limpios y sucios), con las 12 combinaciones de arma y armadura y 4 repartos de puntos. El porcentaje es de combates ganados:
+
+| Rival | Con un modelo | Eligiendo al azar |
+|---|---|---|
+| Bot fácil | 94 % | 72 % |
+| Bot medio | 76 % | 32 % |
+| Bot difícil | 36 % | 15 % |
+| León | 95 % | 4 % |
+
+- Con todos los modelos hay alguna forja que le gana al difícil.
+- El medio era el **Calculador**, que juega lo que contrarresta la última acción del rival. Como el motor ejecuta siempre la acción más probable, los modelos son previsibles (por ejemplo, defienden mucho) y el Calculador les ganaba casi siempre: solo un 12 % de victorias, frente a un 71 % eligiendo al azar. El difícil provisional, un árbol escrito a mano que hacía lo mismo sin ruido, ganaba al 98 % de los modelos.
+- `apps/web/src/servidor/equilibrio.test.ts` comprueba con dos modelos de alumno y el de los profes que los bots van de más fácil a más difícil y que tener un modelo es mejor que jugar al azar. Si falla al cambiar las reglas o los bots, hay que volver a medir y ajustar `SPARRING`.
 
 Todos devuelven toda la probabilidad en una acción y respetan la fatiga. Cómo se ha concretado cada patrón (los umbrales están en `reglas.ts`, en `PERSONALIDAD`; **pendiente de confirmar con Jordi**):
 

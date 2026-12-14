@@ -10,7 +10,6 @@
 import { describe, expect, it } from "vitest";
 import {
   botFacil,
-  botMedio,
   leon,
   personalidad,
   simularCombate,
@@ -54,7 +53,7 @@ const CASOS: Array<{ nombre: string; a: Gladiador; b: Gladiador; opciones: Opcio
       arma: "lanza",
       armadura: "pesada",
       puntos: { fuerza: 0, velocidad: 2, defensa: 3 },
-      decisor: botMedio(),
+      decisor: personalidad("calculador"),
     }),
     b: leonDePrueba(leon()),
     opciones: { semilla: 4 },
@@ -66,7 +65,7 @@ const CASOS: Array<{ nombre: string; a: Gladiador; b: Gladiador; opciones: Opcio
     opciones: { semilla: 5, vidaInicial: 100 },
   },
   {
-    nombre: "bot-facil-contra-bot-medio",
+    nombre: "bot-facil-contra-calculador",
     a: gladiador({
       arma: "espada",
       armadura: "ligera",
@@ -77,7 +76,7 @@ const CASOS: Array<{ nombre: string; a: Gladiador; b: Gladiador; opciones: Opcio
       arma: "tridente",
       armadura: "pesada",
       puntos: { fuerza: 1, velocidad: 4, defensa: 6 },
-      decisor: botMedio(),
+      decisor: personalidad("calculador"),
     }),
     opciones: { semilla: 6 },
   },
@@ -104,7 +103,7 @@ describe("vectores dorados", () => {
         "imprevisibles: a por ko en 36 turnos (11 a 0)",
         "contra-el-leon: b por ko en 27 turnos (0 a 48)",
         "desempate-a-media-vida: a por ko en 14 turnos (7 a 0)",
-        "bot-facil-contra-bot-medio: b por ko en 20 turnos (0 a 122)",
+        "bot-facil-contra-calculador: b por ko en 20 turnos (0 a 122)",
       ]
     `);
   });

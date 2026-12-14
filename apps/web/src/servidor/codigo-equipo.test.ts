@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { esCodigoValido, generarCodigo, hashDeCodigo, normalizarCodigo } from "./codigo-equipo";
+import {
+  cifrarCodigo,
+  descifrarCodigo,
+  esCodigoValido,
+  generarCodigo,
+  hashDeCodigo,
+  normalizarCodigo,
+} from "./codigo-equipo";
 
 describe("código de equipo (docs/contratos.md §5)", () => {
   it("se genera con el formato PALABRA-NNNN en mayúsculas", () => {
@@ -38,5 +45,35 @@ describe("código de equipo (docs/contratos.md §5)", () => {
 
   it("no calcula el hash sin secreto", () => {
     expect(() => hashDeCodigo("LOBO-7342", "")).toThrow();
+  });
+});
+
+describe("código cifrado, para que el admin lo pueda volver a ver", () => {
+  it("se descifra con el mismo secreto", () => {
+    const cifrado = cifrarCodigo("LOBO-7342", "secreto-1");
+    expect(descifrarCodigo(cifrado, "secreto-1")).toBe("LOBO-7342");
+  });
+
+  it("no contiene el código y cambia cada vez", () => {
+    const cifrado = cifrarCodigo("LOBO-7342", "secreto-1");
+    expect(cifrado).not.toContain("LOBO");
+    expect(cifrado).not.toContain("7342");
+    expect(cifrado).not.toBe(cifrarCodigo("LOBO-7342", "secreto-1"));
+  });
+
+  it("con otro secreto no se puede leer", () => {
+    expect(descifrarCodigo(cifrarCodigo("LOBO-7342", "secreto-1"), "secreto-2")).toBeNull();
+  });
+
+  it("un texto roto o vacío no se puede leer", () => {
+    const cifrado = cifrarCodigo("LOBO-7342", "secreto-1");
+    const cambiado = `${cifrado.slice(0, -2)}${cifrado.endsWith("AA") ? "BB" : "AA"}`;
+    for (const malo of ["", "hola", "a.b.c", cambiado]) {
+      expect(descifrarCodigo(malo, "secreto-1"), malo).toBeNull();
+    }
+  });
+
+  it("no cifra sin secreto", () => {
+    expect(() => cifrarCodigo("LOBO-7342", "")).toThrow();
   });
 });

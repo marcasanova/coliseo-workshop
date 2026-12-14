@@ -46,12 +46,16 @@ test.describe("Admin", () => {
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");
     await expect(filasDe(page, "Equipos")).toHaveCount(2);
+    // El código sale oculto, por si se proyecta el panel: se ve al pulsar «Ver».
+    await expect(filasDe(page, "Equipos").first().locator("code")).toHaveCount(0);
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     const codigo = await filasDe(page, "Equipos").first().locator("code").innerText();
     expect(codigo).toMatch(/\S{6,}/);
 
     // El código lo guarda el servidor: sigue ahí al recargar, sin depender del navegador.
     await page.evaluate(() => window.localStorage.clear());
     await page.reload();
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     await expect(filasDe(page, "Equipos").first().locator("code")).toHaveText(codigo);
     await expect(page.getByRole("button", { name: "Copiar el código de Lobos" })).toBeVisible();
 
@@ -82,10 +86,13 @@ test.describe("Admin", () => {
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");
     const celda = filasDe(page, "Equipos").first().locator("code");
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     const viejo = await celda.innerText();
 
     await page.getByRole("button", { name: "Código nuevo para Lobos" }).click();
     await expect(avisoDe(page)).toContainText("Código nuevo de «Lobos»");
+    // El código nuevo vuelve a salir oculto.
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     await expect(celda).not.toHaveText(viejo);
 
     await page.getByRole("button", { name: "Borrar el equipo Hienas" }).click();

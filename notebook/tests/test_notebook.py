@@ -26,6 +26,19 @@ def ejecutar(nb, **opciones):
     return nb
 
 
+def texto_de(salidas):
+    """Todo lo que ha sacado una celda, como lo vería el alumno."""
+    return "".join(salida["text"] if "text" in salida else json.dumps(salida.get("data", {}), ensure_ascii=False)
+                   for salida in salidas)
+
+
+def test_una_linea_partida_en_dos_salidas_se_lee_entera():
+    """Jupyter a veces parte lo que se imprime en dos salidas seguidas: se tiene que leer igual."""
+    partida = [nbformat.v4.new_output("stream", name="stdout", text="Filas antes:  "),
+               nbformat.v4.new_output("stream", name="stdout", text=" 56304\n")]
+    assert texto_de(partida) == "Filas antes:   56304\n"
+
+
 def test_el_notebook_de_los_alumnos_esta_al_dia_con_construir():
     en_disco = json.loads((CARPETA / "Coliseo.ipynb").read_text(encoding="utf-8"))
     assert en_disco == construir.notebook(False), "Coliseo.ipynb está viejo: ejecuta «uv run python construir.py»"
@@ -142,12 +155,10 @@ def test_la_solucion_se_ejecuta_entera_y_envia_un_modelo_valido(monkeypatch, api
     for celda in nb.cells:
         if celda.cell_type != "code":
             continue
-        texto = ""
         for salida in celda.outputs:
             assert salida.output_type != "error", f"Error en la celda:\n{celda.source}\n{salida}"
             assert salida.get("name") != "stderr", f"Avisos en la celda:\n{celda.source}\n{salida.text}"
-            texto += salida.get("text", "") + json.dumps(salida.get("data", {}), ensure_ascii=False)
-        salidas[celda.source] = salidas.get(celda.source, "") + texto
+        salidas[celda.source] = salidas.get(celda.source, "") + texto_de(celda.outputs)
 
     def celdas_que_llaman(funcion):
         """Las celdas con una línea que empieza por la llamada (no la de preparación, que la define)."""

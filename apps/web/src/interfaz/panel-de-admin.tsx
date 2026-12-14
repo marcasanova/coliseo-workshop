@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { faseAnterior, NOMBRE_FASE } from "@/servidor/fases";
 import { pasoSiguiente, preguntaDeVuelta } from "./admin-textos";
 import type { OpcionesDePeticion } from "./api";
-import { apuntarCodigo, codigosApuntados, olvidarCodigos, quedarseCon } from "./codigos-de-admin";
 import { confirmar } from "./navegar";
 import { NOMBRE_ARMA, NOMBRE_ARMADURA, NOMBRE_STAT, nota, STATS } from "./textos";
 import type { DatosDelTorneo, EquipoDeAdmin, GladiadorDelTorneo, ModeloDeAdmin } from "./tipos";
@@ -14,10 +13,6 @@ import { Aviso, useAccion } from "./use-accion";
 import { useDatos } from "./use-datos";
 
 const CADA_MS = 5000;
-
-interface EquipoConCodigo {
-  equipo: { id: string; nombre: string; codigo: string };
-}
 
 /** Hace algo en la API, preguntando antes si hace falta. Devuelve si ha ido bien. */
 type Hacer = (ruta: string, opciones: OpcionesDePeticion, pregunta: string | null) => Promise<boolean>;
@@ -35,6 +30,12 @@ function Taller({ torneo, ocupado, hacer }: { torneo: DatosDelTorneo; ocupado: b
         Fase: <strong>{torneo.nombreFase}</strong>
       </p>
       <p>{torneo.mensaje}</p>
+      <p className="flojo">
+        La arena es la pantalla que ve la clase en el proyector: se pone al día sola con cada paso que das aquí.{" "}
+        <a href="/arena" target="_blank" rel="noopener noreferrer">
+          Abrir la pantalla del proyector
+        </a>
+      </p>
       {torneo.plan.length > 0 && <p className="flojo">{fraseDelPlan(torneo.plan)}</p>}
       {paso ? (
         <p>
@@ -181,16 +182,48 @@ function Torneo({ torneo }: { torneo: DatosDelTorneo }) {
 
 // Los equipos ---------------------------------------------------------------------------------
 
+/** El código de un equipo con un botón para copiarlo y mandárselo. */
+function CodigoDeEquipo({ equipo }: { equipo: EquipoDeAdmin }) {
+  const [boton, setBoton] = useState("Copiar");
+  if (!equipo.codigo) {
+    return <>—</>;
+  }
+  const codigo = equipo.codigo;
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      setBoton("Copiado");
+    } catch {
+      setBoton("No se ha podido copiar");
+    }
+  }
+
+  return (
+    <>
+      <code>{codigo}</code>{" "}
+      <button
+        type="button"
+        className="boton-secundario"
+        onClick={() => void copiar()}
+        onBlur={() => setBoton("Copiar")}
+        aria-label={`Copiar el código de ${equipo.nombre}`}
+      >
+        {boton}
+      </button>
+    </>
+  );
+}
+
 interface PropsDeEquipos {
   equipos: readonly EquipoDeAdmin[];
-  codigos: Record<string, string>;
   ocupado: boolean;
   alCrear: (nombre: string) => Promise<boolean>;
   alPedirCodigo: (equipo: EquipoDeAdmin) => void;
   alBorrar: (equipo: EquipoDeAdmin) => void;
 }
 
-function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }: PropsDeEquipos) {
+function Equipos({ equipos, ocupado, alCrear, alPedirCodigo, alBorrar }: PropsDeEquipos) {
   const [nombre, setNombre] = useState("");
 
   async function crear(evento: FormEvent) {
@@ -238,7 +271,9 @@ function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }
               {equipos.map((equipo) => (
                 <tr key={equipo.id}>
                   <td>{equipo.nombre}</td>
-                  <td>{codigos[equipo.id] ? <code>{codigos[equipo.id]}</code> : "—"}</td>
+                  <td>
+                    <CodigoDeEquipo key={equipo.codigo} equipo={equipo} />
+                  </td>
                   <td className="numero">{equipo.modelos}</td>
                   <td>{equipo.modeloActivo ? `#${equipo.modeloActivo.numero} ${equipo.modeloActivo.nombre}` : "—"}</td>
                   <td>{equipo.forja ? `${equipo.forja.nombre} (${equipo.forja.arma}, ${equipo.forja.armadura})` : "—"}</td>
@@ -269,8 +304,8 @@ function Equipos({ equipos, codigos, ocupado, alCrear, alPedirCodigo, alBorrar }
         </div>
       )}
       <p className="flojo">
-        Los códigos solo se ven al crearlos: este navegador los apunta para la hoja de códigos. Si un equipo pierde el
-        suyo, dale uno nuevo.
+        Copia el código de cada equipo para mandárselo, o imprímelos todos en la hoja de códigos. «Código nuevo» cambia el
+        código de un equipo y el anterior deja de valer.
       </p>
     </section>
   );
@@ -345,7 +380,6 @@ export function PanelDeAdmin() {
   const equipos = useDatos<{ equipos: EquipoDeAdmin[] }>("/api/admin/equipos", { cadaMs: CADA_MS });
   const modelos = useDatos<{ modelos: ModeloDeAdmin[] }>("/api/admin/modelos", { cadaMs: CADA_MS });
   const { enCurso, aviso, ejecutar } = useAccion();
-  const [codigos, setCodigos] = useState(codigosApuntados);
 
   const recargar = () => Promise.all([torneo.recargar(), equipos.recargar(), modelos.recargar()]);
 
@@ -358,43 +392,19 @@ export function PanelDeAdmin() {
     return respuesta.ok;
   };
 
-  /** Crea un equipo o le da un código nuevo, y apunta el código que devuelve la API. */
-  async function pedirCodigo(ruta: string, cuerpo: unknown, pregunta: string | null): Promise<boolean> {
-    if (pregunta && !confirmar(pregunta)) {
-      return false;
-    }
-    const respuesta = await ejecutar<EquipoConCodigo>(ruta, { metodo: "POST", cuerpo });
-    if (respuesta.ok) {
-      apuntarCodigo(respuesta.datos.equipo.id, respuesta.datos.equipo.codigo);
-      setCodigos(codigosApuntados());
-    }
-    await recargar();
-    return respuesta.ok;
-  }
-
-  async function borrar(equipo: EquipoDeAdmin) {
-    const borrado = await hacer(
+  const borrar = (equipo: EquipoDeAdmin) =>
+    hacer(
       `/api/admin/equipos/${equipo.id}`,
       { metodo: "DELETE" },
       `¿Borrar el equipo «${equipo.nombre}»? Se borran también sus modelos, su forja y su sparring.`,
     );
-    if (borrado) {
-      quedarseCon(Object.keys(codigosApuntados()).filter((equipoId) => equipoId !== equipo.id));
-      setCodigos(codigosApuntados());
-    }
-  }
 
-  async function reiniciar(conservarEquipos: boolean) {
-    const reiniciado = await hacer(
+  const reiniciar = (conservarEquipos: boolean) =>
+    hacer(
       "/api/admin/reiniciar",
       { metodo: "POST", cuerpo: { conservarEquipos } },
       `${REINICIO} ${conservarEquipos ? "Los equipos y sus códigos se conservan." : "También se borran los equipos y sus códigos."}`,
     );
-    if (reiniciado && !conservarEquipos) {
-      olvidarCodigos();
-      setCodigos({});
-    }
-  }
 
   const error = torneo.error ?? equipos.error ?? modelos.error;
 
@@ -413,13 +423,12 @@ export function PanelDeAdmin() {
       {equipos.datos && (
         <Equipos
           equipos={equipos.datos.equipos}
-          codigos={codigos}
           ocupado={enCurso}
-          alCrear={(nombre) => pedirCodigo("/api/admin/equipos", { nombre }, null)}
+          alCrear={(nombre) => hacer("/api/admin/equipos", { metodo: "POST", cuerpo: { nombre } }, null)}
           alPedirCodigo={(equipo) =>
-            void pedirCodigo(
+            void hacer(
               `/api/admin/equipos/${equipo.id}/codigo`,
-              undefined,
+              { metodo: "POST" },
               `¿Dar un código nuevo a «${equipo.nombre}»? El que tienen ahora dejará de valer.`,
             )
           }

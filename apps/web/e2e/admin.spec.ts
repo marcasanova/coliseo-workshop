@@ -39,7 +39,9 @@ test.describe("Admin", () => {
   test("crea los equipos, enseña sus códigos y saca la hoja para imprimir", async ({ page }) => {
     await entrar(page);
     await expect(page.getByText("Todavía no hay equipos.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Pantalla del proyector" })).toHaveAttribute("href", "/arena");
+    await expect(
+      page.getByRole("navigation").getByRole("link", { name: "Pantalla del proyector", exact: true }),
+    ).toHaveAttribute("href", "/arena");
 
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");

@@ -36,15 +36,24 @@ test.describe("Admin", () => {
     await expect(page).toHaveURL("/admin/entrar");
   });
 
-  test("crea los equipos, apunta sus códigos y saca la hoja para imprimir", async ({ page }) => {
+  test("crea los equipos, enseña sus códigos y saca la hoja para imprimir", async ({ page }) => {
     await entrar(page);
     await expect(page.getByText("Todavía no hay equipos.")).toBeVisible();
+    await expect(
+      page.getByRole("navigation").getByRole("link", { name: "Pantalla del proyector", exact: true }),
+    ).toHaveAttribute("href", "/arena");
 
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");
     await expect(filasDe(page, "Equipos")).toHaveCount(2);
     const codigo = await filasDe(page, "Equipos").first().locator("code").innerText();
     expect(codigo).toMatch(/\S{6,}/);
+
+    // El código lo guarda el servidor: sigue ahí al recargar, sin depender del navegador.
+    await page.evaluate(() => window.localStorage.clear());
+    await page.reload();
+    await expect(filasDe(page, "Equipos").first().locator("code")).toHaveText(codigo);
+    await expect(page.getByRole("button", { name: "Copiar el código de Lobos" })).toBeVisible();
 
     // Un nombre repetido no se puede.
     await page.getByLabel("Nombre del equipo nuevo").fill("Lobos");

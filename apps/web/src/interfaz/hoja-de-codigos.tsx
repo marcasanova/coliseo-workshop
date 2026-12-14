@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { codigosApuntados } from "./codigos-de-admin";
+import { useSyncExternalStore } from "react";
 import { imprimir } from "./navegar";
 import type { EquipoDeAdmin } from "./tipos";
 import { useDatos } from "./use-datos";
@@ -13,7 +12,6 @@ export function HojaDeCodigos() {
   const { datos, error, cargando } = useDatos<{ equipos: EquipoDeAdmin[] }>("/api/admin/equipos", {
     entrada: "/admin/entrar",
   });
-  const [codigos] = useState(codigosApuntados);
   // La dirección solo se sabe en el navegador.
   const direccion = useSyncExternalStore(
     sinCambios,
@@ -22,12 +20,16 @@ export function HojaDeCodigos() {
   );
 
   const equipos = datos?.equipos ?? [];
-  const conCodigo = equipos.filter((equipo) => codigos[equipo.id]);
-  const sinCodigo = equipos.filter((equipo) => !codigos[equipo.id]);
+  const conCodigo = equipos.filter((equipo) => equipo.codigo);
+  const sinCodigo = equipos.filter((equipo) => !equipo.codigo);
 
   return (
     <main className="admin">
       <h1 className="no-imprimir">Hoja de códigos</h1>
+      <p className="no-imprimir">
+        Para imprimir o guardar en PDF: una tarjeta por equipo para recortar y repartir el día del taller, con la
+        dirección de la web y su código.
+      </p>
       {cargando && <p>Cargando…</p>}
       {error && (
         <p role="alert" className="aviso aviso-error">
@@ -37,7 +39,7 @@ export function HojaDeCodigos() {
       {datos && equipos.length === 0 && <p>Todavía no hay equipos: créalos en el panel.</p>}
       {sinCodigo.length > 0 && (
         <p className="aviso no-imprimir">
-          Este navegador no tiene apuntado el código de: {sinCodigo.map((equipo) => equipo.nombre).join(", ")}. Dales un
+          Estos equipos no tienen código guardado: {sinCodigo.map((equipo) => equipo.nombre).join(", ")}. Dales un
           código nuevo desde el panel para que salgan en la hoja.
         </p>
       )}
@@ -53,7 +55,7 @@ export function HojaDeCodigos() {
               <li key={equipo.id}>
                 <strong>Equipo {equipo.nombre}</strong>
                 <p>Entra en {direccion} con este código:</p>
-                <code>{codigos[equipo.id]}</code>
+                <code>{equipo.codigo}</code>
               </li>
             ))}
           </ul>

@@ -2,7 +2,6 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apuntarCodigo, codigosApuntados } from "./codigos-de-admin";
 import { confirmar } from "./navegar";
 import { PanelDeAdmin } from "./panel-de-admin";
 import { rondaDePrueba, servidorFalso, torneoDePrueba } from "./pruebas";
@@ -13,6 +12,7 @@ vi.mock("./navegar", () => ({ irA: vi.fn(), confirmar: vi.fn(() => true) }));
 const equipo = (id: string, nombre: string, cambios: Partial<EquipoDeAdmin> = {}): EquipoDeAdmin => ({
   id,
   nombre,
+  codigo: null,
   creadoEn: "2026-12-16T09:00:00.000Z",
   modelos: 0,
   modeloActivo: null,
@@ -27,6 +27,7 @@ const EQUIPOS = [
     modeloActivo: { numero: 2, nombre: "bosque" },
     forja: { nombre: "Lobo", arma: "hacha", armadura: "pesada" },
     combatesDeSparring: 5,
+    codigo: "LOBO-1234",
   }),
   equipo("e2", "Hienas"),
 ];
@@ -73,7 +74,6 @@ const celdas = (tabla: string) =>
 
 beforeEach(() => {
   vi.mocked(confirmar).mockReset().mockReturnValue(true);
-  window.localStorage.clear();
 });
 
 afterEach(() => {
@@ -90,6 +90,16 @@ describe("PanelDeAdmin: el taller", () => {
     expect(screen.getByText("Entrenamiento", { selector: "strong" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Cerrar el mercado" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Volver a: Preparación" })).toBeDefined();
+  });
+
+  it("explica qué es la pantalla del proyector y la abre en otra pestaña", async () => {
+    servidor(enEntrenamiento());
+    render(<PanelDeAdmin />);
+
+    const enlace = await screen.findByRole("link", { name: "Abrir la pantalla del proyector" });
+    expect(enlace.getAttribute("href")).toBe("/arena");
+    expect(enlace.getAttribute("target")).toBe("_blank");
+    expect(screen.getByText(/la pantalla que ve la clase/)).toBeDefined();
   });
 
   it("cambiar de fase: pregunta antes, manda la fase y enseña lo que responde la API", async () => {
@@ -245,23 +255,47 @@ describe("PanelDeAdmin: el torneo", () => {
 });
 
 describe("PanelDeAdmin: los equipos", () => {
-  it("lista los equipos con lo que lleva hecho cada uno y el código, si este navegador lo apuntó", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
+  it("lista los equipos con su código y lo que lleva hecho cada uno", async () => {
     servidor(enEntrenamiento());
     render(<PanelDeAdmin />);
 
     await screen.findByRole("table", { name: "Equipos" });
     expect(celdas("Equipos").map((fila) => fila.slice(0, 6))).toEqual([
-      ["Lobos", "LOBO-1234", "2", "#2 bosque", "Lobo (hacha, pesada)", "5"],
+      ["Lobos", "LOBO-1234 Copiar", "2", "#2 bosque", "Lobo (hacha, pesada)", "5"],
       ["Hienas", "—", "0", "—", "—", "0"],
     ]);
+    // Un equipo sin código (creado antes de guardarlos) no tiene nada que copiar.
+    expect(screen.queryByRole("button", { name: "Copiar el código de Hienas" })).toBeNull();
   });
 
-  it("crear un equipo: manda el nombre, enseña el código y lo apunta en este navegador", async () => {
+  it("copiar el código de un equipo: lo pone en el portapapeles y lo confirma", async () => {
+    const escribir = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText: escribir } });
+    servidor(enEntrenamiento());
+    render(<PanelDeAdmin />);
+
+    const boton = await screen.findByRole("button", { name: "Copiar el código de Lobos" });
+    await userEvent.click(boton);
+
+    expect(escribir).toHaveBeenCalledWith("LOBO-1234");
+    await waitFor(() => expect(boton.textContent).toBe("Copiado"));
+  });
+
+  it("si no se puede copiar, lo dice en el botón", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("sin permiso")) } });
+    servidor(enEntrenamiento());
+    render(<PanelDeAdmin />);
+
+    const boton = await screen.findByRole("button", { name: "Copiar el código de Lobos" });
+    await userEvent.click(boton);
+    await waitFor(() => expect(boton.textContent).toBe("No se ha podido copiar"));
+  });
+
+  it("crear un equipo: manda el nombre y enseña el código", async () => {
     const api = servidor(enEntrenamiento(), {
       "POST /api/admin/equipos": [
         201,
-        { equipo: { id: "e9", nombre: "Osos", codigo: "OSO-4321" }, mensaje: "✅ Equipo «Osos» creado. Su código es OSO-4321: apúntalo, no se puede volver a ver." },
+        { equipo: { id: "e9", nombre: "Osos", codigo: "OSO-4321" }, mensaje: "✅ Equipo «Osos» creado. Su código es OSO-4321." },
       ],
     });
     render(<PanelDeAdmin />);
@@ -272,7 +306,6 @@ describe("PanelDeAdmin: los equipos", () => {
 
     expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/equipos", cuerpo: { nombre: "Osos" } }]);
     expect((await screen.findByRole("status")).textContent).toMatch(/Su código es OSO-4321/);
-    expect(codigosApuntados()).toEqual({ e9: "OSO-4321" });
     // Listo para escribir el siguiente.
     await waitFor(() => expect((nombre as HTMLInputElement).value).toBe(""));
   });
@@ -318,11 +351,9 @@ describe("PanelDeAdmin: los equipos", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("❌ Ya hay un equipo que se llama «Lobos».");
     expect((nombre as HTMLInputElement).value).toBe("Lobos");
-    expect(codigosApuntados()).toEqual({});
   });
 
-  it("código nuevo: pregunta, lo pide y sustituye el apuntado", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
+  it("código nuevo: pregunta, lo pide y la lista enseña el nuevo", async () => {
     const api = servidor(enEntrenamiento(), {
       "POST /api/admin/equipos/e1/codigo": [
         200,
@@ -330,18 +361,17 @@ describe("PanelDeAdmin: los equipos", () => {
       ],
     });
     render(<PanelDeAdmin />);
+    const boton = await screen.findByRole("button", { name: "Código nuevo para Lobos" });
+    api.responder("GET /api/admin/equipos", [200, { equipos: [{ ...EQUIPOS[0], codigo: "LOBO-9999" }, EQUIPOS[1]], mensaje: "👥 Hay 2 equipos." }]);
 
-    await userEvent.click(await screen.findByRole("button", { name: "Código nuevo para Lobos" }));
+    await userEvent.click(boton);
 
     expect(confirmar).toHaveBeenCalledWith("¿Dar un código nuevo a «Lobos»? El que tienen ahora dejará de valer.");
     expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/equipos/e1/codigo", cuerpo: undefined }]);
-    expect(codigosApuntados()).toEqual({ e1: "LOBO-9999" });
-    await waitFor(() => expect(celdas("Equipos")[0]?.[1]).toBe("LOBO-9999"));
+    await waitFor(() => expect(celdas("Equipos")[0]?.[1]).toBe("LOBO-9999 Copiar"));
   });
 
-  it("borrar un equipo: pregunta, lo borra y olvida su código", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
-    apuntarCodigo("e2", "HIENA-5678");
+  it("borrar un equipo: pregunta y lo borra", async () => {
     const api = servidor(enEntrenamiento(), {
       "DELETE /api/admin/equipos/e2": [200, { mensaje: "🗑️ Equipo «Hienas» borrado." }],
     });
@@ -352,7 +382,6 @@ describe("PanelDeAdmin: los equipos", () => {
     expect(confirmar).toHaveBeenCalledWith("¿Borrar el equipo «Hienas»? Se borran también sus modelos, su forja y su sparring.");
     expect(api.cambios()).toEqual([{ metodo: "DELETE", ruta: "/api/admin/equipos/e2", cuerpo: undefined }]);
     expect((await screen.findByRole("status")).textContent).toBe("🗑️ Equipo «Hienas» borrado.");
-    expect(codigosApuntados()).toEqual({ e1: "LOBO-1234" });
   });
 
   it("sin confirmar no se borra ni se cambia el código", async () => {
@@ -425,8 +454,7 @@ describe("PanelDeAdmin: los modelos", () => {
 });
 
 describe("PanelDeAdmin: reiniciar", () => {
-  it("reiniciar conservando los equipos: pregunta, lo manda y conserva los códigos", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
+  it("reiniciar conservando los equipos: pregunta y lo manda", async () => {
     const api = servidor(enEntrenamiento(), {
       "POST /api/admin/reiniciar": [200, { fase: "preparacion", equipos: 2, mensaje: "♻️ Taller reiniciado." }],
     });
@@ -437,11 +465,9 @@ describe("PanelDeAdmin: reiniciar", () => {
     expect(vi.mocked(confirmar).mock.calls[0]?.[0]).toMatch(/^¿Reiniciar el taller\? .*Los equipos y sus códigos se conservan\.$/);
     expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/reiniciar", cuerpo: { conservarEquipos: true } }]);
     expect((await screen.findByRole("status")).textContent).toBe("♻️ Taller reiniciado.");
-    expect(codigosApuntados()).toEqual({ e1: "LOBO-1234" });
   });
 
-  it("reiniciar borrando los equipos: pregunta, lo manda y olvida los códigos", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
+  it("reiniciar borrando los equipos: pregunta y lo manda", async () => {
     const api = servidor(enEntrenamiento(), {
       "POST /api/admin/reiniciar": [200, { fase: "preparacion", equipos: 0, mensaje: "♻️ Taller reiniciado. También se han borrado los equipos." }],
     });
@@ -451,17 +477,14 @@ describe("PanelDeAdmin: reiniciar", () => {
 
     expect(vi.mocked(confirmar).mock.calls[0]?.[0]).toMatch(/^¿Reiniciar el taller\? .*También se borran los equipos y sus códigos\.$/);
     expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/reiniciar", cuerpo: { conservarEquipos: false } }]);
-    await waitFor(() => expect(codigosApuntados()).toEqual({}));
   });
 
-  it("si el reinicio falla, no se olvidan los códigos", async () => {
-    apuntarCodigo("e1", "LOBO-1234");
+  it("si el reinicio falla, enseña el error", async () => {
     servidor(enEntrenamiento(), { "POST /api/admin/reiniciar": [500, { mensaje: "❌ Algo ha fallado en el servidor." }] });
     render(<PanelDeAdmin />);
 
     await userEvent.click(await screen.findByRole("button", { name: "Reiniciar y borrar los equipos" }));
     expect((await screen.findByRole("alert")).textContent).toBe("❌ Algo ha fallado en el servidor.");
-    expect(codigosApuntados()).toEqual({ e1: "LOBO-1234" });
   });
 
   it("sin confirmar no se reinicia", async () => {

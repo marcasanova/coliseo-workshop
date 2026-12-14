@@ -30,7 +30,7 @@ Sin sesión de equipo, las páginas de `/equipo` mandan a `/`.
 |---|---|
 | `/admin/entrar` | Entrar con la contraseña de admin |
 | `/admin` | Panel de control (§6) |
-| `/admin/codigos` | Hoja con el código de cada equipo, para imprimir o guardar como PDF (§6) |
+| `/admin/codigos` | Hoja con una tarjeta por equipo (nombre, dirección de la web y código) para imprimir o guardar como PDF y repartir (§6) |
 | `/arena` | Pantalla completa para el proyector: los duelos de la subronda a la vez, clasificación entre subrondas, pantalla de bonus y podio. Escucha Realtime |
 
 Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
@@ -40,7 +40,7 @@ Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
 - Cada página (`apps/web/src/app/`) es un componente de servidor fino: comprueba la sesión (`servidor/paginas.ts`) y pinta un componente de `apps/web/src/interfaz/`, que es el que habla con la API. Ninguna página lee la base de datos por su cuenta: todo pasa por las rutas del §3.
 - **Las páginas se ponen al día solas.** Las de equipo y el panel de admin vuelven a pedir sus datos cada 5 segundos: cuando el admin cambia de fase, a los equipos se les abren o se les cierran los pasos sin recargar. La arena escucha Realtime y, por si el aviso se pierde, vuelve a pedir los datos cada 15 segundos.
 - **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación.
-- **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El servidor no lo puede devolver: solo guarda su hash.
+- **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El equipo no puede volver a pedirlo al servidor: solo el admin lo ve en su panel.
 - **Página de torneo del equipo**: enseña los resultados y la clasificación en cuanto se lanza la subronda, sin esperar a que la arena termine de animarla.
 - Las preguntas de confirmación son las del navegador (`window.confirm`).
 
@@ -120,8 +120,8 @@ Cómo se han concretado algunos detalles:
 | Método y ruta | Qué hace |
 |---|---|
 | `POST /api/admin/sesion` | `{ contrasena }` → cookie de sesión de admin. `400` sin contraseña, `401` si no es, `429` tras demasiados fallos. Para salir vale `DELETE /api/sesion` |
-| `GET /api/admin/equipos` | `{ equipos: [{ id, nombre, creadoEn, modelos, modeloActivo: { numero, nombre }, forja: { nombre, arma, armadura }, combatesDeSparring }] }`, en el orden en que se crearon |
-| `POST /api/admin/equipos` | `{ nombre }` (1–40 caracteres) → `201` con `{ equipo: { id, nombre, codigo } }`. **El código solo se ve aquí.** `409` si el nombre ya existe o si el mercado ya está cerrado |
+| `GET /api/admin/equipos` | `{ equipos: [{ id, nombre, codigo, creadoEn, modelos, modeloActivo: { numero, nombre }, forja: { nombre, arma, armadura }, combatesDeSparring }] }`, en el orden en que se crearon |
+| `POST /api/admin/equipos` | `{ nombre }` (1–40 caracteres) → `201` con `{ equipo: { id, nombre, codigo } }`. `409` si el nombre ya existe o si el mercado ya está cerrado |
 | `DELETE /api/admin/equipos/:id` | Borra el equipo con sus modelos, su forja y su sparring. `404` si no existe; `409` con el torneo empezado |
 | `POST /api/admin/equipos/:id/codigo` | Da un código nuevo al equipo (el anterior deja de valer). Para cuando un equipo pierde el suyo |
 | `GET /api/admin/modelos` | Todos los modelos de todos los equipos con su nota en el test oculto, de mejor a peor (los que no tienen nota, al final). Sin el JSON |
@@ -151,7 +151,7 @@ Todas devuelven `401` sin sesión de admin (la de un equipo no vale).
 
 - **Cada equipo solo accede a sus recursos.** Todas las rutas de equipo obtienen el `equipo_id` de la sesión, **nunca** del cuerpo o la URL, y filtran por él. Un modelo de otro equipo devuelve `404`.
 - Sesión: cookie `coliseo_sesion`, `httpOnly`, `secure` (en producción) y `sameSite=lax`, firmada con `SESSION_SECRET`. Contiene `equipo_id` o el rol admin y caduca a las 12 horas. Si el equipo se borra, su sesión deja de valer.
-- Códigos de equipo: se guardan como hash (HMAC con `SESSION_SECRET`), así que **solo se pueden ver al crear el equipo** y dejan de valer si cambia `SESSION_SECRET`. Se aceptan en minúsculas y con espacios alrededor.
+- Códigos de equipo: se guardan como hash (HMAC con `SESSION_SECRET`), que es con lo que se entra, y cifrados (AES-256-GCM con una clave sacada de `SESSION_SECRET`), para que el admin los vea en `GET /api/admin/equipos`. Sin `SESSION_SECRET` no se pueden leer desde la base de datos. Si cambia `SESSION_SECRET`, dejan de valer y no se pueden descifrar: hay que dar un código nuevo a cada equipo. Se aceptan en minúsculas y con espacios alrededor.
 - Límite de intentos por IP en `POST /api/sesion` y en la API del notebook: más de 30 códigos incorrectos en 5 minutos bloquean esa dirección hasta que esos fallos caducan (`429`). Solo cuentan los fallos, porque toda la clase comparte la IP de la universidad. El contador vive en la memoria del servidor: se reinicia con cada despliegue.
 - Contraseña de admin: solo se guarda su hash (scrypt con sal), en la variable de entorno `ADMIN_PASSWORD_HASH`. Se genera con `pnpm --filter web hash-admin`. Sin la variable no entra nadie. Más de 10 contraseñas incorrectas en 5 minutos bloquean esa dirección IP (`429`).
 - Las rutas de admin y la de la arena exigen la sesión de admin; con la sesión de un equipo responden `401`.
@@ -208,8 +208,9 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 Cómo se ha concretado:
 
 - **Un solo botón para avanzar.** El panel ofrece lo que dice `siguiente` en `GET /api/admin/torneo`: «Empezar el entrenamiento», «Cerrar el mercado», «Empezar la Ronda 1», «Lanzar la subronda 2», «Lanzar el desempate 1», «Abrir los puntos extra», «Dar los premios»… Pulsándolo una y otra vez se va de la preparación a los premios. Los cambios de fase piden confirmación; las subrondas y los desempates no. Al lado, mientras se puede, está «Volver a: (fase anterior)».
-- **Códigos de los equipos.** El servidor solo enseña el código al crear el equipo (o al darle uno nuevo), así que el panel lo **apunta en ese navegador** (`localStorage`). De ahí salen la columna «Código» y la hoja de `/admin/codigos`. Desde otro navegador, o si se borran los datos del navegador, los códigos no se ven: hay que dar un código nuevo al equipo (el anterior deja de valer). Reiniciar borrando los equipos olvida también los códigos apuntados.
-- **Hoja de códigos**: una tarjeta por equipo con su nombre, la dirección de la web y el código. Con «Imprimir» se saca en papel o en PDF desde el diálogo del navegador.
+- **Códigos de los equipos.** La columna «Código» enseña el código de cada equipo con un botón «Copiar», para mandárselo. Sale del servidor, así que se ve desde cualquier navegador. Los equipos creados antes de guardar los códigos cifrados (14/12/2026) salen con una raya: hay que darles un código nuevo una vez (el anterior deja de valer).
+- **Hoja de códigos**: una tarjeta por equipo con su nombre, la dirección de la web y el código, para recortar y repartir el día del taller. Con «Imprimir» se saca en papel o en PDF desde el diálogo del navegador. Los equipos sin código guardado no tienen tarjeta: la página dice cuáles son.
+- **Pantalla del proyector**: el enlace de la cabecera (y el de la caja «Taller») abre `/arena` en otra pestaña. Es lo que ve la clase: se pone al día sola con cada paso del panel.
 - **Reiniciar**: dos botones, conservando los equipos o borrándolos, los dos con confirmación.
 
 ### Arena
@@ -230,7 +231,7 @@ Durante una subronda hay dos botones para los profes: «Saltar los combates» (v
 
 | Tabla | Columnas principales |
 |---|---|
-| `equipos` | `id`, `nombre`, `codigo_hash`, `modelo_activo_id`, `creado_en` |
+| `equipos` | `id`, `nombre`, `codigo_hash`, `codigo_cifrado` (vacío en los equipos anteriores al 14/12/2026), `modelo_activo_id`, `creado_en` |
 | `modelos` | `id`, `equipo_id`, `numero` (secuencial por equipo), `nombre`, `algoritmo`, `json` (jsonb), `tamano_bytes`, `acierto_notebook`, `nota_test_oculto`, `creado_en` |
 | `forjas` | `equipo_id` (pk), `nombre_gladiador`, `color_1`, `color_2`, `grito`, `arma`, `armadura`, `puntos_fuerza`, `puntos_velocidad`, `puntos_defensa`, `actualizado_en` |
 | `sparring` | `id`, `equipo_id`, `modelo_id`, `bot`, `semilla`, `resultado` (del equipo: `victoria`, `derrota`, `empate`), `vida_final`, `turnos`, `aciertos`, `creado_en` |

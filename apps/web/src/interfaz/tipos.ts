@@ -175,6 +175,8 @@ export interface DatosDelTorneoDeEquipo extends DatosDelTorneo {
 export interface EquipoDeAdmin {
   id: string;
   nombre: string;
+  /** `null` si el equipo se creó antes de guardar los códigos: hay que darle uno nuevo. */
+  codigo: string | null;
   creadoEn: string;
   modelos: number;
   modeloActivo: { numero: number; nombre: string } | null;

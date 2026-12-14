@@ -61,7 +61,7 @@ export function CabeceraDeAdmin() {
         <Pagina href="/admin">Panel</Pagina>
         <Pagina href="/admin/codigos">Hoja de códigos</Pagina>
         <Link href="/arena" target="_blank" rel="noopener noreferrer">
-          Abrir la arena
+          Pantalla del proyector
         </Link>
       </nav>
       <Salir entrada="/admin/entrar" />

@@ -14,7 +14,8 @@ Los alumnos **no han programado nunca**. El notebook tiene que poder seguirse ej
 - **Sin emojis de adorno ni frases de relleno** (14/12/2026). Solo quedan los que dicen algo: ✅ bien, ❌ mal, ⚠️ aviso y ⏳ espera (y ▶ para nombrar el botón de ejecutar). Un test lo comprueba.
 - Mostrar siempre el resultado: `head()`, tablas y gráficas tras cada transformación.
 - Huecos: **pocos y fáciles** (cambiar un nombre de columna, elegir un valor). Nunca escribir una función entera.
-- Invitar a usar **Gemini de Colab** para preguntar qué hace una celda.
+- Las dudas se **preguntan a los profes**, no a Gemini (14/12/2026): «Si no entendéis una celda, preguntadnos a nosotros». Un test comprueba que el notebook no nombra a Gemini.
+- **No se dice qué algoritmo acierta más** (14/12/2026), para que prueben los tres. Un test lo comprueba.
 - Duración objetivo: **~39 min** (explorar 8, limpiar y descubrir la trampa 19, entrenar 7, enviar 5).
 
 ## 2. Reparto y ejecución

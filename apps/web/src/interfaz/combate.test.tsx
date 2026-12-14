@@ -225,6 +225,29 @@ describe("Combate: la escena dibujada", () => {
     expect(clases("Hiena")).toContain("personaje--ko");
   });
 
+  it("si se acaban los turnos, sale un cartel de «¡TIEMPO!» al final, y no antes", () => {
+    const aLosPuntos: RegistroCombate = {
+      ...REGISTRO,
+      turnos: REGISTRO.turnos.slice(0, 2),
+      resultado: "a",
+      motivo: "limite",
+    };
+    render(<Combate registro={aLosPuntos} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS);
+    expect(screen.queryByText("¡TIEMPO!")).toBeNull();
+
+    avanzar(MS);
+    expect(screen.getByText("¡TIEMPO!")).toBeDefined();
+    expect(screen.getByText(/^⏱️ ¡Tiempo! Se acaban los 2 turnos y gana Lobo/)).toBeDefined();
+  });
+
+  it("si acaba por KO no hay cartel de tiempo", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS * 3);
+    expect(screen.getByText("🏆 Gana Lobo por KO en el turno 3.")).toBeDefined();
+    expect(screen.queryByText("¡TIEMPO!")).toBeNull();
+  });
+
   it("al acabar, quien gana lo celebra", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
     avanzar(MS * 2);

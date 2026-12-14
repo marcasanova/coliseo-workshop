@@ -1271,6 +1271,40 @@ form.en-columna {
   transform: translateX(-50%) rotate(-8deg);
 }
 
+/* Se acaban los turnos: un cartel enorme en mitad de la escena, para que se note que gana a los puntos. */
+.combate-tiempo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  padding: 0.1em 0.45em;
+  font-family: var(--titulos);
+  font-size: clamp(2rem, 13cqw, 7rem);
+  line-height: 1;
+  color: #ffe98a;
+  white-space: nowrap;
+  background: var(--rojo);
+  border: 4px solid var(--tinta);
+  border-radius: 6px;
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  animation: sonar-tiempo 420ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes sonar-tiempo {
+  from {
+    transform: translate(-50%, -50%) rotate(-6deg) scale(2.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combate-tiempo {
+    animation: none;
+  }
+}
+
 /* La voz del narrador: una cartela amarilla, como en los álbumes. */
 .combate-texto {
   min-height: 3.6em;

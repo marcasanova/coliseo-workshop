@@ -385,6 +385,9 @@ function Modelos({
 // El panel ------------------------------------------------------------------------------------
 
 const REINICIO = "¿Reiniciar el taller? Se borran los modelos, las forjas, el sparring y el torneo, y se vuelve a la preparación.";
+const REINICIO_DEL_TORNEO =
+  "¿Reiniciar solo el torneo? Se borran los combates, la clasificación y los puntos extra. " +
+  "Se quedan los equipos, los modelos, las forjas y el sparring, y se vuelve a «Mercado cerrado».";
 
 /** Panel de admin: lleva el taller de fase en fase y enseña cómo va todo. */
 export function PanelDeAdmin() {
@@ -417,6 +420,9 @@ export function PanelDeAdmin() {
       { metodo: "POST", cuerpo: { conservarEquipos } },
       `${REINICIO} ${conservarEquipos ? "Los equipos y sus códigos se conservan." : "También se borran los equipos y sus códigos."}`,
     );
+
+  const reiniciarTorneo = () =>
+    hacer("/api/admin/reiniciar", { metodo: "POST", cuerpo: { soloTorneo: true } }, REINICIO_DEL_TORNEO);
 
   const error = torneo.error ?? equipos.error ?? modelos.error;
 
@@ -457,7 +463,16 @@ export function PanelDeAdmin() {
 
       <section>
         <h2>Reiniciar</h2>
-        <p>Para dejar el taller como al principio, por ejemplo entre el ensayo y el día de verdad.</p>
+        <p>Para volver a jugar el torneo con los mismos gladiadores, o para dejar el taller como al principio.</p>
+        <p>
+          <button type="button" disabled={enCurso} onClick={() => void reiniciarTorneo()}>
+            Reiniciar solo el torneo
+          </button>
+        </p>
+        <p className="flojo">
+          Se borran los combates, la clasificación y los puntos extra. Se quedan los equipos, los modelos, las forjas y
+          el sparring, y se vuelve a «Mercado cerrado».
+        </p>
         <p>
           <button type="button" className="boton-peligro" disabled={enCurso} onClick={() => void reiniciar(true)}>
             Reiniciar conservando los equipos

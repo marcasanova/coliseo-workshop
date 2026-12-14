@@ -84,6 +84,7 @@ describe("permisos de la base de datos (docs/web.md §4)", () => {
     it("la clave pública no puede cerrar el mercado, cambiar de fase ni reiniciar", async () => {
       const llamadas = [
         publico.rpc("reiniciar_taller", { p_conservar_equipos: false }),
+        publico.rpc("reiniciar_torneo"),
         publico.rpc("cambiar_fase", {
           p_de: "preparacion",
           p_a: "premios",

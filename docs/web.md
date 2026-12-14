@@ -129,7 +129,7 @@ Cómo se han concretado algunos detalles:
 | `POST /api/admin/torneo/subronda` | Cuerpo: `{ subronda }`, el número de la subronda que se lanza (el que da `siguiente`). Sortea, simula todos los combates y los guarda. `201` con `{ ronda, subronda, totalSubrondas, combates }`. `400` sin número. `409` fuera de una ronda, si la ronda ya ha jugado todas, si esa subronda ya se ha jugado (doble clic) o si todavía no toca |
 | `POST /api/admin/torneo/desempate` | Cuerpo: `{ tanda }`, el número de la tanda que se lanza (el que da `siguiente`). Juegan los empatados que se juegan algo. `201` con `{ ronda, tanda, combates, resuelto }`. `400` sin número. `409` si la ronda está a medias, si no hay empate que resolver, si esa tanda ya se ha jugado (doble clic) o si todavía no toca |
 | `GET /api/arena/subronda` | Lo mismo que `GET /api/admin/torneo` y, además, el `registro` turno a turno de los combates de la última subronda (o del último desempate), para animarlos |
-| `POST /api/admin/reiniciar` | `{ conservarEquipos: true \| false }` (obligatorio) → borra modelos, forjas, sparring y torneo y vuelve a `preparacion`. Con `false` borra también los equipos |
+| `POST /api/admin/reiniciar` | `{ soloTorneo: true }` → borra combates, clasificación y puntos extra y vuelve a `mercado_cerrado` (se quedan equipos, modelos, forjas, sparring y gladiadores). `409` si el mercado no se ha cerrado. Si no, `{ conservarEquipos: true \| false }` (obligatorio) → borra modelos, forjas, sparring y torneo y vuelve a `preparacion`. Con `false` borra también los equipos |
 
 Todas devuelven `401` sin sesión de admin (la de un equipo no vale).
 
@@ -201,14 +201,14 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 - **Fases**: botón para avanzar o retroceder, con confirmación.
 - **Modelos**: ver todos los modelos con su nota del test oculto. Es solo una comprobación nuestra: el único premio es para el ganador del torneo. El botón «Recalcular las notas» se pulsa después de subir o cambiar el test oculto.
 - **Torneo**: lanzar subronda, ver resultados, lanzar desempates, pasar a la siguiente ronda.
-- **Reiniciar** entre el ensayo y el taller.
+- **Reiniciar** el torneo para volver a jugarlo, o el taller entero entre el ensayo y el día de verdad.
 
 Cómo se ha concretado:
 
 - **Un solo botón para avanzar.** El panel ofrece lo que dice `siguiente` en `GET /api/admin/torneo`: «Empezar el entrenamiento», «Cerrar el mercado», «Empezar la Ronda 1», «Lanzar la subronda 2», «Lanzar el desempate 1», «Abrir los puntos extra», «Dar los premios»… Pulsándolo una y otra vez se va de la preparación a los premios. Los cambios de fase piden confirmación; las subrondas y los desempates no. Al lado, mientras se puede, está «Volver a: (fase anterior)».
 - **Códigos de los equipos.** La columna «Código» tiene el código de cada equipo, **oculto** (••••••••) por si se proyecta el panel sin querer: con el código de otro equipo se entra como él. «Ver» lo enseña y «Ocultar» lo vuelve a esconder; «Copiar» lo copia sin enseñarlo, para mandárselo. Sale del servidor, así que se ve desde cualquier navegador. Los equipos creados antes de guardar los códigos cifrados (14/12/2026) salen con una raya: hay que darles un código nuevo una vez (el anterior deja de valer).
 - **Pantalla del proyector**: el enlace de la cabecera (y el de la caja «Taller») abre `/arena` en otra pestaña. Es lo que ve la clase: se pone al día sola con cada paso del panel.
-- **Reiniciar**: dos botones, conservando los equipos o borrándolos, los dos con confirmación.
+- **Reiniciar**: «Reiniciar solo el torneo» borra los combates, la clasificación y los puntos extra y vuelve a «Mercado cerrado», con los mismos equipos, modelos, forjas y sparring. Los otros dos, «Reiniciar conservando los equipos» y «Reiniciar y borrar los equipos», dejan el taller como al principio (vuelven a la preparación). Los tres piden confirmación.
 
 ### Arena
 
@@ -243,7 +243,7 @@ Durante una subronda hay dos botones para los profes: «Saltar los combates» (v
 - Las reglas del juego no se repiten en el SQL: qué armas hay, cuántos puntos se reparten, quién se clasifica y qué modelo se asigna por defecto lo decide la API con el motor. La base de datos solo guarda.
 - La clasificación de cada ronda se calcula a partir de `torneo_combates` con `@coliseo/motor` (`apps/web/src/servidor/ronda.ts`). No se guarda.
 - `unique (ronda, es_desempate, subronda, orden)` en `torneo_combates`: una subronda no se puede guardar dos veces.
-- Lo que tiene que pasar todo a la vez está en funciones SQL que solo puede llamar el servidor: `insertar_modelo`, `cerrar_mercado` (cambia de fase y congela), `cambiar_fase` (cambia de fase solo si sigue en la que se esperaba y apunta los participantes) y `reiniciar_taller`.
+- Lo que tiene que pasar todo a la vez está en funciones SQL que solo puede llamar el servidor: `insertar_modelo`, `cerrar_mercado` (cambia de fase y congela), `cambiar_fase` (cambia de fase solo si sigue en la que se esperaba y apunta los participantes), `reiniciar_taller` y `reiniciar_torneo`.
 - Esquema y políticas en `supabase/migrations/` (Supabase CLI).
 
 ## 8. Flujos clave

@@ -36,7 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv no publica etiquetas de versión mayor (v10): hay que fijar la versión entera.
+      - uses: astral-sh/setup-uv@v10.4.2
 
       # Código de ayuda, exportador y el notebook de solución ejecutado entero contra una API falsa.
       - name: Tests del notebook

@@ -171,7 +171,6 @@ li > strong {
 
 .combate strong,
 .podio strong,
-.hoja-de-codigos strong,
 .reparto strong,
 .aviso strong {
   background: none;
@@ -2029,47 +2028,6 @@ main.entrada > h1:first-child {
   margin-bottom: -0.3rem;
 }
 
-/* Hoja de códigos: entradas para recortar. */
-.hoja-de-codigos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.hoja-de-codigos li {
-  margin: 0;
-  padding: 0.9rem 1rem;
-  text-align: center;
-  background: var(--pergamino);
-  border: 3px dashed var(--tinta);
-  border-radius: 10px;
-  break-inside: avoid;
-}
-
-.hoja-de-codigos strong {
-  display: block;
-  font-family: var(--titulos);
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-}
-
-.hoja-de-codigos p {
-  margin: 0.3rem 0 0.5rem;
-  font-size: 0.95rem;
-}
-
-.hoja-de-codigos code {
-  display: block;
-  padding: 0.3rem;
-  font-size: 1.7rem;
-  letter-spacing: 0.06em;
-  background: #fff;
-  border: var(--borde);
-}
-
 /* Pantallas estrechas */
 @media (max-width: 720px) {
   main {
@@ -2165,9 +2123,5 @@ main.entrada > h1:first-child {
     background: none;
     border: 0;
     box-shadow: none;
-  }
-
-  .hoja-de-codigos li {
-    background: #fff;
   }
 }

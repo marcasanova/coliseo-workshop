@@ -317,8 +317,7 @@ function Equipos({ equipos, ocupado, alCrear, alPedirCodigo, alBorrar }: PropsDe
       )}
       <p className="flojo">
         Los códigos están ocultos por si se proyecta esta pantalla: «Ver» enseña uno y «Copiar» lo copia sin
-        enseñarlo. Para repartirlos, imprímelos todos en la hoja de códigos. «Código nuevo» cambia el
-        código de un equipo y el anterior deja de valer.
+        enseñarlo, para mandárselo. «Código nuevo» cambia el código de un equipo y el anterior deja de valer.
       </p>
     </section>
   );

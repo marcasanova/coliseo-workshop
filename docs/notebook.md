@@ -7,10 +7,11 @@
 Los alumnos **no han programado nunca**. El notebook tiene que poder seguirse ejecutando celdas, entendiendo qué pasa y rellenando muy pocos huecos.
 
 - **Cada paso sigue el mismo patrón:**
-  1. Markdown «🎯 Qué vamos a hacer y por qué», en lenguaje llano y con la metáfora del coliseo.
-  2. Markdown «🔍 Ejemplo» con un bloque de código de ejemplo sobre una tabla mini de 3–4 filas, explicado línea a línea.
+  1. Markdown con qué vamos a hacer y por qué, en lenguaje llano y con la metáfora del coliseo.
+  2. Markdown «**Ejemplo**» con un bloque de código de ejemplo sobre una tabla mini de 3–4 filas, explicado línea a línea.
   3. Celda de código **lista para ejecutar** (o con un hueco `___` y una pista en un comentario).
   4. Celda `comprobar("nombre_del_paso", ...)` que da ✅ o ❌ con una pista.
+- **Sin emojis de adorno ni frases de relleno** (14/12/2026). Solo quedan los que dicen algo: ✅ bien, ❌ mal, ⚠️ aviso y ⏳ espera (y ▶ para nombrar el botón de ejecutar). Un test lo comprueba.
 - Mostrar siempre el resultado: `head()`, tablas y gráficas tras cada transformación.
 - Huecos: **pocos y fáciles** (cambiar un nombre de columna, elegir un valor). Nunca escribir una función entera.
 - Invitar a usar **Gemini de Colab** para preguntar qué hace una celda.
@@ -22,11 +23,11 @@ Los alumnos **no han programado nunca**. El notebook tiene que poder seguirse ej
 - Cada alumno lo abre con su cuenta de Google. Se ejecuta en la **nube de Google** (nada se instala en su portátil). Para guardar su trabajo: **Archivo → Guardar una copia en Drive** (se explica en la sección 0).
 - Solo usa librerías que ya trae Colab: `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `requests`. **Sin `pip install`.**
 - El CSV se lee desde la web del taller (`/datos/combates_coliseo.csv`).
-- Probado con dos juegos de versiones: las del `uv.lock` (pandas 3, scikit-learn 1.10) y las de Colab de 2025 (pandas 2.2.2, numpy 2.0.2, scikit-learn 1.6.1, matplotlib 3.10). **Pendiente**: confirmar las de Colab en diciembre de 2026.
+- Probado con dos juegos de versiones: las del `uv.lock` (pandas 3, scikit-learn 1.10) y las de Colab el 14/12/2026 (Python 3.13, pandas 2.2.3, numpy 2.4.6, scikit-learn 1.6.1, IPython 7.34, matplotlib 3.10).
 
 ## 3. Código de ayuda (dentro del notebook)
 
-Primera celda de código, con el título «⚙️ Preparación: ejecuta esta celda y no la toques» y **plegada** (`#@title` + `cellView: form`). Contiene:
+Primera celda de código, con el título «Preparación: ejecuta esta celda y no la toques» y **plegada** (`#@title` + `cellView: form`). Contiene:
 
 | Función | Qué hace |
 |---|---|
@@ -77,7 +78,7 @@ Para los tests, `COLISEO_URL_WEB`, `COLISEO_URL_DATOS` y `COLISEO_CODIGO_EQUIPO`
 - Qué es Colab, qué es una celda y cómo se ejecuta (▶ o Mayús + Intro).
 - Guardar una copia en Drive.
 - Roles del equipo (piloto, analista, estratega, heraldo).
-- Celda de preparación (código de ayuda).
+- Celda de preparación (código de ayuda). Si el notebook se abre desde GitHub sin guardar copia, Colab avisa de que no lo ha creado Google: hay que pulsar «Ejecutar de todos modos». El notebook lo dice.
 - `CODIGO_EQUIPO = "___"` y `conectar(CODIGO_EQUIPO)` → `GET /api/v1/equipo` → «✅ Hola, equipo Lobos. ¡A por ello!».
 
 ### 1. Cargar los datos (2 min)
@@ -92,7 +93,7 @@ Para los tests, `COLISEO_URL_WEB`, `COLISEO_URL_DATOS` y `COLISEO_CODIGO_EQUIPO`
 
 ### 3. Limpiar y descubrir la trampa (19 min)
 
-Empieza explicando **para qué se limpia** («si los datos mienten, el modelo aprende mentiras y elegimos mal en la forja»). Cada problema con su historia ([dataset.md §5](dataset.md#5-suciedad)) y su patrón explicación → ejemplo → celda → `comprobar()`.
+Empieza explicando **para qué se limpia** («si los datos tienen errores, el modelo aprende los errores, y en la arena y en la forja decidiréis mal»). Cada problema con su historia ([dataset.md §5](dataset.md#5-suciedad)) y su patrón explicación → ejemplo → celda → `comprobar()`.
 
 **La trampa no se anuncia.** El notebook nunca dice «trampa» ni avisa de que la gráfica va a cambiar: los alumnos tienen que darse cuenta y razonar por qué. Orden:
 
@@ -103,7 +104,7 @@ Empieza explicando **para qué se limpia** («si los datos mienten, el modelo ap
 5. **Valores imposibles** (filtrar: vida 0–100, fuerza 0–40). Va **después** de los vacíos: `between()` responde `False` en una celda vacía, así que filtrar antes de rellenar borraría sin avisar unas 3.000 filas con la vida vacía.
 
 Cada celda de limpieza escribe las filas de antes y de después: es lo que usa la primera pista («¿qué paso ha quitado más filas?»). Con el CSV publicado: duplicados 56.304 → 49.940, vacíos → 49.392, imposibles → 49.141.
-6. **«¿Seguís pensando lo mismo?»** (4 min): la misma gráfica, sin comentarios. Se recuerda su `ARMA_ELEGIDA`.
+6. **«La misma gráfica, con los datos limpios»** (4 min): la misma gráfica, sin comentarios. Se recuerda su `ARMA_ELEGIDA`.
    - Primero, **1 minuto para discutirlo en el grupo**: «¿Ha cambiado algo? ¿Por qué?».
    - Después, `RESPUESTA = "_"` con 4 opciones y `comprobar("respuesta", RESPUESTA)` (no se llama «trampa» para no anunciarla; la palabra no sale en el notebook, ni en el código de ayuda):
      - a) Al quitar los vacíos han desaparecido victorias de la hacha.
@@ -113,7 +114,7 @@ Cada celda de limpieza escribe las filas de antes y de después: es lo que usa l
    - Si fallan, **pistas de menos a más**, sin dar la solución:
      1. «¿Qué paso de la limpieza ha quitado más filas?»
      2. «Investigad los combates repetidos»: celda que filtra `df_antes[df_antes.duplicated()]`, se queda con las filas de `victoria` y cuenta `mi_arma` (el hueco) → la hacha domina (2.669 filas; la segunda, 264).
-   - Al acertar, `comprobar` da la lección en una frase: «Los datos repetidos hacen que algo parezca más frecuente o mejor de lo que es. Antes de sacar conclusiones, limpia».
+   - Al acertar, `comprobar` da la lección en una frase: «Los datos repetidos hacen que algo parezca más frecuente o mejor de lo que es. Antes de sacar conclusiones, hay que limpiar los datos».
    - Nosotros lo remarcamos en voz alta al final de la sección.
 
 ### 4. La etiqueta: qué tiene que predecir el modelo (3 min)

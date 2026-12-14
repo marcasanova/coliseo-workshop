@@ -1,6 +1,7 @@
 """El notebook entero: que esté al día con construir.py y que la solución se ejecute de principio a fin."""
 
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -44,7 +45,6 @@ def test_el_de_los_alumnos_tiene_huecos_y_la_solucion_no():
 
 def test_los_huecos_van_entre_comillas_o_como_metodo():
     """En Colab, ___ suelto es una variable de IPython (la penúltima salida): no daría el aviso de hueco."""
-    import re
     for celda in construir.CELDAS[3:]:
         if celda["tipo"] == "code":
             sueltos = re.findall(r'(?<![."_])___(?![_"])', construir.rellenar(celda["texto"], solucion=False))
@@ -56,6 +56,19 @@ def test_la_primera_celda_de_codigo_es_el_codigo_de_ayuda_plegado():
     assert celda["source"][0].startswith("#@title")
     assert celda["metadata"] == {"cellView": "form"}
     assert "def comprobar(" in "".join(celda["source"])
+
+
+# Emojis y símbolos de colores. Solo se permiten los que dicen algo: ✅ bien, ❌ mal, ⚠️ aviso y ⏳ espera.
+EMOJI = re.compile("[\u2300-\u23ff\u2600-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff]")
+EMOJIS_QUE_DICEN_ALGO = {"✅", "❌", "⚠", "⏳"}
+
+
+@pytest.mark.parametrize("solucion", [False, True])
+def test_el_notebook_solo_lleva_los_emojis_que_dicen_algo(solucion):
+    for celda in construir.notebook(solucion)["cells"]:
+        texto = "".join(celda["source"])
+        de_adorno = set(EMOJI.findall(texto)) - EMOJIS_QUE_DICEN_ALGO
+        assert not de_adorno, f"Emojis de adorno {de_adorno} en la celda:\n{texto[:300]}"
 
 
 def test_el_notebook_nunca_anuncia_la_trampa():

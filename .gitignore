@@ -31,3 +31,6 @@ __pycache__/
 # Sistema y editores
 .DS_Store
 *.tsbuildinfo
+
+# Códigos de los equipos de prueba (notebook/equipos_de_prueba.py): con ellos se entra como cada equipo.
+notebook/codigos*.txt

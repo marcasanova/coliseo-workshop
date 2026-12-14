@@ -4,8 +4,10 @@
  *
  * Si uno falla sin haber tocado las reglas a propósito, se ha roto el determinismo
  * o ha cambiado una regla sin querer. Si el cambio es intencionado (por ejemplo,
- * un valor de reglas.ts), se regeneran con `pnpm --filter @coliseo/motor test -u`
- * y se avisa a Jordi, porque el dataset hay que volver a generarlo.
+ * un valor de reglas.ts), se regeneran con `pnpm --filter @coliseo/motor test -u`.
+ * Las armas y el límite de turnos del dataset van aparte (REGLAS_DEL_DATASET): cambiarlos
+ * en el juego no cambia el CSV. Cualquier otra regla (daños, fatiga, furia…) sí lo cambia:
+ * entonces hay que volver a generar el dataset y avisar a Jordi.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -98,12 +100,12 @@ describe("vectores dorados", () => {
     });
     expect(resumen).toMatchInlineSnapshot(`
       [
-        "agresivo-contra-bruto: a por ko en 27 turnos (38 a 0)",
-        "prudente-contra-calculador: a por limite en 40 turnos (29 a 19)",
-        "imprevisibles: a por ko en 36 turnos (11 a 0)",
-        "contra-el-leon: b por ko en 27 turnos (0 a 48)",
-        "desempate-a-media-vida: a por ko en 14 turnos (7 a 0)",
-        "bot-facil-contra-calculador: b por ko en 20 turnos (0 a 122)",
+        "agresivo-contra-bruto: a por ko en 25 turnos (96 a 0)",
+        "prudente-contra-calculador: a por ko en 41 turnos (33 a 0)",
+        "imprevisibles: b por ko en 30 turnos (0 a 63)",
+        "contra-el-leon: b por ko en 26 turnos (0 a 17)",
+        "desempate-a-media-vida: b por ko en 16 turnos (0 a 13)",
+        "bot-facil-contra-calculador: b por ko en 18 turnos (0 a 149)",
       ]
     `);
   });

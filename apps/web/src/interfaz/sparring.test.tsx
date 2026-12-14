@@ -137,6 +137,25 @@ describe("Sparring", () => {
     expect(medallas()).toEqual(["⬜ Bot fácil", "🏅 Bot medio", "⬜ Bot difícil", "⬜ León"]);
   });
 
+  it("al acabar el combate, baja hasta el resultado para que se vea sin buscarlo", async () => {
+    servidorFalso({
+      "GET /api/equipo": [200, listo()],
+      "GET /api/equipo/modelos": [200, BIBLIOTECA],
+      "POST /api/equipo/sparring": [201, combate()],
+    });
+    const bajar = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => {});
+    render(<Sparring />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Luchar contra: Bot medio" }));
+    await screen.findByText("Combate: Lobo contra Bot medio");
+    expect(bajar).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "(terminar el combate)" }));
+    expect(bajar).toHaveBeenCalledTimes(1);
+    expect(bajar.mock.contexts[0]).toBe(screen.getByRole("status"));
+    bajar.mockRestore();
+  });
+
   it("se puede luchar con otro modelo de la biblioteca", async () => {
     const servidor = servidorFalso({
       "GET /api/equipo": [200, listo()],

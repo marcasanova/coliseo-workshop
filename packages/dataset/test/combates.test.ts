@@ -2,6 +2,7 @@ import {
   construirEntradas,
   LEON,
   personalidad,
+  REGLAS_DEL_DATASET,
   simularCombate,
   type Accion,
   type Gladiador,
@@ -70,9 +71,22 @@ function vistaDeFila(f: FilaLimpia): VistaTurno {
 }
 
 describe("jugarCombate", () => {
-  it("no cambia el combate: el registro es el mismo que da el motor", () => {
+  it("no cambia el combate: el registro es el mismo que da el motor con las reglas del dataset", () => {
     const { registro } = jugarCombate(DUELO);
-    expect(registro).toEqual(simularCombate(DUELO.a, DUELO.b, { semilla: DUELO.semilla }));
+    expect(registro).toEqual(
+      simularCombate(DUELO.a, DUELO.b, {
+        semilla: DUELO.semilla,
+        armas: REGLAS_DEL_DATASET.armas,
+        maxTurnos: REGLAS_DEL_DATASET.maxTurnos,
+      }),
+    );
+  });
+
+  // El reequilibrio del 14/12/2026 no cambia el CSV: los escribas apuntaron combates antiguos.
+  it("los gladiadores del dataset tienen las stats de antes del reequilibrio", () => {
+    const hacha: Combate = { ...DUELO, a: { ...DUELO.a, arma: "hacha", armadura: "pesada", puntos: { fuerza: 0, velocidad: 0, defensa: 0 } } };
+    const { filas } = jugarCombate(hacha);
+    expect(filas[0]).toMatchObject({ mi_arma: "hacha", mi_fuerza: 16, mi_velocidad: 5, mi_defensa: 14 });
   });
 
   it("entre gladiadores hay dos filas por turno: primero la de A y después la de B", () => {

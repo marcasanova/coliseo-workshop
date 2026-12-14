@@ -150,11 +150,15 @@ Con qué luchan los bots de sparring (`SPARRING` en `reglas.ts`, ajustable). Cad
 
 | Bot | Juega con | Arma + armadura | Puntos (F / V / D) | Stats |
 |---|---|---|---|---|
-| Fácil | Agresivo sin ruido | Espada + Media | 2 / 2 / 1 | 12 / 13 / 9 |
+| Fácil | Agresivo sin ruido | Espada + Ligera | 5 / 0 / 0 | 15 / 15 / 3 |
 | Medio | Prudente con ruido | Espada + Media | 3 / 3 / 2 | 13 / 14 / 10 |
 | Difícil | El modelo de los profes | Espada + Pesada | 4 / 4 / 3 | 14 / 11 / 17 |
 
-**Equilibrio** (14/12/2026). Se ha medido con 12 modelos como los de los alumnos (árbol, bosque y boosting con varios parámetros, con datos limpios y sucios), con las 12 combinaciones de arma y armadura y 4 repartos de puntos. El porcentaje es de combates ganados:
+**Bot fácil con armadura ligera** (14/12/2026). Al subir el límite a 100 turnos, un modelo que defiende mucho ya no le ganaba a los puntos con armadura ligera, y el Agresivo acababa tumbándolo (con un modelo de alumno, solo el 28 % de victorias con Espada + Ligera). Con Espada + Ligera y los puntos en fuerza, que casi no usa porque ataca siempre, le ganan el 100 % de las veces los 7 modelos probados.
+
+Con las reglas del reequilibrio (14/12/2026), medido con 7 modelos (los 3 de `equilibrio.test.ts` y 4 como los de los alumnos), las 12 combinaciones y 4 repartos: fácil 100 %, medio 90 %, difícil 44 % y león 99 % (al azar: 66 %, 28 %, 9 % y 0 %).
+
+**Equilibrio** (antes del reequilibrio del 14/12/2026). Se ha medido con 12 modelos como los de los alumnos (árbol, bosque y boosting con varios parámetros, con datos limpios y sucios), con las 12 combinaciones de arma y armadura y 4 repartos de puntos. El porcentaje es de combates ganados:
 
 | Rival | Con un modelo | Eligiendo al azar |
 |---|---|---|

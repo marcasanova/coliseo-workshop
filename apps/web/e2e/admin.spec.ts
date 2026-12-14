@@ -36,7 +36,7 @@ test.describe("Admin", () => {
     await expect(page).toHaveURL("/admin/entrar");
   });
 
-  test("crea los equipos, enseña sus códigos y saca la hoja para imprimir", async ({ page }) => {
+  test("crea los equipos y enseña sus códigos, con los que se entra", async ({ page }) => {
     await entrar(page);
     await expect(page.getByText("Todavía no hay equipos.")).toBeVisible();
     await expect(
@@ -46,12 +46,16 @@ test.describe("Admin", () => {
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");
     await expect(filasDe(page, "Equipos")).toHaveCount(2);
+    // El código sale oculto, por si se proyecta el panel: se ve al pulsar «Ver».
+    await expect(filasDe(page, "Equipos").first().locator("code")).toHaveCount(0);
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     const codigo = await filasDe(page, "Equipos").first().locator("code").innerText();
     expect(codigo).toMatch(/\S{6,}/);
 
     // El código lo guarda el servidor: sigue ahí al recargar, sin depender del navegador.
     await page.evaluate(() => window.localStorage.clear());
     await page.reload();
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     await expect(filasDe(page, "Equipos").first().locator("code")).toHaveText(codigo);
     await expect(page.getByRole("button", { name: "Copiar el código de Lobos" })).toBeVisible();
 
@@ -61,14 +65,7 @@ test.describe("Admin", () => {
     await expect(errorDe(page)).toBeVisible();
     await expect(filasDe(page, "Equipos")).toHaveCount(2);
 
-    // La hoja de códigos tiene una tarjeta por equipo, con el mismo código.
-    await page.getByRole("navigation").getByRole("link", { name: "Hoja de códigos" }).click();
-    const tarjetas = page.getByRole("list", { name: "Códigos de los equipos" }).getByRole("listitem");
-    await expect(tarjetas).toHaveCount(2);
-    await expect(tarjetas.first()).toContainText("Equipo Lobos");
-    await expect(tarjetas.first()).toContainText(codigo);
-
-    // Con el código de la hoja se entra como equipo.
+    // Con el código del panel se entra como equipo.
     await page.getByRole("button", { name: "Salir" }).click();
     await expect(page).toHaveURL("/admin/entrar");
     await page.goto("/");
@@ -82,10 +79,13 @@ test.describe("Admin", () => {
     await crearEquipo(page, "Lobos");
     await crearEquipo(page, "Hienas");
     const celda = filasDe(page, "Equipos").first().locator("code");
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     const viejo = await celda.innerText();
 
     await page.getByRole("button", { name: "Código nuevo para Lobos" }).click();
     await expect(avisoDe(page)).toContainText("Código nuevo de «Lobos»");
+    // El código nuevo vuelve a salir oculto.
+    await page.getByRole("button", { name: "Ver el código de Lobos" }).click();
     await expect(celda).not.toHaveText(viejo);
 
     await page.getByRole("button", { name: "Borrar el equipo Hienas" }).click();

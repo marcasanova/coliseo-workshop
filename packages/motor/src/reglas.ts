@@ -9,15 +9,32 @@ import type { Accion, Arma, Armadura, Stats } from "./tipos";
 /** Vida de todos los gladiadores. (ajustable) */
 export const VIDA_INICIAL = 200;
 
-// §1 Duración
-export const MAX_TURNOS = 40;
+// §1 Duración. 14/12/2026: de 40 a 100. Casi todos los combates acaban por KO; el límite
+// solo evita que uno muy igualado no acabe nunca.
+export const MAX_TURNOS = 100;
 
-// §2.3 Armas: solo dan stats.
+// §2.3 Armas: solo dan stats. Reequilibradas el 14/12/2026 para los combates entre modelos
+// de alumno, que defienden mucho: con los valores de antes, hacha + pesada ganaba casi siempre.
 export const ARMAS: Record<Arma, Stats> = {
   espada: { fuerza: 10, velocidad: 11, defensa: 0 },
-  lanza: { fuerza: 7, velocidad: 12, defensa: 0 },
-  hacha: { fuerza: 16, velocidad: 9, defensa: 0 },
-  tridente: { fuerza: 8, velocidad: 8, defensa: 4 },
+  lanza: { fuerza: 7, velocidad: 14, defensa: 0 },
+  hacha: { fuerza: 12, velocidad: 9, defensa: 0 },
+  tridente: { fuerza: 11, velocidad: 7, defensa: 8 },
+};
+
+/**
+ * Las reglas con las que se simularon los combates del dataset: el CSV de los alumnos y el
+ * test oculto. Son las de antes del reequilibrio del 14/12/2026. Los escribas apuntaron
+ * combates antiguos: así el CSV, la trampa y el test oculto no cambian con el reequilibrio.
+ */
+export const REGLAS_DEL_DATASET: { armas: Readonly<Record<Arma, Stats>>; maxTurnos: number } = {
+  armas: {
+    espada: { fuerza: 10, velocidad: 11, defensa: 0 },
+    lanza: { fuerza: 7, velocidad: 12, defensa: 0 },
+    hacha: { fuerza: 16, velocidad: 9, defensa: 0 },
+    tridente: { fuerza: 8, velocidad: 8, defensa: 4 },
+  },
+  maxTurnos: 40,
 };
 
 // §2.4 Armaduras
@@ -89,7 +106,9 @@ export const SPARRING: Record<
   "facil" | "medio" | "dificil",
   { arma: Arma; armadura: Armadura; puntos: Stats }
 > = {
-  facil: { arma: "espada", armadura: "media", puntos: { fuerza: 2, velocidad: 2, defensa: 1 } },
+  // 14/12/2026: con armadura ligera y los puntos en fuerza, que casi no usa (ataca siempre).
+  // Con el límite de 100 turnos, un modelo que defiende mucho ya no le gana a los puntos.
+  facil: { arma: "espada", armadura: "ligera", puntos: { fuerza: 5, velocidad: 0, defensa: 0 } },
   medio: { arma: "espada", armadura: "media", puntos: { fuerza: 3, velocidad: 3, defensa: 2 } },
   dificil: { arma: "espada", armadura: "pesada", puntos: { fuerza: 4, velocidad: 4, defensa: 3 } },
 };

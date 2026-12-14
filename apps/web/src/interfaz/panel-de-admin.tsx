@@ -182,9 +182,13 @@ function Torneo({ torneo }: { torneo: DatosDelTorneo }) {
 
 // Los equipos ---------------------------------------------------------------------------------
 
-/** El código de un equipo con un botón para copiarlo y mandárselo. */
+/**
+ * El código de un equipo, oculto hasta pulsar «Ver», con un botón para copiarlo y mandárselo.
+ * Oculto por si se proyecta el panel sin querer: con el código de otro se entra como él.
+ */
 function CodigoDeEquipo({ equipo }: { equipo: EquipoDeAdmin }) {
   const [boton, setBoton] = useState("Copiar");
+  const [visible, setVisible] = useState(false);
   if (!equipo.codigo) {
     return <>—</>;
   }
@@ -201,7 +205,15 @@ function CodigoDeEquipo({ equipo }: { equipo: EquipoDeAdmin }) {
 
   return (
     <>
-      <code>{codigo}</code>{" "}
+      {visible ? <code>{codigo}</code> : <span className="codigo-oculto">••••••••</span>}{" "}
+      <button
+        type="button"
+        className="boton-secundario"
+        onClick={() => setVisible(!visible)}
+        aria-label={`${visible ? "Ocultar" : "Ver"} el código de ${equipo.nombre}`}
+      >
+        {visible ? "Ocultar" : "Ver"}
+      </button>{" "}
       <button
         type="button"
         className="boton-secundario"
@@ -304,8 +316,8 @@ function Equipos({ equipos, ocupado, alCrear, alPedirCodigo, alBorrar }: PropsDe
         </div>
       )}
       <p className="flojo">
-        Copia el código de cada equipo para mandárselo, o imprímelos todos en la hoja de códigos. «Código nuevo» cambia el
-        código de un equipo y el anterior deja de valer.
+        Los códigos están ocultos por si se proyecta esta pantalla: «Ver» enseña uno y «Copiar» lo copia sin
+        enseñarlo, para mandárselo. «Código nuevo» cambia el código de un equipo y el anterior deja de valer.
       </p>
     </section>
   );

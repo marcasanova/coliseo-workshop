@@ -18,8 +18,8 @@
 | `/` | Entrar con el código de equipo |
 | `/equipo` | **Panel con pasos** que se desbloquean según la fase: 1) Abrir el notebook en Colab (botón + código para copiar), 2) Modelos, 3) Forja, 4) Sparring, 5) Torneo |
 | `/equipo/modelos` | **Biblioteca**: todos los modelos enviados (nº, nombre, algoritmo, hora, acierto en el notebook, nota del test oculto). Renombrar y **elegir el modelo activo** |
-| `/equipo/forja` | Arma, armadura, 5 puntos libres, nombre del gladiador, 2 colores y grito de guerra; vista previa de los stats resultantes |
-| `/equipo/sparring` | Combates contra el bot fácil, medio, difícil o el león, con el modelo activo (o cualquiera de la biblioteca). Animación, resultado, vida restante y cuántas jugadas acertó el modelo. **Medallas** por vencer a cada bot |
+| `/equipo/forja` | Arma, armadura, 5 puntos libres, nombre del gladiador, 2 colores y grito de guerra; vista previa de los stats resultantes. Debajo de los puntos, qué hace cada stat y una pista: «La mejor combinación depende de cómo juega vuestro modelo: probad varias en el sparring» (sin decir cuál es la mejor) |
+| `/equipo/sparring` | Combates contra el bot fácil, medio, difícil o el león, con el modelo activo (o cualquiera de la biblioteca). Animación, resultado, vida restante y cuántas jugadas acertó el modelo. Al acabar, la página baja sola hasta el resultado. **Medallas** por vencer a cada bot |
 | `/equipo/torneo` | Estado del torneo, clasificación de su ronda y, si se ha clasificado, **reparto de los +3 puntos extra** durante la fase de bonus |
 
 Sin sesión de equipo, las páginas de `/equipo` mandan a `/`.
@@ -30,16 +30,15 @@ Sin sesión de equipo, las páginas de `/equipo` mandan a `/`.
 |---|---|
 | `/admin/entrar` | Entrar con la contraseña de admin |
 | `/admin` | Panel de control (§6) |
-| `/admin/codigos` | Hoja con una tarjeta por equipo (nombre, dirección de la web y código) para imprimir o guardar como PDF y repartir (§6) |
 | `/arena` | Pantalla completa para el proyector: los duelos de la subronda a la vez, clasificación entre subrondas, pantalla de bonus y podio. Escucha Realtime |
 
-Sin sesión de admin, las tres últimas mandan a `/admin/entrar`.
+Sin sesión de admin, las dos últimas mandan a `/admin/entrar`.
 
 ### Cómo está hecha la interfaz
 
 - Cada página (`apps/web/src/app/`) es un componente de servidor fino: comprueba la sesión (`servidor/paginas.ts`) y pinta un componente de `apps/web/src/interfaz/`, que es el que habla con la API. Ninguna página lee la base de datos por su cuenta: todo pasa por las rutas del §3.
 - **Las páginas se ponen al día solas.** Las de equipo y el panel de admin vuelven a pedir sus datos cada 5 segundos: cuando el admin cambia de fase, a los equipos se les abren o se les cierran los pasos sin recargar. La arena escucha Realtime y, por si el aviso se pierde, vuelve a pedir los datos cada 15 segundos.
-- **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación.
+- **Combates**: `Combate` (`interfaz/combate.tsx`) reproduce un registro del motor turno a turno (1,2 s por turno): vida, daño, acción y la probabilidad con la que el modelo la eligió, fatiga, furia y KO. En el sparring lleva los botones Pausa, Ir al final y Repetir; en la arena no. El resultado y las medallas solo salen cuando acaba la animación. Si se acaban los turnos, sale un cartel de «¡TIEMPO!» sobre la escena y el desenlace empieza por «⏱️ ¡Tiempo!», para que se note que se gana a los puntos y no por KO.
 - **Código de equipo**: al entrar se guarda en el `sessionStorage` de esa pestaña, solo para enseñarlo en el paso 1 del panel y poder copiarlo en el notebook. Se borra al salir. El equipo no puede volver a pedirlo al servidor: solo el admin lo ve en su panel.
 - **Página de torneo del equipo**: enseña los resultados y la clasificación en cuanto se lanza la subronda, sin esperar a que la arena termine de animarla.
 - Las preguntas de confirmación son las del navegador (`window.confirm`).
@@ -50,7 +49,7 @@ Toda la web sigue una sola estética: **cómic humorístico franco-belga en 2D**
 
 | Pieza | Dónde | Qué es |
 |---|---|---|
-| Sistema visual | `apps/web/src/app/globals.css` | Colores, viñetas de papel, tablón de madera de la cabecera, cartelas rojas (subtítulos), bocadillos (avisos), botones que se hunden, tablas con cabecera de pergamino, la escena del combate, la arena y la hoja de códigos |
+| Sistema visual | `apps/web/src/app/globals.css` | Colores, viñetas de papel, tablón de madera de la cabecera, cartelas rojas (subtítulos), bocadillos (avisos), botones que se hunden, tablas con cabecera de pergamino, la escena del combate y la arena |
 | Letras | `app/fuentes.ts`, con los archivos de `@fontsource/luckiest-guy` (rótulos) y `@fontsource/comic-neue` (texto) | `next/font/local` les pone hash, precarga el rótulo y el texto en negrita y genera una letra de respaldo con las medidas ajustadas (la página no salta al llegar la buena). Del alfabeto latino extendido y de la Comic Neue normal solo se descargan si una página los usa. Se sirven desde la propia web: no se pide nada a otros servidores |
 | Personajes | `interfaz/gladiador.tsx` + `app/gladiador.css` | `Gladiador` y `Leon`, dibujados en SVG a mano. El gladiador cambia con el arma (4), la armadura (3) y los dos colores del equipo (penacho y túnica). Poses: reposo, atacar, fuerte (carga el arma detrás de la cabeza y la deja caer por encima) y defender. Estados: KO, golpeado, furia y cansado. Las zarpas del león giran sobre el extremo de la pata |
 | Quién es quién | `interfaz/personaje.tsx` | `Personaje` pinta un gladiador o el león a partir de un `Aspecto` (el de una forja, el de un bot de sparring o el del león) |
@@ -66,7 +65,6 @@ Reglas que hay que respetar al tocarlo:
 - Las medidas de dentro de la escena del combate (letras, carteles, personajes) van en proporción a la escena (unidades `cqw`/`cqh`): el mismo combate sirve en el móvil, en el sparring y en el proyector.
 - El foco del teclado siempre se ve: anillo azul y, sobre la madera de la cabecera o el cielo de la arena, de tinta.
 - Con «reducir movimiento» activado en el sistema, no hay animaciones.
-- La hoja de códigos se imprime sin fondos.
 
 ## 3. API (route handlers)
 
@@ -199,7 +197,7 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 
 ## 6. Panel de admin
 
-- **Equipos**: crear, borrar, ver y exportar a PDF o imprimir los códigos; estado de cada equipo (modelos enviados, modelo activo, forja completa).
+- **Equipos**: crear, borrar, ver y copiar los códigos; estado de cada equipo (modelos enviados, modelo activo, forja completa).
 - **Fases**: botón para avanzar o retroceder, con confirmación.
 - **Modelos**: ver todos los modelos con su nota del test oculto. Es solo una comprobación nuestra: el único premio es para el ganador del torneo. El botón «Recalcular las notas» se pulsa después de subir o cambiar el test oculto.
 - **Torneo**: lanzar subronda, ver resultados, lanzar desempates, pasar a la siguiente ronda.
@@ -208,8 +206,7 @@ Cómo se han concretado algunos detalles (**pendientes de confirmar**):
 Cómo se ha concretado:
 
 - **Un solo botón para avanzar.** El panel ofrece lo que dice `siguiente` en `GET /api/admin/torneo`: «Empezar el entrenamiento», «Cerrar el mercado», «Empezar la Ronda 1», «Lanzar la subronda 2», «Lanzar el desempate 1», «Abrir los puntos extra», «Dar los premios»… Pulsándolo una y otra vez se va de la preparación a los premios. Los cambios de fase piden confirmación; las subrondas y los desempates no. Al lado, mientras se puede, está «Volver a: (fase anterior)».
-- **Códigos de los equipos.** La columna «Código» enseña el código de cada equipo con un botón «Copiar», para mandárselo. Sale del servidor, así que se ve desde cualquier navegador. Los equipos creados antes de guardar los códigos cifrados (14/12/2026) salen con una raya: hay que darles un código nuevo una vez (el anterior deja de valer).
-- **Hoja de códigos**: una tarjeta por equipo con su nombre, la dirección de la web y el código, para recortar y repartir el día del taller. Con «Imprimir» se saca en papel o en PDF desde el diálogo del navegador. Los equipos sin código guardado no tienen tarjeta: la página dice cuáles son.
+- **Códigos de los equipos.** La columna «Código» tiene el código de cada equipo, **oculto** (••••••••) por si se proyecta el panel sin querer: con el código de otro equipo se entra como él. «Ver» lo enseña y «Ocultar» lo vuelve a esconder; «Copiar» lo copia sin enseñarlo, para mandárselo. Sale del servidor, así que se ve desde cualquier navegador. Los equipos creados antes de guardar los códigos cifrados (14/12/2026) salen con una raya: hay que darles un código nuevo una vez (el anterior deja de valer).
 - **Pantalla del proyector**: el enlace de la cabecera (y el de la caja «Taller») abre `/arena` en otra pestaña. Es lo que ve la clase: se pone al día sola con cada paso del panel.
 - **Reiniciar**: dos botones, conservando los equipos o borrándolos, los dos con confirmación.
 

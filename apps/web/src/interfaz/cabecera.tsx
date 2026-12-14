@@ -59,7 +59,6 @@ export function CabeceraDeAdmin() {
       <strong>Coliseo · Admin</strong>
       <nav aria-label="Páginas de admin">
         <Pagina href="/admin">Panel</Pagina>
-        <Pagina href="/admin/codigos">Hoja de códigos</Pagina>
         <Link href="/arena" target="_blank" rel="noopener noreferrer">
           Pantalla del proyector
         </Link>

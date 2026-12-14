@@ -127,12 +127,13 @@ function fraseFinal(registro: RegistroCombate, nombres: Record<Quien, string>, u
   if (registro.motivo === "ko" && ganador) {
     return `🏆 Gana ${ganador} por KO en el turno ${turnos}.`;
   }
+  // Se acaban los turnos: que se note que se gana a los puntos, no por KO.
   if (registro.resultado === "empate") {
-    return `🤝 Se acaban los ${turnos} turnos con la misma vida (${ultima.a.vida}): empate.`;
+    return `⏱️ ¡Tiempo! Se acaban los ${turnos} turnos con la misma vida (${ultima.a.vida}): empate.`;
   }
   const perdedor: Quien = registro.resultado === "a" ? "b" : "a";
   return (
-    `🏆 Se acaban los ${turnos} turnos y gana ${ganador}, con más vida ` +
+    `⏱️ ¡Tiempo! Se acaban los ${turnos} turnos y gana ${ganador}, con más vida ` +
     `(${ultima[registro.resultado].vida} contra ${ultima[perdedor].vida}).`
   );
 }

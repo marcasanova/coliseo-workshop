@@ -7,8 +7,3 @@ export function irA(ruta: string): void {
 export function confirmar(pregunta: string): boolean {
   return window.confirm(pregunta);
 }
-
-/** Abre el diálogo de impresión del navegador. */
-export function imprimir(): void {
-  window.print();
-}

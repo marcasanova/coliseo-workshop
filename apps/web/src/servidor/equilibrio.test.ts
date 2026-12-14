@@ -74,8 +74,8 @@ describe("equilibrio del sparring", () => {
     dificil: { modelo: conModelo("dificil"), azar: victorias(alAzar, "dificil") },
   };
 
-  // Con estos modelos y semillas: fácil 100 %, medio 97 % y difícil 29 % (al azar: 68 %, 34 % y 6 %).
-  // Con más modelos de alumno, el medio baja al 76 % y el difícil queda en un 36 % (docs/motor.md §5).
+  // Con estos modelos y semillas (reglas del 14/12/2026): fácil 100 %, medio 96 % y difícil 35 %
+  // (al azar: 69 %, 42 % y 8 %). Con más modelos de alumno, el medio baja al 90 % (docs/motor.md §5).
   it("con un modelo, los bots van de más fácil a más difícil", () => {
     expect(tasas.facil.modelo).toBeGreaterThanOrEqual(tasas.medio.modelo);
     expect(tasas.medio.modelo).toBeGreaterThan(tasas.dificil.modelo + 0.3);

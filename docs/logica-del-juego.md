@@ -10,7 +10,7 @@
 - Cada equipo **forja** su gladiador eligiendo arma y armadura (que dan sus stats) y repartiendo 5 puntos libres.
 - En cada turno, **el modelo entrenado por el equipo decide la acción** de su gladiador. Para acertar tiene que anticipar lo que hará el rival.
 - Todos los gladiadores tienen **la misma vida**. Lo que los diferencia es el equipo y el modelo.
-- Duración: **1,5 s por turno, máximo 40 turnos (60 s)**. Objetivo: la mayoría acaban por KO hacia el turno 30 (~45 s).
+- Duración: **1,5 s por turno, máximo 100 turnos**. Casi todos acaban por KO, hacia el turno 30 (~45 s); el límite solo evita que uno muy igualado no acabe nunca.
 
 ## 2. El gladiador
 
@@ -33,13 +33,17 @@ Los stats salen de **arma + armadura + 5 puntos libres**.
 | Arma | Fuerza | Velocidad | Defensa | Estilo |
 |---|---|---|---|---|
 | **Espada** | 10 | 11 | 0 | equilibrada |
-| **Lanza** | 7 | 12 | 0 | rápida → favorece Atacar |
-| **Hacha** | 16 | 9 | 0 | bruta → favorece el Ataque fuerte |
-| **Tridente** | 8 | 8 | 4 | táctica → favorece Defender |
+| **Lanza** | 7 | 14 | 0 | rápida → favorece Atacar |
+| **Hacha** | 12 | 9 | 0 | bruta → favorece el Ataque fuerte |
+| **Tridente** | 11 | 7 | 8 | táctica → favorece Defender |
 
 Las armas **solo dan stats**: no hay ciclo de ventajas entre armas ni bonus especiales.
 
-Valores *(ajustables)*, cambiados el 10/12 al validar el dataset. Con los anteriores (Espada 10/10, Lanza 7/14, Hacha 15/6) la Velocidad pesaba demasiado, porque Atacar se puede repetir y el Ataque fuerte no: con el equipo al azar la lanza ganaba el 65 % de los combates y la hacha el 33 %. Con los actuales, las cuatro armas quedan entre el 42 % y el 51 %.
+Valores *(ajustables)*, **reequilibrados el 14/12/2026** para los combates entre modelos de alumno. Los modelos defienden en el 58–64 % de los turnos, así que casi todo el daño llega con el Ataque fuerte y la Fuerza pesaba demasiado: con Hacha 16 / 9 / 0, Lanza 7 / 12 / 0 y Tridente 8 / 8 / 4, Hacha + Pesada ganaba el 73–77 % de los combates y era la mejor forja con 4 de 5 modelos; el tridente se quedaba en el 24–35 %. Con los actuales, medido con 5 modelos como los de los alumnos y 100 turnos de límite, las cuatro forjas «naturales» quedan entre el 56 % y el 62 % (Lanza + Ligera, Espada + Media, Hacha + Pesada y Tridente + Pesada), y las que mezclan estilos entre el 33 % y el 50 %. Cuál es la mejor depende de cómo juega cada modelo, y el reparto de puntos cambia 15–20 puntos dentro de una misma forja. Ninguna gana a todas: si todos copian una, hay otra que le gana.
+
+**El dataset no cambia** con este reequilibrio: los escribas apuntaron combates antiguos, con las armas de antes y el límite de 40 turnos (`REGLAS_DEL_DATASET` en `reglas.ts`). El CSV de los alumnos, la trampa y el test oculto siguen siendo los mismos; el juego (forja, sparring y torneo) usa las armas nuevas.
+
+Antes, el 10/12, se cambiaron al validar el dataset. Con los anteriores (Espada 10/10, Lanza 7/14, Hacha 15/6) la Velocidad pesaba demasiado, porque Atacar se puede repetir y el Ataque fuerte no: con el equipo al azar la lanza ganaba el 65 % de los combates y la hacha el 33 %. Con los actuales, las cuatro armas quedan entre el 42 % y el 51 %.
 
 ### 2.4 Armaduras
 
@@ -60,10 +64,10 @@ Ejemplos (Fuerza / Velocidad / Defensa, sin puntos libres):
 
 | Combinación | Stats | Perfil |
 |---|---|---|
-| Lanza + Ligera | 7 / 16 / 3 | relámpago |
-| Hacha + Pesada | 16 / 5 / 14 | tanque |
+| Lanza + Ligera | 7 / 18 / 3 | relámpago |
+| Hacha + Pesada | 12 / 5 / 14 | tanque |
 | Espada + Media | 10 / 11 / 8 | equilibrado |
-| Tridente + Pesada | 8 / 4 / 18 | muro |
+| Tridente + Pesada | 11 / 3 / 22 | muro |
 
 ## 3. Las acciones
 
@@ -128,7 +132,7 @@ daño = daño base de la acción (A, F o C, según la matriz)
 ## 4. Fin del combate
 
 - **KO**: gana quien deja al rival a 0. Si los dos llegan a 0 en el mismo turno → **empate**.
-- **Límite de 40 turnos**: gana quien tenga **más vida**; con la misma vida → **empate**.
+- **Límite de 100 turnos** (eran 40 hasta el 14/12/2026): gana quien tenga **más vida**; con la misma vida → **empate**. Casi nunca se llega: sin límite, todos los combates medidos acaban por KO (mediana ~31 turnos, el 99 % antes del turno 58). Con 40, se cortaban el 7–13 % de los combates y el 43 % de los del león, y se decidían a los puntos. Cuando pasa, la web lo deja claro con un cartel de «¡TIEMPO!».
 - Puntos por resultado y desempates: ver [torneo.md](torneo.md).
 
 ## 5. El modelo

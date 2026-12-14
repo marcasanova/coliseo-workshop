@@ -193,14 +193,14 @@ describe("reproducir", () => {
     it("límite de turnos: gana quien tiene más vida", () => {
       expect(hasta(50, 80, { resultado: "b", motivo: "limite" })).toMatchObject({
         ganador: "Hiena",
-        desenlace: "🏆 Se acaban los 2 turnos y gana Hiena, con más vida (80 contra 50).",
+        desenlace: "⏱️ ¡Tiempo! Se acaban los 2 turnos y gana Hiena, con más vida (80 contra 50).",
       });
     });
 
     it("límite de turnos con la misma vida: empate", () => {
       expect(hasta(50, 50, { resultado: "empate", motivo: "limite" })).toMatchObject({
         ganador: null,
-        desenlace: "🤝 Se acaban los 2 turnos con la misma vida (50): empate.",
+        desenlace: "⏱️ ¡Tiempo! Se acaban los 2 turnos con la misma vida (50): empate.",
       });
     });
   });

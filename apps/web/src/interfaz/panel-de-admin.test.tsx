@@ -255,17 +255,31 @@ describe("PanelDeAdmin: el torneo", () => {
 });
 
 describe("PanelDeAdmin: los equipos", () => {
-  it("lista los equipos con su código y lo que lleva hecho cada uno", async () => {
+  it("lista los equipos con su código, oculto, y lo que lleva hecho cada uno", async () => {
     servidor(enEntrenamiento());
     render(<PanelDeAdmin />);
 
     await screen.findByRole("table", { name: "Equipos" });
     expect(celdas("Equipos").map((fila) => fila.slice(0, 6))).toEqual([
-      ["Lobos", "LOBO-1234 Copiar", "2", "#2 bosque", "Lobo (hacha, pesada)", "5"],
+      ["Lobos", "•••••••• Ver Copiar", "2", "#2 bosque", "Lobo (hacha, pesada)", "5"],
       ["Hienas", "—", "0", "—", "—", "0"],
     ]);
+    // Por si se proyecta el panel sin querer: el código no se ve hasta pulsar «Ver».
+    expect(screen.queryByText("LOBO-1234")).toBeNull();
     // Un equipo sin código (creado antes de guardarlos) no tiene nada que copiar.
     expect(screen.queryByRole("button", { name: "Copiar el código de Hienas" })).toBeNull();
+  });
+
+  it("«Ver» enseña el código y «Ocultar» lo vuelve a esconder", async () => {
+    servidor(enEntrenamiento());
+    render(<PanelDeAdmin />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Ver el código de Lobos" }));
+    expect(celdas("Equipos")[0]?.[1]).toBe("LOBO-1234 Ocultar Copiar");
+
+    await userEvent.click(screen.getByRole("button", { name: "Ocultar el código de Lobos" }));
+    expect(celdas("Equipos")[0]?.[1]).toBe("•••••••• Ver Copiar");
+    expect(screen.queryByText("LOBO-1234")).toBeNull();
   });
 
   it("copiar el código de un equipo: lo pone en el portapapeles y lo confirma", async () => {
@@ -279,6 +293,8 @@ describe("PanelDeAdmin: los equipos", () => {
 
     expect(escribir).toHaveBeenCalledWith("LOBO-1234");
     await waitFor(() => expect(boton.textContent).toBe("Copiado"));
+    // Se copia sin enseñarlo.
+    expect(screen.queryByText("LOBO-1234")).toBeNull();
   });
 
   it("si no se puede copiar, lo dice en el botón", async () => {
@@ -368,7 +384,8 @@ describe("PanelDeAdmin: los equipos", () => {
 
     expect(confirmar).toHaveBeenCalledWith("¿Dar un código nuevo a «Lobos»? El que tienen ahora dejará de valer.");
     expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/equipos/e1/codigo", cuerpo: undefined }]);
-    await waitFor(() => expect(celdas("Equipos")[0]?.[1]).toBe("LOBO-9999 Copiar"));
+    await userEvent.click(await screen.findByRole("button", { name: "Ver el código de Lobos" }));
+    await waitFor(() => expect(celdas("Equipos")[0]?.[1]).toBe("LOBO-9999 Ocultar Copiar"));
   });
 
   it("borrar un equipo: pregunta y lo borra", async () => {

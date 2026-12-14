@@ -471,6 +471,19 @@ describe("PanelDeAdmin: los modelos", () => {
 });
 
 describe("PanelDeAdmin: reiniciar", () => {
+  it("reiniciar solo el torneo: pregunta y lo manda, sin tocar equipos ni modelos", async () => {
+    const api = servidor(enEntrenamiento(), {
+      "POST /api/admin/reiniciar": [200, { fase: "mercado_cerrado", gladiadores: 5, mensaje: "♻️ Torneo reiniciado." }],
+    });
+    render(<PanelDeAdmin />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Reiniciar solo el torneo" }));
+
+    expect(vi.mocked(confirmar).mock.calls[0]?.[0]).toMatch(/^¿Reiniciar solo el torneo\?/);
+    expect(api.cambios()).toEqual([{ metodo: "POST", ruta: "/api/admin/reiniciar", cuerpo: { soloTorneo: true } }]);
+    expect((await screen.findByRole("status")).textContent).toBe("♻️ Torneo reiniciado.");
+  });
+
   it("reiniciar conservando los equipos: pregunta y lo manda", async () => {
     const api = servidor(enEntrenamiento(), {
       "POST /api/admin/reiniciar": [200, { fase: "preparacion", equipos: 2, mensaje: "♻️ Taller reiniciado." }],

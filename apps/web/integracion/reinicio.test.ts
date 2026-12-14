@@ -156,6 +156,57 @@ describe("POST /api/admin/reiniciar", () => {
     expect((await entrarCon(equipos[0]?.codigo ?? "")).status).toBe(401);
   });
 
+  it("200: solo el torneo, vuelve a mercado cerrado con los mismos gladiadores y se puede volver a jugar", async () => {
+    const equipos = await tallerUsado();
+
+    const respuesta = await pedir({ soloTorneo: true });
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.json()).toEqual({
+      fase: "mercado_cerrado",
+      gladiadores: 5,
+      mensaje:
+        "♻️ Torneo reiniciado: se han borrado los combates, la clasificación y los puntos extra. " +
+        "Se conservan los 5 gladiadores, con sus modelos y sus forjas. " +
+        "El mercado sigue cerrado: se puede volver a jugar.",
+    });
+
+    for (const tabla of ["torneo_combates", "torneo_participantes", "torneo_bonus"] as const) {
+      expect(await cuantas(tabla), tabla).toBe(0);
+    }
+    for (const tabla of ["modelos", "forjas", "sparring", "gladiadores_congelados", "equipos"] as const) {
+      expect(await cuantas(tabla), tabla).toBeGreaterThan(0);
+    }
+    expect(await estado()).toEqual({ fase: "mercado_cerrado", ronda: null, subronda: null });
+    expect((await entrarCon(equipos[0]?.codigo ?? "")).status).toBe(200);
+
+    const otraVez = await cambiarFase(
+      peticionWeb("/api/admin/fase", { metodo: "PUT", cuerpo: { fase: "ronda_1" }, cookie: admin }),
+    );
+    expect(otraVez.status, (await otraVez.json()).mensaje).toBe(200);
+    const lanzada = await lanzarSubronda(
+      peticionWeb("/api/admin/torneo/subronda", { metodo: "POST", cuerpo: { subronda: 1 }, cookie: admin }),
+    );
+    expect(lanzada.status).toBe(201);
+  });
+
+  it("409: solo el torneo, si el mercado no se ha cerrado", async () => {
+    await equiposListos(3);
+    const respuesta = await pedir({ soloTorneo: true });
+    expect(respuesta.status).toBe(409);
+    expect(await respuesta.json()).toEqual({
+      mensaje: "❌ Todavía no hay torneo que reiniciar: el mercado no se ha cerrado.",
+    });
+    expect((await estado())?.fase).not.toBe("mercado_cerrado");
+  });
+
+  it("400: soloTorneo tiene que ser true o false", async () => {
+    await tallerUsado();
+    const respuesta = await pedir({ soloTorneo: "sí" });
+    expect(respuesta.status).toBe(400);
+    expect(await respuesta.json()).toEqual({ mensaje: "❌ soloTorneo tiene que ser true o false." });
+    expect((await estado())?.fase).toBe("ronda_1");
+  });
+
   it("después de reiniciar, el taller se puede volver a jugar desde el principio", async () => {
     const equipos = await tallerUsado();
     await pedir({ conservarEquipos: true });

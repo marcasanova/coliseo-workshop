@@ -282,15 +282,27 @@ async function empezarRondaTrasLosPuntosExtra(
 }
 
 /**
- * `POST /api/admin/reiniciar`: `{ conservarEquipos }`. Borra modelos, forjas, sparring y
- * torneo y vuelve a la preparación; sirve entre el ensayo y el taller. Hay que decir
- * expresamente si se conservan los equipos: no hay valor por defecto para algo que borra.
+ * `POST /api/admin/reiniciar`: `{ conservarEquipos }` o `{ soloTorneo: true }`.
+ *
+ * Con `soloTorneo`, borra los combates, la clasificación y los puntos extra y vuelve a
+ * «mercado_cerrado»: se quedan los equipos, los modelos, las forjas, el sparring y los
+ * gladiadores congelados, para volver a jugar el mismo torneo.
+ *
+ * Sin eso, borra modelos, forjas, sparring y torneo y vuelve a la preparación; sirve
+ * entre el ensayo y el taller. Hay que decir expresamente si se conservan los equipos:
+ * no hay valor por defecto para algo que borra.
  */
 export async function reiniciarTaller(peticion: Request): Promise<Response> {
   const sinAdmin = sinSesionDeAdmin(peticion);
   if (sinAdmin) return sinAdmin;
 
-  const { conservarEquipos } = await cuerpoDe(peticion);
+  const { conservarEquipos, soloTorneo } = await cuerpoDe(peticion);
+  if (soloTorneo === true) {
+    return reiniciarSoloElTorneo();
+  }
+  if (soloTorneo !== undefined && soloTorneo !== false) {
+    return respuesta(400, { mensaje: "❌ soloTorneo tiene que ser true o false." });
+  }
   if (typeof conservarEquipos !== "boolean") {
     return respuesta(400, {
       mensaje: "❌ Indica si quieres conservar los equipos (conservarEquipos: true o false).",
@@ -308,5 +320,34 @@ export async function reiniciarTaller(peticion: Request): Promise<Response> {
     fase: "preparacion",
     equipos,
     mensaje: `♻️ Taller reiniciado: se han borrado los modelos, las forjas, el sparring y el torneo. ${queda}`,
+  });
+}
+
+/** Borra el resultado del torneo y vuelve a «mercado_cerrado», con los mismos gladiadores. */
+async function reiniciarSoloElTorneo(): Promise<Response> {
+  const { error } = await db().rpc("reiniciar_torneo");
+  if (error?.code === EXCEPCION_PROPIA) {
+    return respuesta(409, {
+      mensaje: "❌ Todavía no hay torneo que reiniciar: el mercado no se ha cerrado.",
+    });
+  }
+  if (error) throw new Error(error.message);
+
+  const { count, error: errorDeCuenta } = await db()
+    .from("gladiadores_congelados")
+    .select("*", { count: "exact", head: true });
+  if (errorDeCuenta) throw new Error(errorDeCuenta.message);
+  const gladiadores = count ?? 0;
+  const quedan =
+    gladiadores === 1
+      ? "Se conserva el gladiador, con su modelo y su forja."
+      : `Se conservan los ${gladiadores} gladiadores, con sus modelos y sus forjas.`;
+
+  return respuesta(200, {
+    fase: "mercado_cerrado",
+    gladiadores,
+    mensaje:
+      `♻️ Torneo reiniciado: se han borrado los combates, la clasificación y los puntos extra. ` +
+      `${quedan} El mercado sigue cerrado: se puede volver a jugar.`,
   });
 }

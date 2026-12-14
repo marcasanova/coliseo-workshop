@@ -32,11 +32,11 @@ def codigo(texto, plegada=False):
 CELDAS = [
     # ------------------------------------------------------------------------------------------
     md("""
-# 🏛️ Coliseo: entrena la mente de vuestro gladiador
+# Coliseo: entrena la mente de vuestro gladiador
 
-En la arena, en cada turno, vuestro gladiador elige una de tres acciones: **atacar**, **ataque fuerte** o **defender**. Quien elige bien, gana.
+En la arena, en cada turno, vuestro gladiador elige una de tres acciones: **atacar**, **ataque fuerte** o **defender**.
 
-¿Cómo sabrá qué elegir? Aprenderá de **miles de combates del pasado** que apuntaron los escribas del Coliseo. Pero los escribas no eran perfectos…
+Para elegir, aprenderá de **miles de combates anteriores**, que los escribas del Coliseo apuntaron a mano en una tabla. Al apuntarlos cometieron errores: antes de aprender de ellos, hay que limpiarlos.
 
 **El plan:**
 1. Cargar los combates y mirarlos.
@@ -52,8 +52,8 @@ Esto es un **notebook**: un documento con texto y **celdas de código**. El cód
 - Para ejecutar una celda: pulsad ▶ a su izquierda, o haced clic dentro y pulsad **Mayús + Intro**.
 - Ejecutad las celdas **en orden**, de arriba abajo.
 - Si una celda tiene `___`, hay que rellenar el hueco antes de ejecutarla.
-- 💾 **Archivo → Guardar una copia en Drive**. Hacedlo ahora: así trabajáis en vuestra copia.
-- 🤖 ¿No entendéis una celda? Preguntadle a **Gemini** (el botón de la estrella): «¿qué hace esta celda?».
+- **Archivo → Guardar una copia en Drive**. Hacedlo ahora: así trabajáis en vuestra copia.
+- Si no entendéis una celda, preguntadle a **Gemini** (el botón de la estrella): «¿qué hace esta celda?».
 
 **Roles del equipo**
 - **Piloto**: ejecuta las celdas y escribe.
@@ -61,22 +61,22 @@ Esto es un **notebook**: un documento con texto y **celdas de código**. El cód
 - **Estratega**: decide las respuestas y qué modelo se envía.
 - **Heraldo**: lleva la web del equipo y avisa a los profes si algo falla.
 
-Primero, ejecutad esta celda. Prepara las herramientas del taller: no hace falta abrirla.
+Primero, ejecutad esta celda. Prepara las herramientas del taller: no hace falta abrirla. Si Colab avisa de que el cuaderno no lo ha creado Google, pulsad **Ejecutar de todos modos**.
 """),
-    codigo("#@title ⚙️ Preparación: ejecuta esta celda y no la toques\n" + AYUDA
+    codigo("#@title Preparación: ejecuta esta celda y no la toques\n" + AYUDA
            + '\nprint("✅ Herramientas del Coliseo preparadas.")', plegada=True),
     md("""
 **Vuestro código de equipo.** Lo veis en la web del taller, en el paso 1 (por ejemplo `LOBO-7342`). Escribidlo entre las comillas y ejecutad la celda.
 """),
     codigo("""
-CODIGO_EQUIPO = ⟦"___"|os.environ.get("COLISEO_CODIGO_EQUIPO", "LOBO-7342")⟧   # 👈 vuestro código, entre las comillas
+CODIGO_EQUIPO = ⟦"___"|os.environ.get("COLISEO_CODIGO_EQUIPO", "LOBO-7342")⟧   # vuestro código, entre las comillas
 conectar(CODIGO_EQUIPO)
 """),
     # ------------------------------------------------------------------------------------------
     md("""
 ## 1. Cargar los datos
 
-🎯 Los escribas apuntaron cada turno de cada combate en una tabla enorme, un archivo **CSV**. Lo cargamos con **pandas**, la librería de Python para trabajar con tablas, y lo guardamos en una variable que se llama `df` (de *data frame*, «tabla de datos»).
+Los escribas apuntaron cada turno de cada combate en una tabla enorme, un archivo **CSV**. Lo cargamos con **pandas**, la librería de Python para trabajar con tablas, y lo guardamos en una variable que se llama `df` (de *data frame*, «tabla de datos»).
 
 `df.shape` dice cuántas **filas** y **columnas** tiene la tabla.
 """),
@@ -105,20 +105,20 @@ Cada fila es **un turno visto por un gladiador**: lo que sabía al empezar el tu
 | `rival_ult_1`, `rival_ult_2`, `rival_ult_3` | Lo que hizo el rival en los 3 turnos anteriores (`ninguna` si aún no había turnos) |
 | `mi_ult_1`, `mi_ult_2` | Lo que hizo este gladiador en los 2 turnos anteriores |
 | `mi_accion` | Lo que hizo este gladiador en este turno |
-| `accion_rival` | Lo que hizo el rival en este turno ⭐ |
+| `accion_rival` | Lo que hizo el rival en este turno. De aquí saldrá lo que aprende el modelo |
 | `resultado_combate` | Cómo acabó el combate para este gladiador: `victoria`, `derrota` o `empate` |
 """),
     # ------------------------------------------------------------------------------------------
     md("""
-## 2. Explorar: ¿los escribas se equivocaron?
+## 2. Explorar: buscar los errores
 
-🎯 Antes de usar unos datos, hay que **mirarlos**. Vamos a buscar errores con cuatro preguntas.
+Antes de usar unos datos, hay que **mirarlos**. Buscamos errores con cuatro preguntas.
 
 **¿Falta algo?** `df.isnull().sum()` cuenta las celdas vacías de cada columna.
 """),
     codigo("df.isnull().sum()"),
     md("""
-Algunas columnas tienen **vacíos**: el escriba se olvidó de apuntar.
+Algunas columnas tienen **vacíos**: datos que el escriba no apuntó.
 
 **¿Está todo bien escrito?** `value_counts()` cuenta cuántas veces aparece cada valor de una columna.
 """),
@@ -130,23 +130,23 @@ La misma arma aparece escrita de varias formas: `hacha`, `HACHA `, ` hacha`, `Ha
 """),
     codigo("df.describe()"),
     md("""
-Mirad el `min` y el `max` de `mi_vida_pct` y de `mi_fuerza`. ¿Una vida del 250 %? ¿Una fuerza de 999?
+Mirad el `min` y el `max` de `mi_vida_pct` y de `mi_fuerza`. La vida es un porcentaje: no puede pasar de 100.
 
 **¿Hay filas repetidas?** `df.duplicated().sum()` cuenta las filas idénticas a otra anterior.
 """),
     codigo("df.duplicated().sum()"),
     md("""
-Algún escriba apuntó dos veces el mismo combate.
+Hay combates apuntados dos veces.
 """),
     # ------------------------------------------------------------------------------------------
     md("""
 ## 3. Limpiar los datos
 
-🎯 **¿Para qué limpiar?** El modelo aprende de los datos. Si los datos mienten, el modelo aprende mentiras… y en la arena se pagan caras. Vamos a arreglar los errores uno a uno. Después de cada arreglo, `comprobar()` os dirá si está bien ✅ o qué falta ❌.
+El modelo aprende de los datos: si los datos tienen errores, aprende los errores. Los arreglamos uno a uno. Después de cada arreglo, `comprobar()` dice si está bien ✅ o qué falta ❌.
 
 ### 3.1 El texto mal escrito
 
-🔍 **Ejemplo** con una tabla de juguete:
+**Ejemplo** con una tabla pequeña:
 
 ```python
 mini = pd.DataFrame({"arma": ["hacha", "HACHA ", " Hacha"]})
@@ -163,7 +163,7 @@ Al final, las tres filas dicen `hacha`. Ahora, con nuestras cuatro columnas de t
 df["mi_arma"] = df["mi_arma"].str.strip().str.lower()
 df["rival_arma"] = df["rival_arma"].str.strip().str.lower()
 df["mi_armadura"] = df["mi_armadura"].str.strip().str.lower()
-df["rival_armadura"] = df["⟦___|rival_armadura⟧"].str.strip().str.lower()   # 👈 ¿qué columna?
+df["rival_armadura"] = df["⟦___|rival_armadura⟧"].str.strip().str.lower()   # ¿qué columna?
 
 df["mi_arma"].value_counts()
 """),
@@ -171,7 +171,7 @@ df["mi_arma"].value_counts()
     md("""
 ### 3.2 Una primera conclusión
 
-🎯 Con el texto arreglado ya podemos analizar algo. Pregunta para el estratega: **¿con qué arma se gana más?**
+Con el texto arreglado ya podemos analizar algo. Pregunta para el estratega: **¿con qué arma se gana más?**
 
 La gráfica enseña, para cada arma, en qué % de las filas el gladiador acabó ganando su combate.
 """),
@@ -180,15 +180,15 @@ La gráfica enseña, para cada arma, en qué % de las filas el gladiador acabó 
 Con estos datos, ¿qué arma llevaríais a la arena? Apuntadla.
 """),
     codigo("""
-ARMA_ELEGIDA = "⟦___|hacha⟧"   # 👈 espada, lanza, hacha o tridente
+ARMA_ELEGIDA = "⟦___|hacha⟧"   # espada, lanza, hacha o tridente
 print("Apuntado: llevaríamos", ARMA_ELEGIDA)
 """),
     md("""
 ### 3.3 Las filas repetidas
 
-🎯 Un escriba apuntó **dos veces** algunos combates. Un combate repetido cuenta doble, así que hay que quitar las copias. Antes, guardamos una copia de la tabla con las filas repetidas (`df_antes`), para poder compararla luego.
+Un escriba apuntó **dos veces** algunos combates. Un combate repetido cuenta doble, así que hay que quitar las copias. Antes, guardamos una copia de la tabla con las filas repetidas (`df_antes`), para poder compararla luego.
 
-🔍 **Ejemplo:**
+**Ejemplo:**
 
 ```python
 mini = pd.DataFrame({"arma": ["hacha", "lanza", "hacha"], "turno": [1, 1, 1]})
@@ -201,18 +201,18 @@ mini = mini.drop_duplicates()
 df_antes = copia_para_comparar(df)   # una copia con las filas repetidas, para comparar luego
 
 print("Filas antes:  ", len(df_antes))
-df = df.⟦___|drop_duplicates⟧()   # 👈 ¿qué método quita las filas repetidas?
+df = df.⟦___|drop_duplicates⟧()   # ¿qué método quita las filas repetidas?
 print("Filas después:", len(df))
 """),
     codigo('comprobar("duplicados", df)'),
     md("""
 ### 3.4 Los vacíos
 
-🎯 Hay dos formas de arreglar un dato que falta:
+Hay dos formas de arreglar un dato que falta:
 - **Rellenarlo** con un valor razonable. Para las vidas y la velocidad usamos la **mediana**: el valor que queda en el medio de la columna.
 - **Eliminar la fila**. Lo hacemos cuando falta `accion_rival`: si no sabemos qué hizo el rival, esa fila no sirve para aprender.
 
-🔍 **Ejemplo:**
+**Ejemplo:**
 
 ```python
 mini = pd.DataFrame({"vida": [80, None, 40], "accion": ["atacar", "defender", None]})
@@ -228,7 +228,7 @@ mini = mini.dropna(subset=["accion"])
 print("Filas antes:  ", len(df))
 df["mi_vida_pct"] = df["mi_vida_pct"].fillna(df["mi_vida_pct"].median())
 df["rival_vida_pct"] = df["rival_vida_pct"].fillna(df["rival_vida_pct"].median())
-df["rival_velocidad"] = df["rival_velocidad"].fillna(df["rival_velocidad"].⟦___|median⟧())   # 👈 ¿con qué valor rellenamos?
+df["rival_velocidad"] = df["rival_velocidad"].fillna(df["rival_velocidad"].⟦___|median⟧())   # ¿con qué valor rellenamos?
 df = df.dropna(subset=["accion_rival"])
 print("Filas después:", len(df))
 """),
@@ -236,9 +236,9 @@ print("Filas después:", len(df))
     md("""
 ### 3.5 Los valores imposibles
 
-🎯 Una vida del 250 % o una fuerza de 999 no pueden existir. Nos quedamos solo con las filas **posibles**: la vida entre 0 y 100 y la fuerza entre 0 y 40.
+Una vida del 250 % o una fuerza de 999 no pueden existir. Nos quedamos solo con las filas **posibles**: la vida entre 0 y 100 y la fuerza entre 0 y 40.
 
-🔍 **Ejemplo:**
+**Ejemplo:**
 
 ```python
 mini = pd.DataFrame({"vida": [80, 250, 40]})
@@ -251,21 +251,21 @@ mini = mini[mini["vida"].between(0, 100)]
     codigo("""
 print("Filas antes:  ", len(df))
 df = df[df["mi_vida_pct"].between(0, 100)]
-df = df[df["⟦___|mi_fuerza⟧"].between(0, 40)]   # 👈 ¿en qué columna está la fuerza?
+df = df[df["⟦___|mi_fuerza⟧"].between(0, 40)]   # ¿en qué columna está la fuerza?
 print("Filas después:", len(df))
 """),
     codigo('comprobar("imposibles", df)'),
     md("""
-### 3.6 ¿Seguís pensando lo mismo?
+### 3.6 La misma gráfica, con los datos limpios
 
-Los datos ya están limpios. Volvemos a hacer la misma gráfica de antes.
+Volvemos a hacer la gráfica de la sección 3.2.
 """),
     codigo("""
 print("Antes elegisteis:", ARMA_ELEGIDA)
 grafica_victorias_por_arma(df)
 """),
     md("""
-🗣️ **Un minuto para discutirlo en el grupo:** ¿ha cambiado algo? ¿Por qué?
+**Discutidlo un minuto en el grupo:** ¿ha cambiado algo? ¿Por qué?
 
 Después, elegid la explicación correcta:
 
@@ -275,22 +275,22 @@ Después, elegid la explicación correcta:
 - **d)** La hacha solo es buena contra el león.
 """),
     codigo("""
-RESPUESTA = "⟦_|b⟧"   # 👈 a, b, c o d
+RESPUESTA = "⟦_|b⟧"   # a, b, c o d
 comprobar("respuesta", RESPUESTA)
 """),
     md("""
-🔎 **Si os habéis atascado**, investigad los combates repetidos: ¿con qué arma los ganaron? Rellenad el hueco con la columna que dice el arma del gladiador.
+**Si os atascáis**, investigad los combates repetidos: ¿con qué arma los ganaron? Rellenad el hueco con la columna que dice el arma del gladiador.
 """),
     codigo("""
 repetidas = df_antes[df_antes.duplicated()]
 ganadas = repetidas[repetidas["resultado_combate"] == "victoria"]
-ganadas["⟦___|mi_arma⟧"].value_counts()   # 👈 ¿qué columna dice el arma?
+ganadas["⟦___|mi_arma⟧"].value_counts()   # ¿qué columna dice el arma?
 """),
     # ------------------------------------------------------------------------------------------
     md("""
 ## 4. La etiqueta: qué tiene que aprender el modelo
 
-🎯 En cada turno, vuestro gladiador tiene que **adivinar qué hará el rival** y responder con la acción que le gana:
+En cada turno, vuestro gladiador tiene que **adivinar qué hará el rival** y responder con la acción que le gana:
 
 | Si el rival… | gana… | porque… |
 |---|---|---|
@@ -302,7 +302,7 @@ Esa acción ganadora es la **etiqueta**: lo que el modelo tiene que aprender a p
 """),
     codigo("""
 print(CONTRA)
-df["accion_ganadora"] = df["⟦___|accion_rival⟧"].map(CONTRA)   # 👈 ¿de qué columna sale la etiqueta?
+df["accion_ganadora"] = df["⟦___|accion_rival⟧"].map(CONTRA)   # ¿de qué columna sale la etiqueta?
 df[["accion_rival", "accion_ganadora"]].head()
 """),
     codigo('comprobar("etiqueta", df)'),
@@ -319,7 +319,7 @@ Una acción gana muchas más veces que las otras. Si vuestro modelo dijera **sie
     md("""
 ## 5. Preparar las entradas
 
-🎯 El modelo solo entiende **números**, y la arena le pasará siempre las mismas **46 columnas**, en el mismo orden. `preparar_entradas(df)` las fabrica: copia los números y convierte cada texto en columnas de 0 y 1 (por ejemplo, `mi_arma_hacha` vale 1 si el arma es la hacha y 0 si no).
+El modelo solo entiende **números**, y la arena le pasará siempre las mismas **46 columnas**, en el mismo orden. `preparar_entradas(df)` las fabrica: copia los números y convierte cada texto en columnas de 0 y 1 (por ejemplo, `mi_arma_hacha` vale 1 si el arma es la hacha y 0 si no).
 
 - `X`: las **entradas**, lo que sabe el gladiador al empezar el turno.
 - `y`: la **etiqueta**, lo que tiene que responder.
@@ -331,7 +331,7 @@ X.head()
 """),
     codigo('comprobar("entradas", X, y)'),
     md("""
-🎯 **Entrenamiento y test.** Para saber si el modelo ha aprendido de verdad, le escondemos una parte de las filas: entrena con el 80 % (**entrenamiento**) y lo examinamos con el 20 % que no ha visto nunca (**test**). Como estudiar con unos exámenes y examinarse con otros.
+**Entrenamiento y test.** Para saber si el modelo ha aprendido de verdad, le escondemos una parte de las filas: entrena con el 80 % (**entrenamiento**) y lo examinamos con el 20 % que no ha visto nunca (**test**). Como estudiar con unos exámenes y examinarse con otros.
 """),
     codigo("""
 from sklearn.model_selection import train_test_split
@@ -344,24 +344,24 @@ print("Test:         ", len(X_test), "filas")
     md("""
 ## 6. Elegir algoritmo y entrenar
 
-**🌳 Árbol de decisión** (`"arbol"`). Preguntas de sí o no, una detrás de otra: «¿el rival atacó en el último turno? ¿mi vida es menor que 30?»… hasta llegar a una decisión.
+**Árbol de decisión** (`"arbol"`). Preguntas de sí o no, una detrás de otra («¿el rival atacó en el último turno?», «¿mi vida es menor que 30?») hasta llegar a una decisión.
 - ✅ Se entiende: lo podéis dibujar.
 - ⚠️ Si es muy profundo, memoriza los combates en vez de aprender.
 
-**🌲🌲🌲 Random Forest** (`"bosque"`). Muchos árboles distintos que votan. Cada uno aprende con una parte diferente de los datos.
+**Random Forest** (`"bosque"`). Muchos árboles distintos que votan. Cada uno aprende con una parte diferente de los datos.
 - ✅ Suele acertar más que un árbol solo.
 - ⚠️ Tarda más y no se puede dibujar entero.
 
-**🚀 Gradient Boosting** (`"boosting"`). Árboles pequeños en fila: cada uno corrige los errores de los anteriores.
+**Gradient Boosting** (`"boosting"`). Árboles pequeños en fila: cada uno corrige los errores de los anteriores.
 - ✅ Suele ser el que más acierta.
 - ⚠️ Es el más lento de entrenar.
 
 **Los parámetros**
-- `max_depth`: cuántas preguntas seguidas puede hacer cada árbol. Más profundo = más detalle… y más riesgo de memorizar. Máximo en la arena: 8 (3 en el boosting).
+- `max_depth`: cuántas preguntas seguidas puede hacer cada árbol. Más profundo da más detalle, pero también más riesgo de memorizar. Máximo en la arena: 8 (3 en el boosting).
 - `n_estimators`: cuántos árboles (bosque, máximo 50) o rondas (boosting, máximo 100). El árbol solo no lo usa.
 """),
     codigo("""
-ALGORITMO = "bosque"   # 👈 "arbol", "bosque" o "boosting"
+ALGORITMO = "bosque"   # "arbol", "bosque" o "boosting"
 
 modelo = entrenar(ALGORITMO, X_train, y_train, max_depth=6, n_estimators=30)
 """),
@@ -370,7 +370,7 @@ modelo = entrenar(ALGORITMO, X_train, y_train, max_depth=6, n_estimators=30)
     md("""
 ## 7. ¿Es bueno vuestro gladiador?
 
-🎯 Examinamos el modelo con las filas de test, que no ha visto nunca:
+Examinamos el modelo con las filas de test, que no ha visto nunca:
 - **Acierto**: en qué % de los turnos elige la acción ganadora. Comparadlo con el azar y con el listón.
 - **Matriz de confusión**: cada fila es lo que había que hacer y cada columna, lo que dijo el modelo. La diagonal son los aciertos. ¿En qué se equivoca?
 - **Importancia**: las columnas en las que más se fija el modelo para decidir.
@@ -381,26 +381,24 @@ Si es un árbol o un bosque, podéis ver sus primeras preguntas:
 """),
     codigo("dibujar_arbol(modelo)"),
     md("""
-🔁 **Probad otra cosa.** Volved a la sección 6, cambiad el algoritmo o los parámetros, y ejecutad otra vez la celda de entrenar y la de métricas. Esta tabla guarda todos vuestros intentos:
+**Probad otra cosa.** Volved a la sección 6, cambiad el algoritmo o los parámetros, y ejecutad otra vez la celda de entrenar y la de métricas. Esta tabla guarda todos vuestros intentos:
 """),
     codigo("ver_historial()"),
     # ------------------------------------------------------------------------------------------
     md("""
 ## 8. Enviar a la arena
 
-🎯 Cuando tengáis un modelo que os guste, enviadlo a la web con un nombre para reconocerlo. Podéis enviar tantos como queráis: todos se guardan en la **biblioteca** del equipo, y en la web elegís cuál lucha.
+Cuando tengáis un modelo que os guste, enviadlo a la web con un nombre para reconocerlo. Podéis enviar tantos como queráis: todos se guardan en la **biblioteca** del equipo, y en la web elegís cuál lucha.
 """),
     codigo("""
-enviar_modelo(modelo, nombre="mi-modelo")   # 👈 cambiad el nombre si queréis
+enviar_modelo(modelo, nombre="mi-modelo")   # cambiad el nombre si queréis
 """),
     md("""
-### ¿Y ahora?
+### Después de enviarlo
 
 1. En la web, id al **sparring** y probad el modelo contra los bots.
-2. ¿Pierde mucho? Volved a la sección 6, entrenad otro y enviadlo.
-3. En la **forja**, elegid el arma y la armadura de vuestro gladiador. ¿Os acordáis de la hacha? 😉
-
-¡Suerte en la arena! ⚔️
+2. Si pierde mucho, volved a la sección 6, entrenad otro y enviadlo.
+3. En la **forja**, elegid el arma y la armadura de vuestro gladiador. Acordaos de lo que pasó con la hacha al quitar los combates repetidos.
 """),
 ]
 

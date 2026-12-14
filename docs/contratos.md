@@ -149,4 +149,4 @@ Envía un modelo a la biblioteca del equipo.
 ## 5. Código de equipo
 
 - Formato `PALABRA-NNNN` en mayúsculas (p. ej. `LOBO-7342`), generado por el panel de admin.
-- Sirve para entrar en la web y para la API del notebook. En la base de datos se guarda solo su hash.
+- Sirve para entrar en la web y para la API del notebook. En la base de datos se guarda su hash (para comprobarlo) y el código cifrado con el secreto del servidor, para que el admin lo pueda volver a ver y copiar (acordado por Marc y Jordi el 14/12/2026).

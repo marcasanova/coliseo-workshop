@@ -39,7 +39,7 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto | sí |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Clave pública (`sb_publishable_...`). Solo para Realtime en `/arena` | sí |
 | `SUPABASE_SECRET_KEY` | Clave secreta (`sb_secret_...`). Acceso a datos desde el servidor | **no** |
-| `SESSION_SECRET` | Firmar las cookies de sesión y calcular el hash de los códigos de equipo. Mínimo 32 caracteres (`openssl rand -hex 32`). **Si se cambia, los códigos ya repartidos dejan de valer** | **no** |
+| `SESSION_SECRET` | Firmar las cookies de sesión, calcular el hash de los códigos de equipo y cifrarlos para el panel de admin. Mínimo 32 caracteres (`openssl rand -hex 32`). **Si se cambia, los códigos ya repartidos dejan de valer** | **no** |
 | `ADMIN_PASSWORD_HASH` | Hash de la contraseña del panel de admin y de la arena. Se genera con `pnpm --filter web hash-admin`, que pide la contraseña (mínimo 10 caracteres) sin enseñarla y escribe la línea para copiar. Sin esta variable no entra nadie como admin | **no** |
 | `NOTEBOOK_URL` | Enlace de Colab al notebook ([§5](#5-notebook-en-colab)) | sí |
 | `TEST_OCULTO_RUTA` | Ruta del archivo en el Storage privado. Opcional: por defecto `test_oculto.csv` | **no** |
@@ -92,6 +92,7 @@ pnpm --filter web subir-test-oculto --env .env.produccion.local --produccion
 
 - El comando revisa el archivo antes de subirlo: si está vacío o sucio (por ejemplo, si es el CSV público), no lo sube y dice en qué línea está el problema. Sin `--produccion` solo sube a la Supabase local.
 - En producción también se puede subir a mano: panel de Supabase → **Storage** → bucket `privado` → `test_oculto.csv`.
+- **El del taller (14/12/2026)** se generó con una semilla al azar que no se guardó en ningún sitio: no se puede volver a generar igual. Si se pierde el archivo, se genera otro distinto y se vuelven a recalcular las notas.
 - **Después de subirlo o cambiarlo, pulsar «Recalcular las notas» en el panel de admin.** El servidor guarda el test oculto en memoria y no se entera solo del cambio; además, los modelos que llegaron antes no tienen nota.
 - Los tests de integración y los e2e borran el test oculto de la Supabase local.
 

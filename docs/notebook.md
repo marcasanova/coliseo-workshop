@@ -57,6 +57,7 @@ uv run pytest                # tests: código de ayuda, exportador y los dos not
 Con el mismo código de ayuda se generan dos cosas para el resto del repo:
 - `generar_paridad.py`: los fixtures de paridad del motor ([calidad.md §2](calidad.md)).
 - `generar_referencia.py`: el modelo de los profes con el que juega el bot difícil, y los dos modelos de alumno del test de equilibrio ([motor.md §5](motor.md#5-bots-león-y-personalidades)).
+- `equipos_de_prueba.py`: prepara equipos de prueba para ensayar el torneo con modelos de verdad (14/12/2026). Lee un archivo con un código de equipo por línea (copiados del panel de admin; se guarda **fuera del repo**) y, con cada código, entra en la web, forja el gladiador y envía un modelo entrenado como en el notebook de solución. Hay 8 recetas distintas (árbol, bosque y boosting de varios tamaños; seis combinaciones de arma y armadura). Tarda unos 20 s. La web tiene que estar en entrenamiento: `uv run python equipos_de_prueba.py ~/Desktop/codigos.txt` (con `--web http://127.0.0.1:3100`, contra la local).
 
 **Nunca hay errores en rojo.** Las funciones escriben mensajes y no devuelven nada (para que la celda no enseñe `True` o un diccionario). Cuando no se puede seguir se lanza `ErrorColiseo`, y la celda de preparación registra un manejador de IPython que enseña solo un mensaje corto para:
 - `ErrorColiseo`: su mensaje.

@@ -51,6 +51,7 @@ Los secretos se configuran en el panel de Hostinger y en `.env.local` en local. 
 
 - Proyecto nuevo en la región UE.
 - `pnpm supabase link <ref-del-proyecto>` y después `pnpm supabase db push --remote` para aplicar `supabase/migrations/` (tablas, RLS, publicación Realtime de `torneo_estado` y bucket `privado`). Sin `--remote`, esta versión de la CLI apunta a la base local. Con `--dry-run` enseña lo que aplicaría sin tocar nada.
+- **Hostinger no aplica las migraciones**: solo despliega la web. Si un cambio trae un archivo nuevo en `supabase/migrations/`, hay que hacer `pnpm supabase db push --remote` **antes** del merge a `main`. Si no, la web nueva llama a funciones o tablas que aún no existen y responde «Algo ha fallado en el servidor».
 - Bucket privado `privado` con `test_oculto.csv` (cómo se sube: ver «El test oculto», más abajo).
 - Las claves son las nuevas de Supabase: **publishable** y **secret**. Las antiguas `anon` y `service_role` no se usan.
 - En proyectos nuevos las tablas no son accesibles por la API hasta que una migración les da permiso con `grant`. `supabase/config.jsonc` lo replica en local (`auto_expose_new_tables: false`).
@@ -123,5 +124,5 @@ Si se prefiere Drive: subir `Coliseo.ipynb` al Drive del taller, compartirlo com
 
 ## 7. Durante el taller
 
-- Corregir un fallo: arreglo en una rama → PR con CI en verde → merge a `main` → redespliegue en Hostinger (medir cuánto tarda en el ensayo).
+- Corregir un fallo: arreglo en una rama → PR con CI en verde → si hay migraciones nuevas, `pnpm supabase db push --remote` ([§4](#4-supabase)) → merge a `main` → redespliegue en Hostinger (medir cuánto tarda en el ensayo).
 - Ver y corregir datos al vuelo desde el panel de Supabase.

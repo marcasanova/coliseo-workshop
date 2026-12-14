@@ -103,8 +103,8 @@ export function decisorDeModelo(modelo: ModeloJson): Decisor {
 }
 
 /**
- * Bot de sparring difícil: juega con un modelo de referencia entrenado con datos limpios.
- * El modelo se pasa desde fuera para que el motor no dependa de ningún archivo.
+ * Bot de sparring difícil: juega con el modelo de referencia, el de los profes, entrenado
+ * con datos limpios. El modelo se pasa desde fuera para que el motor no dependa de ningún archivo.
  */
 export function botDificil(modeloDeReferencia: ModeloJson): Decisor {
   return decisorDeModelo(modeloDeReferencia);
@@ -115,7 +115,12 @@ export function botFacil(): Decisor {
   return personalidad("agresivo", { ruido: 0 });
 }
 
-/** Bot de sparring medio: el Calculador con ruido. */
+/**
+ * Bot de sparring medio: el Prudente con ruido.
+ * No es el Calculador: como contrarresta la última acción del rival, gana casi siempre a
+ * los modelos (eligen siempre su acción más probable, así que son previsibles) y pierde
+ * contra quien juega al azar. Con él, entrenar un modelo no servía para ganarle.
+ */
 export function botMedio(): Decisor {
-  return personalidad("calculador");
+  return personalidad("prudente");
 }

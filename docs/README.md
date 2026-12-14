@@ -77,3 +77,26 @@ Respuesta a las propuestas de los comentarios del 07/12 y 09/12 en las issues:
 | Premio | **Uno solo: el ganador del torneo.** No hay premio a la mejor limpieza |
 | Test oculto | Se queda como validación: cada equipo ve la nota de sus modelos en la biblioteca y nosotros comprobamos que limpiar mejora el modelo ([web.md §6](web.md#6-panel-de-admin)) |
 | Reparto | **Marc lleva todo el repo, también el dataset** (trampa, CSV público y test oculto). **Jordi hace el notebook de Colab** y usa el CSV ya generado: no lo regenera |
+
+### Notebook (12/12/2026)
+
+| Tema | Decisión |
+|---|---|
+| Orden de la limpieza | Texto → gráfica → duplicados → **vacíos → imposibles**. Al revés, `between()` borraba sin avisar las ~3.000 filas con la vida vacía ([notebook.md §4](notebook.md#4-secciones)) |
+| Pregunta de la trampa | `comprobar("respuesta", RESPUESTA)`: la palabra «trampa» no sale en el notebook, ni en el código de ayuda |
+| Mensajes | Las funciones del notebook escriben y no devuelven nada; los huecos sin rellenar, las celdas sin ejecutar y las columnas que faltan dan un mensaje corto, sin errores en rojo ([notebook.md §3](notebook.md#3-código-de-ayuda-dentro-del-notebook)) |
+| Fixtures de paridad | Los genera el notebook con datos reales (`notebook/generar_paridad.py`); el script provisional del motor se borra. También hay paridad de las entradas (`entradasDeFila` = `preparar_entradas`) |
+| `inicial` del boosting | Se calcula con funciones públicas de scikit-learn, sin `_raw_predict_init` |
+| Notebook en Colab | **Propuesta, a falta de que la vea Marc**: abrirlo desde GitHub (el repo es público), sin Drive. La solución no se sube al repo ([despliegue.md §5](despliegue.md#5-notebook-en-colab)) |
+
+### Sparring (14/12/2026)
+
+Decidido por Jordi, a falta de que lo vea Marc. Las reglas del juego, el dataset y el contrato no cambian: solo los bots.
+
+| Tema | Decisión |
+|---|---|
+| Bot medio | El **Prudente** con ruido, en vez del Calculador. El Calculador contrarresta la última acción del rival y, como los modelos son previsibles, les ganaba casi siempre: un modelo le ganaba el 12 % de las veces y elegir al azar, el 71 % ([motor.md §5](motor.md#5-bots-león-y-personalidades)) |
+| Bot difícil | El **modelo de los profes**: un boosting de 100 árboles entrenado con los datos limpios, que sustituye al árbol provisional. Lo genera `notebook/generar_referencia.py` |
+| Equipo de los bots | Los puntos de una ronda del torneo: el fácil 5, el medio 8 y el difícil 11 (finalista). El medio lleva espada y armadura media, y el difícil espada y armadura pesada. Con un modelo, se gana el 94 %, el 76 % y el 36 % de los combates; eligiendo al azar, el 72 %, el 32 % y el 15 % |
+| Elegir la acción por sorteo | **Se mantiene descartado.** Con sorteo, un modelo apenas le gana a quien elige al azar (51–57 %): el modelo dejaría de notarse |
+| Torneo | No cambia. Entre modelos con forjas distintas solo hay un 0,7 % de empates; el resultado depende del modelo y de la forja |

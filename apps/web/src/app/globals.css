@@ -468,6 +468,12 @@ code {
   border-radius: 6px;
 }
 
+/* El código de un equipo en el panel de admin, oculto hasta pulsar «Ver». */
+.codigo-oculto {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.1em;
+}
+
 ul,
 ol {
   padding-left: 1.5rem;

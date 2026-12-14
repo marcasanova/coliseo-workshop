@@ -34,7 +34,11 @@ const REGISTRO: RegistroCombate = {
 const NOMBRES = { a: "Lobo", b: "Hiena" };
 const MS = 1000;
 
+/** El marcador de cada uno: nombre, vida y lo que hace. */
 const luchador = (nombre: string) => within(screen.getByRole("group", { name: nombre }));
+/** Su dibujo en la escena. */
+const figura = (nombre: string) => document.querySelector<HTMLElement>(`[data-luchador="${nombre}"]`)!;
+const vida = (nombre: string) => (luchador(nombre).getByRole("progressbar") as HTMLProgressElement).value;
 const texto = () => screen.getByTestId("combate-texto").textContent;
 const avanzar = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const boton = (nombre: string) => screen.getByRole("button", { name: nombre }) as HTMLButtonElement;
@@ -53,10 +57,9 @@ describe("Combate", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
 
     expect(texto()).toBe("Lobo contra Hiena.");
-    expect(screen.getByText("Turno 0 de 3")).toBeDefined();
-    expect(luchador("Lobo").getByText("Vida: 200 de 200")).toBeDefined();
-    expect(luchador("Hiena").getByText("Vida: 200 de 200")).toBeDefined();
-    expect((luchador("Hiena").getByRole("progressbar") as HTMLProgressElement).value).toBe(200);
+    expect(vida("Lobo")).toBe(200);
+    expect(vida("Hiena")).toBe(200);
+    expect(luchador("Hiena").getByText("200")).toBeDefined();
     expect(luchador("Lobo").queryByText(/Acción/)).toBeNull();
   });
 
@@ -64,18 +67,17 @@ describe("Combate", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
 
     avanzar(MS - 1);
-    expect(screen.getByText("Turno 0 de 3")).toBeDefined();
+    expect(texto()).toBe("Lobo contra Hiena.");
     avanzar(1);
-    expect(screen.getByText("Turno 1 de 3")).toBeDefined();
     expect(texto()).toBe("Turno 1: Lobo usa Atacar (70 %) y Hiena usa Fuerte (60 %). Hiena pierde 80 de vida.");
     expect(luchador("Lobo").getByText("Acción: Atacar (70 %)")).toBeDefined();
     expect(luchador("Hiena").getByText("Acción: Fuerte (60 %)")).toBeDefined();
-    expect(luchador("Hiena").getByText("Vida: 120 de 200")).toBeDefined();
-    expect(luchador("Hiena").getByText("−80")).toBeDefined();
-    expect((luchador("Hiena").getByRole("progressbar") as HTMLProgressElement).value).toBe(120);
+    expect(vida("Hiena")).toBe(120);
+    expect(luchador("Hiena").getByText("120")).toBeDefined();
+    expect(within(figura("Hiena")).getByText("−80")).toBeDefined();
 
     avanzar(MS);
-    expect(screen.getByText("Turno 2 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 2:/);
   });
 
   it("avisa de la fatiga, de la furia y de cuando el modelo quería otra acción", () => {
@@ -101,13 +103,16 @@ describe("Combate", () => {
     expect(alTerminar).not.toHaveBeenCalled();
 
     avanzar(MS);
-    expect(screen.getByText("Turno 3 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 3:/);
     expect(screen.getByText("🏆 Gana Lobo por KO en el turno 3.")).toBeDefined();
+    expect(luchador("Lobo").getByText("🏆 Gana")).toBeDefined();
     expect(luchador("Hiena").getByText("💀 KO")).toBeDefined();
+    // Al acabar, el marcador dice cómo ha acabado en lugar de la última acción.
+    expect(luchador("Lobo").queryByText(/Acción/)).toBeNull();
     expect(alTerminar).toHaveBeenCalledTimes(1);
 
     avanzar(MS * 5);
-    expect(screen.getByText("Turno 3 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 3:/);
     expect(alTerminar).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Pausa" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ir al final" })).toBeNull();
@@ -119,12 +124,12 @@ describe("Combate", () => {
 
     fireEvent.click(boton("Pausa"));
     avanzar(MS * 3);
-    expect(screen.getByText("Turno 1 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 1:/);
     expect(screen.queryByRole("button", { name: "Pausa" })).toBeNull();
 
     fireEvent.click(boton("Seguir"));
     avanzar(MS);
-    expect(screen.getByText("Turno 2 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 2:/);
   });
 
   it("Ir al final salta al último turno", () => {
@@ -132,7 +137,7 @@ describe("Combate", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} alTerminar={alTerminar} />);
 
     fireEvent.click(boton("Ir al final"));
-    expect(screen.getByText("Turno 3 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 3:/);
     expect(screen.getByText("🏆 Gana Lobo por KO en el turno 3.")).toBeDefined();
     expect(alTerminar).toHaveBeenCalledTimes(1);
   });
@@ -144,12 +149,11 @@ describe("Combate", () => {
 
     avanzar(MS * 3);
     fireEvent.click(boton("Repetir"));
-    expect(screen.getByText("Turno 0 de 3")).toBeDefined();
     expect(texto()).toBe("Lobo contra Hiena.");
     expect(screen.queryByText("🏆 Gana Lobo por KO en el turno 3.")).toBeNull();
 
     avanzar(MS);
-    expect(screen.getByText("Turno 1 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 1:/);
     // Volver a verlo no es volver a terminarlo.
     avanzar(MS * 2);
     expect(alTerminar).toHaveBeenCalledTimes(1);
@@ -162,7 +166,7 @@ describe("Combate", () => {
     fireEvent.click(boton("Ir al final"));
     fireEvent.click(boton("Repetir"));
     avanzar(MS);
-    expect(screen.getByText("Turno 1 de 3")).toBeDefined();
+    expect(texto()).toMatch(/^Turno 1:/);
   });
 
   it("sin controles (en la arena) no hay botones, pero avanza igual", () => {
@@ -173,6 +177,39 @@ describe("Combate", () => {
     expect(screen.getByText("🏆 Gana Lobo por KO en el turno 3.")).toBeDefined();
     expect(screen.queryByRole("button")).toBeNull();
   });
+
+  it("no enseña un contador de turnos", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS);
+    expect(screen.queryByText(/de 3$/)).toBeNull();
+  });
+
+  it("compacto (en la arena): notas cortas y sin «prefería»", () => {
+    render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} controles={false} compacto />);
+    avanzar(MS);
+    expect(luchador("Lobo").getByText("Atacar 70 %")).toBeDefined();
+
+    avanzar(MS);
+    expect(luchador("Lobo").getByText("😮‍💨 80 %")).toBeDefined();
+    expect(luchador("Hiena").getByText("🔥 Furia")).toBeDefined();
+    expect(screen.queryByText(/prefería/)).toBeNull();
+  });
+
+  it("si acaba en empate, los dos marcadores lo dicen", () => {
+    const empate: RegistroCombate = { ...REGISTRO, turnos: REGISTRO.turnos.slice(0, 1), resultado: "empate", motivo: "limite" };
+    render(<Combate registro={empate} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS);
+    expect(luchador("Lobo").getByText("🤝 Empate")).toBeDefined();
+    expect(luchador("Hiena").getByText("🤝 Empate")).toBeDefined();
+  });
+
+  it("si se acaban los turnos, quien tiene menos vida pierde, pero no está KO", () => {
+    const aLosPuntos: RegistroCombate = { ...REGISTRO, turnos: REGISTRO.turnos.slice(0, 1), resultado: "a", motivo: "limite" };
+    render(<Combate registro={aLosPuntos} nombres={NOMBRES} msPorTurno={MS} />);
+    avanzar(MS);
+    expect(luchador("Hiena").getByText("Pierde")).toBeDefined();
+    expect(luchador("Hiena").queryByText(/KO/)).toBeNull();
+  });
 });
 
 describe("Combate: la escena dibujada", () => {
@@ -180,7 +217,7 @@ describe("Combate: la escena dibujada", () => {
     a: { tipo: "gladiador", arma: "hacha", armadura: "pesada", color1: "#112233", color2: "#445566", grito: "¡Auuu!" },
     b: { tipo: "leon" },
   } as const;
-  const dibujo = (nombre: string) => screen.getByRole("group", { name: nombre }).querySelector("svg.personaje")!;
+  const dibujo = (nombre: string) => figura(nombre).querySelector("svg.personaje")!;
   const clases = (nombre: string) => [...dibujo(nombre).classList];
 
   it("dibuja a cada uno con su aspecto: el gladiador con sus colores, mirando al rival, y el león", () => {
@@ -201,7 +238,7 @@ describe("Combate: la escena dibujada", () => {
 
   it("el grito de guerra sale en un bocadillo solo antes de empezar", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} aspecto={ASPECTO} msPorTurno={MS} />);
-    expect(luchador("Lobo").getByText("¡Auuu!")).toBeDefined();
+    expect(within(figura("Lobo")).getByText("¡Auuu!")).toBeDefined();
 
     avanzar(MS);
     expect(screen.queryByText("¡Auuu!")).toBeNull();
@@ -251,10 +288,10 @@ describe("Combate: la escena dibujada", () => {
   it("al acabar, quien gana lo celebra", () => {
     render(<Combate registro={REGISTRO} nombres={NOMBRES} msPorTurno={MS} />);
     avanzar(MS * 2);
-    expect(screen.getByRole("group", { name: "Lobo" }).classList.contains("luchador-gana")).toBe(false);
+    expect(figura("Lobo").classList.contains("luchador-gana")).toBe(false);
 
     avanzar(MS);
-    expect(screen.getByRole("group", { name: "Lobo" }).classList.contains("luchador-gana")).toBe(true);
-    expect(screen.getByRole("group", { name: "Hiena" }).classList.contains("luchador-gana")).toBe(false);
+    expect(figura("Lobo").classList.contains("luchador-gana")).toBe(true);
+    expect(figura("Hiena").classList.contains("luchador-gana")).toBe(false);
   });
 });

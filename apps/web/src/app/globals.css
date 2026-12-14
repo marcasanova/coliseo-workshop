@@ -945,7 +945,7 @@ form.en-columna {
 
 @container combate (max-width: 34rem) {
   .combate-escena {
-    aspect-ratio: 1 / 1.15;
+    aspect-ratio: 4 / 3;
   }
 }
 
@@ -958,41 +958,36 @@ form.en-columna {
 
 .luchador {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   min-width: 0;
-  padding: 2.5cqh 1.5cqw 0;
 }
 
-/* El cartel de madera con el nombre y la vida. */
-.luchador-cartel {
-  position: relative;
-  z-index: 2;
-  width: min(92%, 20rem);
-  padding: 0.3rem 0.5rem 0.25rem;
+/* El marcador: un tablón de madera encima de la escena, con el nombre, la vida y lo que
+   hace cada uno. Fuera de la escena, para que no tape a los luchadores. */
+.combate-marcador {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.5rem 0.65rem 0.55rem;
   background-color: var(--madera);
   background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgb(138 90 43 / 0.5) 13px 15px);
-  border: var(--borde);
-  border-radius: 6px;
-  box-shadow: 0 4px 0 var(--tinta);
+  border-bottom: var(--borde);
 }
 
-.luchador:first-child .luchador-cartel {
-  transform: rotate(-1.2deg);
-}
-
-.luchador:last-child .luchador-cartel {
-  transform: rotate(1.2deg);
+.marcador-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
 }
 
 /* Los nombres largos pasan a dos líneas antes que cortarse. */
-.luchador h3 {
+.marcador-lado h3 {
   display: -webkit-box;
-  margin: 0 0 0.25rem;
+  margin: 0;
   padding: 0.2rem 0.4rem 0;
   overflow: hidden;
-  font-size: clamp(0.95rem, 3.4cqw, 1.6rem);
+  font-size: clamp(0.95rem, 3.4cqi, 1.6rem);
   line-height: 1.05;
   text-align: center;
   text-wrap: balance;
@@ -1004,24 +999,47 @@ form.en-columna {
   border-radius: 3px;
 }
 
-.luchador-cartel p {
-  margin: 0.15rem 0 0;
-  font-size: clamp(0.72rem, 2cqw, 1rem);
-  font-weight: 700;
-  line-height: 1.1;
+.marcador-lado:first-child h3 {
+  transform: rotate(-1deg);
+}
+
+.marcador-lado:last-child h3 {
+  transform: rotate(1deg);
+}
+
+.marcador-vida {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+/* El de la derecha, en espejo: su barra se vacía hacia el centro, como la del otro. */
+.marcador-lado:last-child .marcador-vida {
+  flex-direction: row-reverse;
+}
+
+.marcador-lado:last-child .barra-de-vida {
+  direction: rtl;
+}
+
+.marcador-cifra {
+  flex: none;
+  min-width: 2ch;
+  font-family: var(--titulos);
+  font-size: clamp(1rem, 3cqi, 1.6rem);
+  line-height: 1;
   color: #fff;
   text-align: center;
-  text-shadow:
-    1px 1px 0 var(--tinta),
-    -1px 1px 0 var(--tinta),
-    1px -1px 0 var(--tinta),
-    -1px -1px 0 var(--tinta);
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
 }
 
 .barra-de-vida {
   display: block;
+  flex: 1 1 auto;
   width: 100%;
-  height: clamp(0.8rem, 2.6cqw, 1.3rem);
+  min-width: 0;
+  height: clamp(0.8rem, 2.6cqi, 1.3rem);
   appearance: none;
   background: #4a1a12;
   border: 2px solid var(--tinta);
@@ -1035,7 +1053,6 @@ form.en-columna {
 
 .barra-de-vida::-webkit-progress-value {
   background: linear-gradient(#7fd857 0 45%, #46a83a 45%);
-  border-right: 2px solid var(--tinta);
   transition: width 300ms ease-out;
 }
 
@@ -1043,57 +1060,76 @@ form.en-columna {
   background: linear-gradient(#7fd857 0 45%, #46a83a 45%);
 }
 
-.luchador-furia .barra-de-vida::-webkit-progress-value {
+.marcador-furia .barra-de-vida::-webkit-progress-value {
   background: linear-gradient(#ff8b5c 0 45%, var(--rojo) 45%);
 }
 
-.luchador-furia .barra-de-vida::-moz-progress-bar {
+.marcador-furia .barra-de-vida::-moz-progress-bar {
   background: linear-gradient(#ff8b5c 0 45%, var(--rojo) 45%);
 }
 
-/* Lo que hace y cómo está: etiquetas debajo del cartel. */
-.luchador-notas {
-  position: relative;
-  z-index: 2;
+/* Lo que hace y cómo está: etiquetas debajo de la vida. El hueco es fijo para que la escena
+   no salte cuando aparecen o desaparecen. */
+.marcador-notas {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 0.3rem;
+  gap: 0.25rem 0.3rem;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-top: max(0.4rem, 1.5cqh);
+  min-height: 1.9em;
+  font-size: clamp(0.68rem, 1.9cqi, 0.9rem);
 }
 
-.luchador-notas p {
+.marcador-lado:last-child .marcador-notas {
+  justify-content: flex-end;
+}
+
+.marcador-notas p {
   max-width: 100%;
   margin: 0;
   padding: 0.1rem 0.5rem;
-  font-size: clamp(0.68rem, 1.9cqw, 0.9rem);
+  font-size: 1em;
   font-weight: 700;
   line-height: 1.15;
-  text-align: center;
   background: #fff;
   border: 2px solid var(--tinta);
   border-radius: 10px;
 }
 
-.luchador-notas .nota-accion {
+.marcador-notas .nota-accion,
+.marcador-notas .nota-gana,
+.marcador-notas .nota-ko {
   padding: 0.25rem 0.6rem 0.05rem;
   font-family: var(--titulos);
-  font-size: clamp(0.8rem, 2.5cqw, 1.2rem);
+  font-size: clamp(0.8rem, 2.5cqi, 1.2rem);
   font-weight: 400;
   letter-spacing: 0.03em;
   background: var(--arena);
 }
 
-.luchador-notas .nota-furia {
+.marcador-notas .nota-gana {
+  background: #7fd857;
+}
+
+.marcador-notas .nota-furia {
   color: #fff;
   background: var(--rojo);
 }
 
-.luchador-notas .nota-ko {
+.marcador-notas .nota-ko {
   color: #fff;
   background: var(--tinta);
+}
+
+/* El «VS» entre los dos nombres. */
+.combate-vs {
+  align-self: center;
+  font-family: var(--titulos);
+  font-size: clamp(1.2rem, 4.5cqi, 2.8rem);
+  line-height: 1;
+  color: var(--rojo);
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  transform: rotate(-8deg);
 }
 
 /* El personaje, con los pies en la arena. El dibujo deja sitio por delante para estirar el
@@ -1185,8 +1221,8 @@ form.en-columna {
   }
 }
 
-/* El golpe recibido: una estrella con el daño, sobre la espalda de quien lo recibe (más
-   arriba la taparían las etiquetas de la acción), y su onomatopeya. */
+/* El golpe recibido: una estrella con el daño, sobre la espalda de quien lo recibe, y su
+   onomatopeya. */
 .impacto {
   position: absolute;
   top: 16%;
@@ -1282,20 +1318,6 @@ form.en-columna {
   right: 8%;
 }
 
-/* El «VS» entre los dos carteles. */
-.combate-vs {
-  position: absolute;
-  top: 3cqh;
-  left: 50%;
-  z-index: 3;
-  font-family: var(--titulos);
-  font-size: clamp(1.2rem, 4.5cqw, 2.8rem);
-  color: var(--rojo);
-  -webkit-text-stroke: 5px var(--tinta);
-  paint-order: stroke fill;
-  transform: translateX(-50%) rotate(-8deg);
-}
-
 /* Se acaban los turnos: un cartel enorme en mitad de la escena, para que se note que gana a los puntos. */
 .combate-tiempo {
   position: absolute;
@@ -1359,17 +1381,8 @@ form.en-columna {
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
+  justify-content: flex-end;
   padding: 0.6rem 0.75rem 0.75rem;
-}
-
-.combate-controles > span {
-  margin-right: auto;
-  padding: 0.25rem 0.7rem 0.05rem;
-  font-family: var(--titulos);
-  letter-spacing: 0.04em;
-  background: var(--pergamino);
-  border: 2px solid var(--tinta);
-  border-radius: 999px;
 }
 
 /* Sparring: los rivales, en cromos. */
@@ -1783,8 +1796,8 @@ main.arena > h1:first-child {
 /*
  * Los duelos de la subronda, todos a la vez y sin tener que bajar. Según cuántos sean se
  * reparten en filas y columnas, y cada escena sale del espacio que queda:
- *   - de alto, la pantalla menos el título y el botón (--cabeza) y lo que va debajo de
- *     cada escena (--pie), repartida entre las filas;
+ *   - de alto, la pantalla menos el título y el botón (--cabeza) y lo que va fuera de
+ *     cada escena (--pie: el marcador y el narrador), repartida entre las filas;
  *   - de ancho, nunca más apaisada que 16:9 (la rejilla se estrecha) ni más alta que 5:4.
  *
  *   1 duelo      2              3              4            5-6          7-8
@@ -1792,13 +1805,17 @@ main.arena > h1:first-child {
  *   │      │   │   ││   │   │  ││  ││  │    └──┘└──┘    └─┘└─┘└─┘   └─┘└─┘└─┘└─┘
  *   └──────┘   └───┘└───┘   └──┘└──┘└──┘    ┌──┐┌──┐    ┌─┐┌─┐┌─┐   ┌─┐┌─┐┌─┐┌─┐
  *                                           └──┘└──┘    └─┘└─┘└─┘   └─┘└─┘└─┘└─┘
+ *
+ * Si la última fila va incompleta (5 o 7 duelos), queda centrada.
  */
 .arena-duelos {
   --columnas: 3;
   --filas: 2;
   --hueco: 1.2rem;
   --cabeza: 14rem;
-  --pie: 10.5rem;
+  /* Lo que va fuera de la escena: el marcador y, con 1-3 duelos, el narrador. */
+  --marcador: 7.5rem;
+  --pie: calc(var(--marcador) + 5.6rem);
   --alto-libre: calc((100vh - var(--cabeza) - (var(--filas) - 1) * var(--hueco)) / var(--filas) - var(--pie));
   --ancho: min(
     100vw - 4rem,
@@ -1809,21 +1826,29 @@ main.arena > h1:first-child {
     11rem,
     min(var(--alto-libre), (var(--ancho) - (var(--columnas) - 1) * var(--hueco)) / var(--columnas) / 1.25)
   );
-  display: grid;
-  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--hueco);
+  align-items: flex-start;
+  justify-content: center;
   max-width: var(--ancho);
   margin: 0 auto;
 }
 
+/* Las letras del marcador van con el ancho del duelo: con pocos duelos, más alto. */
 .arena-duelos[data-duelos="1"] {
   --columnas: 1;
   --filas: 1;
+  --marcador: 10rem;
 }
 
 .arena-duelos[data-duelos="2"],
 .arena-duelos[data-duelos="4"] {
   --columnas: 2;
+}
+
+.arena-duelos[data-duelos="2"] {
+  --marcador: 9.5rem;
 }
 
 .arena-duelos[data-duelos="1"],
@@ -1838,11 +1863,13 @@ main.arena > h1:first-child {
 }
 
 /* Con cuatro duelos o más, el narrador no cabe ni se leería desde el fondo: sigue ahí para
-   los lectores de pantalla y la escena lo cuenta con sus carteles. */
+   los lectores de pantalla, y lo que pasa lo cuentan el marcador y los golpes de la escena. */
 .arena-duelos:not([data-duelos="1"], [data-duelos="2"], [data-duelos="3"]) {
-  --pie: 4.6rem;
+  --pie: var(--marcador);
 }
 
+/* El desenlace ya sale en el marcador («Gana», «KO») y en el cartel de «¡TIEMPO!». */
+.arena-duelos .combate-desenlace,
 .arena-duelos:not([data-duelos="1"], [data-duelos="2"], [data-duelos="3"]) .combate-texto {
   position: absolute;
   width: 1px;
@@ -1856,68 +1883,68 @@ main.arena > h1:first-child {
   white-space: nowrap;
 }
 
-/* Debajo de la escena: el narrador a lo ancho y, en una línea, quién gana y el turno. */
+/* Cada duelo ocupa lo que le toca de su fila; la última, si va incompleta, queda centrada. */
 .arena-duelos .combate {
   position: relative;
-  flex-flow: row wrap;
-  align-items: center;
+  flex: 0 0 calc((100% - (var(--columnas) - 1) * var(--hueco)) / var(--columnas));
+  min-width: 0;
   margin: 0;
 }
 
 .arena-duelos .combate-escena {
-  flex: 0 0 100%;
   aspect-ratio: auto;
   height: var(--alto);
 }
 
 .arena-duelos .combate-texto {
-  flex: 0 0 calc(100% - 1.5rem);
   min-height: 3.75em;
+  margin-bottom: 0.6rem;
   font-size: clamp(1rem, 1.6cqi, 1.35rem);
   line-height: 1.2;
 }
 
-.arena-duelos .combate-desenlace {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0.45rem 0.75rem 0.45rem;
-  font-size: clamp(1.05rem, 2.6cqi, 1.6rem);
-}
-
-.arena-duelos .combate-controles {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 0.5rem 0.75rem;
-}
-
-.arena-duelos .combate-controles > span {
-  margin-right: 0;
-  font-size: clamp(0.95rem, 2.2cqi, 1.3rem);
-}
-
 /* En la arena se lee de lejos: nombres, vida y acción, más grandes que en el portátil. */
-.arena-duelos .luchador-cartel {
-  width: 94%;
+.arena-duelos .marcador-lado h3 {
+  font-size: clamp(1.05rem, 4.4cqi, 2.6rem);
 }
 
-.arena-duelos .luchador h3 {
-  font-size: clamp(1.05rem, 4.4cqw, 2.6rem);
-}
-
-.arena-duelos .luchador-cartel p {
-  font-size: clamp(0.9rem, 2.9cqw, 1.6rem);
+.arena-duelos .marcador-cifra {
+  font-size: clamp(1.1rem, 3.8cqi, 2.2rem);
 }
 
 .arena-duelos .barra-de-vida {
-  height: clamp(1rem, 3.4cqw, 2rem);
+  height: clamp(1rem, 3.4cqi, 2rem);
 }
 
-.arena-duelos .luchador-notas p {
-  font-size: clamp(0.8rem, 2.3cqw, 1.3rem);
+.arena-duelos .marcador-notas {
+  font-size: clamp(0.8rem, 3.3cqi, 1.9rem);
 }
 
-.arena-duelos .luchador-notas .nota-accion {
-  font-size: clamp(0.95rem, 3.3cqw, 1.9rem);
+/* Notas cortas en una sola línea, con la acción primero: lo que no cabe se queda fuera entero
+   (no a medias) y todos los marcadores miden lo mismo, así que las escenas quedan alineadas. */
+.combate-compacto .marcador-notas {
+  align-content: flex-start;
+  height: calc(1.15em + 0.3rem + 4px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.combate-compacto .marcador-notas p {
+  overflow: hidden;
+  font-size: 0.75em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combate-compacto .marcador-notas :is(.nota-accion, .nota-gana, .nota-ko) {
+  padding-right: 0.4em;
+  padding-left: 0.4em;
+  font-size: 1em;
+  letter-spacing: 0;
+}
+
+.arena-duelos .combate-vs {
+  font-size: clamp(1.4rem, 5cqi, 3.2rem);
 }
 
 @media (max-width: 900px) {

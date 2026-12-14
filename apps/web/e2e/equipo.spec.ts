@@ -86,7 +86,7 @@ test.describe("Equipo", () => {
     const combate = page.getByRole("region", { name: /^Lobo contra / });
     await expect(combate).toBeVisible();
     await expect(page.getByText("Lucha el modelo #2 «el nuevo».")).toBeVisible();
-    await expect(combate.getByText(/^Turno [1-9]\d* de \d+$/)).toBeVisible({ timeout: 5_000 });
+    await expect(combate.getByTestId("combate-texto")).toHaveText(/^Turno [1-9]\d*:/, { timeout: 5_000 });
     await expect(avisoDe(page)).toHaveCount(0);
 
     await combate.getByRole("button", { name: "Ir al final" }).click();

@@ -44,7 +44,8 @@ test.describe("Arena", () => {
     await expect(page.getByRole("heading", { level: 1, name: /^Ronda 1 · Subronda 1 de \d+$/ })).toBeVisible({ timeout: 7_000 });
     const combates = page.getByRole("region", { name: / contra / });
     await expect(combates).toHaveCount(2);
-    await expect(combates.first().getByText(/^Turno [1-9]\d* de \d+$/)).toBeVisible({ timeout: 5_000 });
+    // Ya ha empezado: los marcadores dicen qué hace cada uno.
+    await expect(combates.first().locator(".nota-accion").first()).toBeVisible({ timeout: 5_000 });
     await expect(page.getByRole("table", { name: "Clasificación" })).toHaveCount(0);
 
     // Al saltar los combates sale la clasificación, con los cuatro.

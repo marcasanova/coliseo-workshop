@@ -69,6 +69,7 @@ function RondaEnLaArena({ ronda, datos }: { ronda: RondaDelTorneo; datos: DatosD
               nombres={{ a: busca.nombre(combate.a), b: combate.b === null ? "León" : busca.nombre(combate.b) }}
               aspecto={{ a: aspecto(combate.a), b: aspecto(combate.b) }}
               controles={false}
+              compacto
               alTerminar={() =>
                 setVisto((anterior) => {
                   const base = anterior.clave === clave ? anterior : { ...NADA_VISTO, clave };
